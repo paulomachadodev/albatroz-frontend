@@ -11,6 +11,8 @@ import {
   AtendimentoWhatsappStatus
 } from '../../models/atendimento-whatsapp.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
+import { ConfirmService } from '../../../../../core/feedback/confirm.service';
+import { AgenteAtendimentoService } from '../../../../administracao/configuracoes/services/agente-atendimento.service';
 import { ContatosService } from '../../../../contatos/services/contatos.service';
 import { ContatoBusca } from '../../../../contatos/models/contato-busca.model';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
@@ -117,9 +119,13 @@ export class AtendimentosDashboardComponent implements OnInit {
     return protocolo ? `Atendimento ${protocolo}` : '';
   });
 
+  bloqueando = signal<string | null>(null);
+
   constructor(
     private atendimentosService: AtendimentosWhatsappService,
     private contatosService: ContatosService,
+    private agenteAtendimentoService: AgenteAtendimentoService,
+    private confirm: ConfirmService,
     private toast: ToastService,
     private sanitizer: DomSanitizer
   ) {}
@@ -215,6 +221,30 @@ export class AtendimentosDashboardComponent implements OnInit {
         this.toast.erroServidor(err, 'Não foi possível processar o vínculo automático.');
         this.processandoVinculo.set(false);
       }
+    });
+  }
+
+  async bloquearContato(item: AtendimentoWhatsappResumo, event?: Event) {
+    event?.stopPropagation();
+    const nome = item.nomeContato || item.nomeWhatsapp || 'este contato';
+    const confirmado = await this.confirm.confirmar(
+      `Bloquear ${nome} pra Albia?`,
+      'A Albia para de responder automaticamente este contato. O histórico é mantido.',
+      { textoConfirmar: 'Bloquear' }
+    );
+    if (!confirmado) return;
+    this.bloqueando.set(item.whatsappId);
+    this.agenteAtendimentoService.adicionarBloqueado({
+      identificador: item.whatsappId,
+      nome: item.nomeContato || item.nomeWhatsapp || item.whatsappId,
+      motivo: null
+    }).subscribe({
+      next: res => {
+        this.bloqueando.set(null);
+        if (!res.sucesso) { this.toast.erro('Não foi possível bloquear.'); return; }
+        this.toast.sucesso(`${nome} bloqueado. A Albia não atenderá mais esse contato.`);
+      },
+      error: err => { this.bloqueando.set(null); this.toast.erroServidor(err, 'Não foi possível bloquear.'); }
     });
   }
 

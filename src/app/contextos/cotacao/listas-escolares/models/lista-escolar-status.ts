@@ -11,7 +11,32 @@ export enum StatusItemListaEscolar {
   NaoEncontrado = 2,
   MarcaSubstituida = 3,
   SemEstoque = 4,
-  NaoTemos = 5
+  NaoTemos = 5,
+  AEscolher = 6
+}
+
+export enum SituacaoDoItem {
+  ComProduto = 1,
+  AEscolher = 2,
+  NaoTemos = 3,
+  NaoVendemos = 4
+}
+
+export const OPCOES_SITUACAO_DO_ITEM: { valor: SituacaoDoItem; rotulo: string }[] = [
+  { valor: SituacaoDoItem.ComProduto, rotulo: 'Com produto' },
+  { valor: SituacaoDoItem.AEscolher, rotulo: 'A escolher' },
+  { valor: SituacaoDoItem.NaoTemos, rotulo: 'Não temos' },
+  { valor: SituacaoDoItem.NaoVendemos, rotulo: 'Não vendemos' }
+];
+
+export function situacaoDoItem(status: StatusItemListaEscolar): SituacaoDoItem {
+  switch (status) {
+    case StatusItemListaEscolar.AEscolher: return SituacaoDoItem.AEscolher;
+    case StatusItemListaEscolar.NaoTemos:
+    case StatusItemListaEscolar.SemEstoque: return SituacaoDoItem.NaoTemos;
+    case StatusItemListaEscolar.NaoEncontrado: return SituacaoDoItem.NaoVendemos;
+    default: return SituacaoDoItem.ComProduto;
+  }
 }
 
 export enum MotivoPendenciaItem {
@@ -32,7 +57,8 @@ export const ROTULO_STATUS_ITEM: Record<StatusItemListaEscolar, string> = {
   [StatusItemListaEscolar.NaoEncontrado]: 'não encontrado',
   [StatusItemListaEscolar.MarcaSubstituida]: 'marca substituída',
   [StatusItemListaEscolar.SemEstoque]: 'sem estoque',
-  [StatusItemListaEscolar.NaoTemos]: 'não temos'
+  [StatusItemListaEscolar.NaoTemos]: 'não temos',
+  [StatusItemListaEscolar.AEscolher]: 'a escolher'
 };
 
 export const ROTULO_MOTIVO_PENDENCIA: Record<MotivoPendenciaItem, string> = {

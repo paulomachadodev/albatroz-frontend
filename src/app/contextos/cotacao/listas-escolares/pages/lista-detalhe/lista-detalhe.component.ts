@@ -1,4 +1,6 @@
-import { MotivoReconferenciaItem, ROTULO_MOTIVO_PENDENCIA, ROTULO_STATUS_ITEM, StatusItemListaEscolar, StatusListaEscolar } from '../../models/lista-escolar-status';
+import { MotivoReconferenciaItem, OPCOES_SITUACAO_DO_ITEM, ROTULO_MOTIVO_PENDENCIA, ROTULO_STATUS_ITEM, SituacaoDoItem, StatusItemListaEscolar, StatusListaEscolar, situacaoDoItem } from '../../models/lista-escolar-status';
+import { SelectModule } from 'primeng/select';
+import { PERFIL_SELECT_PT } from '../../../../administracao/configuracoes/models/perfil-social.model';
 import { Component, OnInit, computed, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,7 +21,7 @@ import { ModalComponent } from '../../../../../shared/components/modal/modal.com
 @Component({
   selector: 'app-lista-detalhe',
   standalone: true,
-  imports: [FormsModule, SelectBuscaComponent, BtnIconeComponent, BreadcrumbComponent, ModalComponent, SpinnerComponent],
+  imports: [FormsModule, SelectModule, SelectBuscaComponent, BtnIconeComponent, BreadcrumbComponent, ModalComponent, SpinnerComponent],
   templateUrl: './lista-detalhe.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -60,7 +62,57 @@ export class ListaDetalheComponent implements OnInit {
   semProdutoParaVender(item: ListaEscolarItem): boolean {
     return item.statusItem === StatusItemListaEscolar.NaoEncontrado
       || item.statusItem === StatusItemListaEscolar.SemEstoque
-      || item.statusItem === StatusItemListaEscolar.NaoTemos;
+      || item.statusItem === StatusItemListaEscolar.NaoTemos
+      || item.statusItem === StatusItemListaEscolar.AEscolher;
+  }
+
+  readonly opcoesDeSituacao = OPCOES_SITUACAO_DO_ITEM;
+  readonly ptSelect = PERFIL_SELECT_PT;
+  readonly situacaoDoItem = situacaoDoItem;
+
+  ehParaEscolher(item: ListaEscolarItem): boolean {
+    return item.statusItem === StatusItemListaEscolar.AEscolher;
+  }
+
+  alterarSituacao(item: ListaEscolarItem, situacao: SituacaoDoItem) {
+    if (situacao === situacaoDoItem(item.statusItem)) return;
+
+    if (situacao === SituacaoDoItem.AEscolher) { this.marcarAEscolher(item); return; }
+    if (situacao === SituacaoDoItem.NaoTemos) { this.marcarNaoTemos(item); return; }
+    if (situacao === SituacaoDoItem.NaoVendemos) { this.marcarNaoVendemos(item); return; }
+
+    if (item.idProduto) {
+      this.usarProdutoAtual(item, item.idProduto);
+      return;
+    }
+    this.recarregarSilencioso();
+    this.abrirBuscaProduto(item);
+  }
+
+  private marcarAEscolher(item: ListaEscolarItem) {
+    this.listasService.atualizarItem(this.idLista, item.id, { naoVendemos: false, aEscolher: true }).subscribe({
+      next: () => {
+        this.toast.sucesso('Item marcado como "a escolher". O cliente escolhe no site ou na loja.');
+        this.recarregarSilencioso();
+      },
+      error: err => {
+        this.toast.erroServidor(err, 'Não foi possível atualizar o item.');
+        this.recarregarSilencioso();
+      }
+    });
+  }
+
+  private usarProdutoAtual(item: ListaEscolarItem, idProduto: number) {
+    this.listasService.atualizarItem(this.idLista, item.id, { idProduto, quantidade: item.quantidade, naoVendemos: false }).subscribe({
+      next: () => {
+        this.toast.sucesso('Item voltou a ter produto.');
+        this.recarregarSilencioso();
+      },
+      error: err => {
+        this.toast.erroServidor(err, 'Não foi possível atualizar o item.');
+        this.recarregarSilencioso();
+      }
+    });
   }
 
   podeConfirmarItem(item: ListaEscolarItem): boolean {
@@ -437,7 +489,8 @@ export class ListaDetalheComponent implements OnInit {
       [StatusItemListaEscolar.NaoEncontrado]:    'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400',
       [StatusItemListaEscolar.MarcaSubstituida]: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
       [StatusItemListaEscolar.SemEstoque]:       'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-400',
-      [StatusItemListaEscolar.NaoTemos]:         'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'
+      [StatusItemListaEscolar.NaoTemos]:         'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
+      [StatusItemListaEscolar.AEscolher]:        'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'
     };
     return mapa[status] ?? 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400';
   }

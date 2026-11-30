@@ -3,6 +3,7 @@ export interface ListaEscolarItemAtualizarRequisicao {
   quantidade?: number;
   naoVendemos: boolean;
   naoTemos?: boolean;
+  aEscolher?: boolean;
   categoriaNome?: string;
 }
 

@@ -110,6 +110,8 @@ export class AtendimentosDashboardComponent implements OnInit {
   maxMensal = computed(() => Math.max(1, ...this.mensal().map(m => m.totalAtendimentos)));
   maxDiario = computed(() => Math.max(1, ...this.diario().map(d => d.totalAtendimentos)));
 
+  listasAguardando = signal(0);
+
   semRespostaNoAno = computed(() => this.mensal().reduce((soma, m) => soma + m.totalSemResposta, 0));
   semRespostaNoMes = computed(() => this.diario().reduce((soma, d) => soma + d.totalSemResposta, 0));
 
@@ -159,8 +161,21 @@ export class AtendimentosDashboardComponent implements OnInit {
     this.carregarDiario();
   }
 
+  carregarListasAguardando() {
+    this.atendimentosService.listar({ pagina: 1, tamanho: 1 }, { tipo: 'lista_pendente' }).subscribe({
+      next: res => this.listasAguardando.set(res.dados?.totalRegistros ?? 0)
+    });
+  }
+
+  verListasAguardando() {
+    this.filtro = { tipo: 'lista_pendente' };
+    this.ordenacaoAtual.set(null);
+    this.carregar(1);
+  }
+
   carregar(pagina = 1) {
     this.carregando.set(true);
+    this.carregarListasAguardando();
     const filtro = { ...this.filtro, de: this.filtro.de || undefined, ate: this.filtro.ate || undefined };
     this.atendimentosService.listar({ pagina, tamanho: this.tamanhoPagina() }, filtro).subscribe({
       next: res => {

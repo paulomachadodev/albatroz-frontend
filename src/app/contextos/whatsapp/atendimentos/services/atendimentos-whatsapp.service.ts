@@ -17,7 +17,7 @@ export interface AtendimentoWhatsappFiltro {
   mes?: number;
   de?: string;
   ate?: string;
-  tipo?: 'com_handoff' | 'lista_escolar';
+  tipo?: 'com_handoff' | 'lista_escolar' | 'lista_pendente';
   status?: AtendimentoWhatsappStatus;
   contagem?: SituacaoContagemAtendimento;
   ordenarPor?: string;

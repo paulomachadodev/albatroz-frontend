@@ -21,6 +21,7 @@ export interface AtendimentoWhatsappResumo {
   ultimaMensagem: string;
   status: AtendimentoWhatsappStatus;
   situacaoContagem: SituacaoContagemAtendimento;
+  listaAguardandoSeparacao: boolean;
 }
 
 export interface AtendimentoWhatsappMensal {

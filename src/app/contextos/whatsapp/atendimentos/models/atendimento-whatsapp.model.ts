@@ -1,5 +1,11 @@
 export type AtendimentoWhatsappStatus = 'Ativo' | 'Aguardando' | 'Com atendente' | 'Encerrado';
 
+export enum SituacaoContagemAtendimento {
+  Atendimento = 1,
+  SemResposta = 2,
+  SemMensagemDoCliente = 3
+}
+
 export interface AtendimentoWhatsappResumo {
   id: number;
   protocolo: string;
@@ -14,17 +20,20 @@ export interface AtendimentoWhatsappResumo {
   fim?: string;
   ultimaMensagem: string;
   status: AtendimentoWhatsappStatus;
+  situacaoContagem: SituacaoContagemAtendimento;
 }
 
 export interface AtendimentoWhatsappMensal {
   ano: number;
   mes: number;
   totalAtendimentos: number;
+  totalSemResposta: number;
 }
 
 export interface AtendimentoWhatsappDiario {
   dia: number;
   totalAtendimentos: number;
+  totalSemResposta: number;
 }
 
 export type AtendimentoWhatsappRemetente = 'Cliente' | 'Albia' | 'Atendente' | 'Sistema';

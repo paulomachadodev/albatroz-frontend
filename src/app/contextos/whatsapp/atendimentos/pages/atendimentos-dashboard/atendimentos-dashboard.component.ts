@@ -8,7 +8,8 @@ import {
   AtendimentoWhatsappMensal,
   AtendimentoWhatsappDiario,
   AtendimentoWhatsappMensagem,
-  AtendimentoWhatsappStatus
+  AtendimentoWhatsappStatus,
+  SituacaoContagemAtendimento
 } from '../../models/atendimento-whatsapp.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
@@ -66,6 +67,7 @@ import { MascaraPipe } from '../../../../../shared/pipes/formatacao.pipes';
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class AtendimentosDashboardComponent implements OnInit {
+  readonly situacaoContagem = SituacaoContagemAtendimento;
   carregando = signal(true);
   itens = signal<AtendimentoWhatsappResumo[]>([]);
   totalRegistros = signal(0);
@@ -107,6 +109,9 @@ export class AtendimentosDashboardComponent implements OnInit {
 
   maxMensal = computed(() => Math.max(1, ...this.mensal().map(m => m.totalAtendimentos)));
   maxDiario = computed(() => Math.max(1, ...this.diario().map(d => d.totalAtendimentos)));
+
+  semRespostaNoAno = computed(() => this.mensal().reduce((soma, m) => soma + m.totalSemResposta, 0));
+  semRespostaNoMes = computed(() => this.diario().reduce((soma, d) => soma + d.totalSemResposta, 0));
 
   mensagensFiltradas = computed(() => {
     const termo = this.termoBuscaMensagem().trim().toLowerCase();
@@ -197,7 +202,7 @@ export class AtendimentosDashboardComponent implements OnInit {
     const agora = new Date();
     const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
     const hoje = `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
-    return { de: hoje, ate: hoje };
+    return { de: hoje, ate: hoje, contagem: SituacaoContagemAtendimento.Atendimento };
   }
 
   aoMudarPagina(pagina: number) {
@@ -337,6 +342,16 @@ export class AtendimentosDashboardComponent implements OnInit {
     this.nomeContatoHistorico.set(null);
     this.mensagens.set([]);
     this.termoBuscaMensagem.set('');
+  }
+
+  dicaMes(m: AtendimentoWhatsappMensal): string {
+    const base = `Ver dias de ${this.labelMes(m.mes)}/${m.ano}`;
+    return m.totalSemResposta > 0 ? `${base}. Sem resposta: ${m.totalSemResposta}` : base;
+  }
+
+  dicaDia(d: AtendimentoWhatsappDiario): string {
+    const base = `${d.dia}: ${d.totalAtendimentos}`;
+    return d.totalSemResposta > 0 ? `${base}. Sem resposta: ${d.totalSemResposta}` : base;
   }
 
   labelMes(mes: number): string {

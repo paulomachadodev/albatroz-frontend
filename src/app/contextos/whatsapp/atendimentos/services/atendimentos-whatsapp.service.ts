@@ -8,7 +8,8 @@ import {
   AtendimentoWhatsappMensal,
   AtendimentoWhatsappDiario,
   AtendimentoWhatsappMensagem,
-  AtendimentoWhatsappStatus
+  AtendimentoWhatsappStatus,
+  SituacaoContagemAtendimento
 } from '../models/atendimento-whatsapp.model';
 
 export interface AtendimentoWhatsappFiltro {
@@ -18,6 +19,7 @@ export interface AtendimentoWhatsappFiltro {
   ate?: string;
   tipo?: 'com_handoff' | 'lista_escolar';
   status?: AtendimentoWhatsappStatus;
+  contagem?: SituacaoContagemAtendimento;
   ordenarPor?: string;
   direcao?: 'asc' | 'desc';
 }

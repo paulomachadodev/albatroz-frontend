@@ -105,7 +105,7 @@ export class ListaDetalheComponent implements OnInit {
   private usarProdutoAtual(item: ListaEscolarItem, idProduto: number) {
     this.listasService.atualizarItem(this.idLista, item.id, { idProduto, quantidade: item.quantidade, naoVendemos: false }).subscribe({
       next: () => {
-        this.toast.sucesso('Item voltou a ter produto.');
+        this.toast.sucesso('Item marcado como "vendemos".');
         this.recarregarSilencioso();
       },
       error: err => {

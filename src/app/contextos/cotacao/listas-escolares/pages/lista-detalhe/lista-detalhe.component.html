@@ -171,8 +171,8 @@
                            class="w-16 px-2 py-1 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm text-center focus:ring-2 focus:ring-primary/20 outline-none"/>
                   </td>
                   <td class="px-4 py-2 text-right text-sm font-bold">{{ ehParaEscolher(item) ? '—' : formatarReais(item.subtotal) }}</td>
-                  <td class="px-4 py-2 text-center">
-                    <div class="w-40 mx-auto">
+                  <td class="px-2 py-2 text-center">
+                    <div class="w-36 mx-auto text-left">
                       <p-select [options]="opcoesDeSituacao" optionLabel="rotulo" optionValue="valor"
                                 [ngModel]="situacaoDoItem(item.statusItem)" (onChange)="alterarSituacao(item, $event.value)"
                                 [disabled]="item.liberado" [ariaLabel]="'Situação do item ' + item.descricaoNaLista"

@@ -23,7 +23,7 @@ export enum SituacaoDoItem {
 }
 
 export const OPCOES_SITUACAO_DO_ITEM: { valor: SituacaoDoItem; rotulo: string }[] = [
-  { valor: SituacaoDoItem.ComProduto, rotulo: 'Com produto' },
+  { valor: SituacaoDoItem.ComProduto, rotulo: 'Vendemos' },
   { valor: SituacaoDoItem.AEscolher, rotulo: 'A escolher' },
   { valor: SituacaoDoItem.NaoTemos, rotulo: 'Não temos' },
   { valor: SituacaoDoItem.NaoVendemos, rotulo: 'Não vendemos' }

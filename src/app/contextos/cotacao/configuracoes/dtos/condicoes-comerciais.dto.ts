@@ -14,4 +14,6 @@ export interface CondicoesComerciaisAtualizarRequisicao {
   reconferirPorPreco: boolean;
   reconferirPorEstoque: boolean;
   mesViradaAnoLetivo: number;
+  semDescontoSulfite: boolean;
+  semDescontoPromocao: boolean;
 }

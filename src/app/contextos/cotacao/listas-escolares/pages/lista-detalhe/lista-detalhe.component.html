@@ -145,6 +145,12 @@
                               [attr.title]="rotuloMotivoPendencia(item)">warning</span>
                       }
                     </div>
+                    @if (item.pendenteRevisao) {
+                      <p class="mt-1 w-0 min-w-full whitespace-normal text-xs font-medium text-amber-700 dark:text-amber-400">{{ rotuloMotivoPendencia(item) }}</p>
+                      @if (item.linhaOriginal) {
+                        <p class="w-0 min-w-full whitespace-normal break-words text-xs text-slate-500 dark:text-slate-400">Na lista: {{ item.linhaOriginal }}</p>
+                      }
+                    }
                   </td>
                   <td class="px-4 py-2 text-sm">
                     <input type="text" list="categorias-lista" [value]="item.categoriaItem || ''" placeholder="Categoria"

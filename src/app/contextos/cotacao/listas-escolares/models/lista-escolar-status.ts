@@ -41,7 +41,10 @@ export function situacaoDoItem(status: StatusItemListaEscolar): SituacaoDoItem {
 
 export enum MotivoPendenciaItem {
   RecuperadoNaVerificacao = 1,
-  TextoIlegivel = 2
+  TextoIlegivel = 2,
+  PossivelRepetido = 3,
+  ConfiraQuantidade = 4,
+  RepeticaoRemovida = 5
 }
 
 export const ROTULO_STATUS_LISTA: Record<StatusListaEscolar, string> = {
@@ -63,7 +66,10 @@ export const ROTULO_STATUS_ITEM: Record<StatusItemListaEscolar, string> = {
 
 export const ROTULO_MOTIVO_PENDENCIA: Record<MotivoPendenciaItem, string> = {
   [MotivoPendenciaItem.RecuperadoNaVerificacao]: 'Linha recuperada na verificação — confira descrição e quantidade',
-  [MotivoPendenciaItem.TextoIlegivel]: 'Texto ilegível na lista — confira com o documento original'
+  [MotivoPendenciaItem.TextoIlegivel]: 'Texto ilegível na lista — confira com o documento original',
+  [MotivoPendenciaItem.PossivelRepetido]: 'Possível repetido — veja se a lista pede mesmo este item de novo',
+  [MotivoPendenciaItem.ConfiraQuantidade]: 'Confira a quantidade — a soma passa do que a linha pede',
+  [MotivoPendenciaItem.RepeticaoRemovida]: 'Repetição removida na leitura — confira se ficou certo'
 };
 
 export enum MotivoReconferenciaItem {

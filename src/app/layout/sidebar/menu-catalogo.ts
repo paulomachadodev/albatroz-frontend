@@ -24,8 +24,7 @@ export const MENU_CATALOGO: ItemMenu[] = [
     { id: 'produtos', label: 'Produtos', rota: '/produtos', permissao: 'produtos:ler' },
     { id: 'busca-preco', label: 'Busca preço', rota: '/produtos/busca-preco', permissao: 'produtos:ler' },
     { id: 'contatos', label: 'Contatos', rota: '/cadastros/contatos', permissao: 'contatos:ler' },
-    { id: 'escolas', label: 'Escolas', rota: '/cadastros/escolas', permissao: 'cadastros:ler' },
-    { id: 'series', label: 'Séries', rota: '/cadastros/series', permissao: 'cadastros:ler' }
+    { id: 'escolas', label: 'Escolas', rota: '/cadastros/escolas', permissao: 'cadastros:ler' }
   ] },
   { id: 'comercial', label: 'Comercial', icone: 'point_of_sale', filhos: [
     { id: 'orcamentos', label: 'Orçamentos', rota: '/cotacoes/listas-escolares', permissao: 'cotacoes:ler' },

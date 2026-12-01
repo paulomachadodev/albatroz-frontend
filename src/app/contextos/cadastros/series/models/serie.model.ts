@@ -5,4 +5,5 @@ export interface Serie {
   nome: string;
   ativo: boolean;
   criadoEm: string;
+  totalListas: number;
 }

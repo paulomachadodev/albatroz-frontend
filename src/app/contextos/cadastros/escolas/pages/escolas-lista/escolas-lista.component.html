@@ -166,6 +166,12 @@
         {{ salvando() ? 'Salvando...' : 'Salvar' }}
       </button>
     </div>
+
+    @if (modoDrawer() === 'editar' && escolaEmEdicao(); as escola) {
+      <app-series-da-escola [idEscola]="escola.id" />
+    } @else {
+      <p class="pt-2 text-xs text-slate-500">Salve a escola para cadastrar as séries.</p>
+    }
   </div>
 
 </app-drawer>

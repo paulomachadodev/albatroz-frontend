@@ -10,13 +10,14 @@ import { PageHeaderComponent } from '../../../../../shared/components/page-heade
 import { ToggleComponent } from '../../../../../shared/components/toggle/toggle.component';
 import { Ordenacao, ThOrdenavelComponent } from '../../../../../shared/components/th-ordenavel/th-ordenavel.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { SeriesDaEscolaComponent } from '../../components/series-da-escola/series-da-escola.component';
 
 type ModoDrawer = 'criar' | 'editar';
 
 @Component({
   selector: 'app-escolas-lista',
   standalone: true,
-  imports: [FormsModule, ListagemPaginadaComponent, DrawerComponent, PageHeaderComponent, ToggleComponent, ThOrdenavelComponent, BreadcrumbComponent],
+  imports: [FormsModule, ListagemPaginadaComponent, DrawerComponent, PageHeaderComponent, ToggleComponent, ThOrdenavelComponent, BreadcrumbComponent, SeriesDaEscolaComponent],
   templateUrl: './escolas-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -216,6 +217,14 @@ export class EscolasListaComponent implements OnInit {
     this.carregar(this.paginaAtual());
   }
 
+  private continuarComSeries(escola: Escola) {
+    this.salvando.set(false);
+    this.limparLogoPendente();
+    this.abrirEditar(escola);
+    this.toast.sucesso('Escola criada. Agora cadastre as séries.');
+    this.carregar(this.paginaAtual());
+  }
+
   aoAlternarParceira(valor: boolean) {
     this.parceira = valor;
   }
@@ -246,19 +255,23 @@ export class EscolasListaComponent implements OnInit {
 
     request.subscribe({
       next: res => {
-        const logo = this.logoPendente();
-        const idCriada = res.dados?.id;
-        if (this.modoDrawer() === 'criar' && logo && idCriada) {
-          this.escolasService.enviarLogo(idCriada, logo).subscribe({
-            next: () => this.concluirSalvamento('Escola criada.'),
-            error: () => {
-              this.toast.erro('Escola criada, mas o logo não foi enviado. Edite a escola para tentar de novo.');
-              this.concluirSalvamento('Escola criada.');
-            }
-          });
+        const criada = this.modoDrawer() === 'criar' ? res.dados : null;
+        if (!criada) {
+          this.concluirSalvamento('Escola atualizada.');
           return;
         }
-        this.concluirSalvamento(this.modoDrawer() === 'criar' ? 'Escola criada.' : 'Escola atualizada.');
+        const logo = this.logoPendente();
+        if (!logo) {
+          this.continuarComSeries(criada);
+          return;
+        }
+        this.escolasService.enviarLogo(criada.id, logo).subscribe({
+          next: resposta => this.continuarComSeries({ ...criada, logoUrl: resposta.dados?.logoUrl }),
+          error: () => {
+            this.toast.erro('Escola criada, mas o logo não foi enviado. Tente de novo.');
+            this.continuarComSeries(criada);
+          }
+        });
       },
       error: err => {
         this.salvando.set(false);

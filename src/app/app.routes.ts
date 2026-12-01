@@ -86,10 +86,7 @@ export const routes: Routes = [
       },
       {
         path: 'cadastros/series',
-        canActivate: [permissaoGuard],
-        data: { permissao: 'cadastros:ler' },
-        loadChildren: () =>
-          import('./contextos/cadastros/series/series.routes').then(m => m.SERIES_ROUTES)
+        redirectTo: 'cadastros/escolas'
       },
       {
         path: 'marketing/redes-sociais/retorno',

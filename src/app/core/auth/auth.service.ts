@@ -212,7 +212,7 @@ export class AuthService {
   }
 
   podeAcessarDashboard(): boolean {
-    return this._usuario()?.perfis.includes('Administrador') ?? false;
+    return this.temPermissao('dashboard:ler') || this.temPermissao('painel_acesso:ler');
   }
 
   empresaIdAtual(): number | null {

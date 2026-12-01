@@ -1,6 +1,10 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { SelectModule } from 'primeng/select';
+import { PT_SELECT_FILTRO } from '../../../../../shared/utils/pt-select-filtro';
+import { VendedoresService } from '../../../configuracoes/services/vendedores.service';
+import { VinculoUsuarioVendedor } from '../../dtos/usuario.dto';
 import { UsuariosService } from '../../services/usuarios.service';
 import { PerfisService } from '../../../perfis/services/perfis.service';
 import { Usuario } from '../../models/usuario.model';
@@ -16,7 +20,7 @@ type ModoDrawer = 'criar' | 'editar';
 @Component({
   selector: 'app-usuarios-lista',
   standalone: true,
-  imports: [FormsModule, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
+  imports: [FormsModule, SelectModule, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
   templateUrl: './usuarios-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -46,15 +50,21 @@ export class UsuariosListaComponent implements OnInit {
   nome = '';
   email = '';
   perfilIdsSelecionados = new Set<number>();
+  idVendedor = 0;
+  vendedores = signal<{ id: number; nome: string }[]>([]);
+  vinculos = signal<VinculoUsuarioVendedor[]>([]);
+  readonly ptSelectFiltro = PT_SELECT_FILTRO;
 
   constructor(
     private usuariosService: UsuariosService,
     private perfisService: PerfisService,
+    private vendedoresService: VendedoresService,
     private toast: ToastService
   ) {}
 
   ngOnInit() {
     this.carregar();
+    this.carregarVendedores();
     this.perfisService.listar().subscribe({
       next: res => this.perfisDisponiveis.set(res.dados ?? [])
     });
@@ -74,6 +84,30 @@ export class UsuariosListaComponent implements OnInit {
     });
   }
 
+  private carregarVendedores() {
+    this.vendedoresService.listar().subscribe({
+      next: res => this.vendedores.set([
+        { id: 0, nome: 'Não é vendedor' },
+        ...(res.dados ?? [])
+          .filter(v => v.nome !== 'Nenhum Vendedor')
+          .map(v => ({ id: v.id, nome: v.nome }))
+      ]),
+      error: err => this.toast.erroServidor(err, 'Não foi possível carregar os vendedores.')
+    });
+    this.carregarVinculos();
+  }
+
+  private carregarVinculos() {
+    this.usuariosService.listarVinculosComVendedor().subscribe({
+      next: res => this.vinculos.set(res.dados ?? []),
+      error: err => this.toast.erroServidor(err, 'Não foi possível carregar os vínculos com vendedores.')
+    });
+  }
+
+  private vendedorDoUsuario(idUsuario: number): number {
+    return this.vinculos().find(v => v.idUsuario === idUsuario)?.idVendedor ?? 0;
+  }
+
   aoOrdenar(ordenacao: Ordenacao) {
     this.ordenacaoAtual.set(ordenacao);
   }
@@ -84,6 +118,7 @@ export class UsuariosListaComponent implements OnInit {
     this.nome = '';
     this.email = '';
     this.perfilIdsSelecionados = new Set();
+    this.idVendedor = 0;
     this.drawerAberto.set(true);
   }
 
@@ -92,6 +127,7 @@ export class UsuariosListaComponent implements OnInit {
     this.usuarioEmEdicao.set(usuario);
     this.nome = usuario.nome;
     this.email = usuario.email;
+    this.idVendedor = this.vendedorDoUsuario(usuario.id);
     this.perfilIdsSelecionados = new Set(
       this.perfisDisponiveis().filter(p => usuario.perfis.includes(p.nome)).map(p => p.id)
     );
@@ -130,7 +166,7 @@ export class UsuariosListaComponent implements OnInit {
       }
 
       this.salvando.set(true);
-      this.usuariosService.criar({ nome, email, perfilIds: Array.from(this.perfilIdsSelecionados) }).subscribe({
+      this.usuariosService.criar({ nome, email, perfilIds: Array.from(this.perfilIdsSelecionados), idVendedor: this.idVendedor || null }).subscribe({
         next: usuarioCriado => this.finalizar(
           usuarioCriado.dados!.conviteEnviado === false
             ? 'Usuário criado, mas o e-mail de ativação não foi enviado. Use Reenviar convite.'
@@ -153,10 +189,24 @@ export class UsuariosListaComponent implements OnInit {
     const id = this.usuarioEmEdicao()!.id;
     const nomeUsuario = this.usuarioEmEdicao()!.nomeUsuario;
     this.usuariosService.atualizar(id, { nome, email, nomeUsuario }).subscribe({
-      next: () => this.aplicarPerfisEFinalizar(id, 'Usuário atualizado.'),
+      next: () => this.aplicarVendedorEPerfis(id, 'Usuário atualizado.'),
       error: err => {
         this.salvando.set(false);
         this.toast.erroServidor(err, 'Não foi possível salvar o usuário.');
+      }
+    });
+  }
+
+  private aplicarVendedorEPerfis(usuarioId: number, mensagemSucesso: string) {
+    if (this.idVendedor === this.vendedorDoUsuario(usuarioId)) {
+      this.aplicarPerfisEFinalizar(usuarioId, mensagemSucesso);
+      return;
+    }
+    this.usuariosService.definirVendedor(usuarioId, this.idVendedor || null).subscribe({
+      next: () => this.aplicarPerfisEFinalizar(usuarioId, mensagemSucesso),
+      error: err => {
+        this.salvando.set(false);
+        this.toast.erroServidor(err, 'Não foi possível ligar o vendedor ao usuário.');
       }
     });
   }
@@ -178,6 +228,7 @@ export class UsuariosListaComponent implements OnInit {
     this.toast.sucesso(mensagemSucesso);
     this.fecharDrawer();
     this.carregar();
+    this.carregarVinculos();
   }
 
   emailValido(email: string): boolean {

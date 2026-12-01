@@ -4,6 +4,6 @@ export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./dashboard.component').then(m => m.DashboardComponent)
+      import('./inicio.component').then(m => m.InicioComponent)
   }
 ];

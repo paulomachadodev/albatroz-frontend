@@ -1,0 +1,28 @@
+@if (podeVerLoja && podeVerEquipe) {
+  <div class="px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 flex justify-end">
+    <div class="flex gap-1 text-xs bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
+      @for (v of visoes; track v.valor) {
+        <button type="button" (click)="visao.set(v.valor)"
+                class="px-3 py-1.5 rounded-md transition-colors"
+                [class.bg-white]="visao() === v.valor" [class.dark:bg-slate-700]="visao() === v.valor"
+                [class.shadow-sm]="visao() === v.valor" [class.font-semibold]="visao() === v.valor"
+                [class.text-slate-900]="visao() === v.valor" [class.dark:text-slate-100]="visao() === v.valor"
+                [class.text-slate-500]="visao() !== v.valor">{{ v.rotulo }}</button>
+      }
+    </div>
+  </div>
+}
+
+@if (visao() === 'loja') {
+  <app-dashboard />
+} @else {
+  <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+    <div class="w-full space-y-6">
+      <div>
+        <h1 class="text-page-title text-slate-900 dark:text-slate-100">Vamos vender, <span class="text-primary">{{ primeiroNome() }}</span>! 🚀</h1>
+        <p class="text-slate-500 dark:text-slate-400 mt-1">Acompanhe a meta e o pódio do mês.</p>
+      </div>
+      <app-painel-vendedor />
+    </div>
+  </div>
+}

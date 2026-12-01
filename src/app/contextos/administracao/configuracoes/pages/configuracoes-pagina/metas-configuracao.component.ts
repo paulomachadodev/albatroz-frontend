@@ -9,6 +9,7 @@ import { PageHeaderComponent } from '../../../../../shared/components/page-heade
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { RouterLink } from '@angular/router';
+import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 type ModoMeta = 'valor' | 'percentual';
@@ -27,7 +28,7 @@ interface VendedorMeta {
     vendaRecente: boolean;
     meta: number;
 }
-@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, RouterLink, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, RouterLink, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly vendedoresService = inject(VendedoresService);
     private readonly configuracoesService = inject(ConfiguracoesService);
@@ -38,6 +39,8 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
     metaRegraPercentual = 20;
     salvandoMetaRegra = signal(false);
     metaFallbackValor = '';
+    ticketIdeal: number | null = null;
+    salvandoTicketIdeal = signal(false);
     salvandoMetaFallback = signal(false);
     metaOverrides = signal<OverrideMeta[]>([]);
     novoOverrideMes = '';
@@ -84,6 +87,7 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
         this.metaRegraValor = regra.valor;
         this.metaRegraPercentual = regra.percentual;
         this.metaFallbackValor = mapa.get('dashboard.meta_fallback_valor') ?? '';
+        this.ticketIdeal = Number(mapa.get('dashboard.ticket_ideal')) || null;
         const prefixoMes = 'dashboard.meta_mes.';
         const overrides = configs
             .filter(c => c.chave.startsWith(prefixoMes) && c.valor)
@@ -119,6 +123,22 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
             error: err => {
                 this.salvandoMetaRegra.set(false);
                 this.toast.erroServidor(err, 'Não foi possível salvar a regra de meta.');
+            }
+        });
+    }
+    salvarTicketIdeal() {
+        this.salvandoTicketIdeal.set(true);
+        const valor = this.ticketIdeal ? String(this.ticketIdeal) : null;
+        this.configuracoesService.atualizar('dashboard.ticket_ideal', valor).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: () => {
+                this.salvandoTicketIdeal.set(false);
+                this.toast.sucesso(valor ? 'Ticket médio ideal fixado.' : 'Ticket médio ideal volta a ser automático.');
+                this.marcarSalvo();
+                this.carregar();
+            },
+            error: err => {
+                this.salvandoTicketIdeal.set(false);
+                this.toast.erroServidor(err, 'Não foi possível salvar o ticket médio ideal.');
             }
         });
     }

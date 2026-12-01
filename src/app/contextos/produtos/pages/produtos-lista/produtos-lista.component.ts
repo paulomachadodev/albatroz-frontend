@@ -337,10 +337,6 @@ export class ProdutosListaComponent implements OnInit {
   }
 
   abrirAlterarEmMassa() {
-    if (this.selecionados.size === 0) {
-      this.toast.erro('Selecione ao menos um produto na listagem.');
-      return;
-    }
     this.resultadoMassa.set(null);
     this.modalMassaAberto.set(true);
   }

@@ -70,10 +70,11 @@ export class ProdutosService {
     return this.api.put<void>(`${this.endpoint}/${id}/dados-erp`, requisicao);
   }
 
-  uploadImagem(id: number, arquivo: File, indice: number): Observable<Resultado<ProdutoImagemUploadResposta>> {
+  uploadImagem(id: number, arquivo: File, indice?: number): Observable<Resultado<ProdutoImagemUploadResposta>> {
     const formData = new FormData();
     formData.append('file', arquivo);
-    return this.api.post<ProdutoImagemUploadResposta>(`${this.endpoint}/${id}/imagens?indice=${indice}`, formData);
+    const posicao = indice === undefined ? '' : `?indice=${indice}`;
+    return this.api.post<ProdutoImagemUploadResposta>(`${this.endpoint}/${id}/imagens${posicao}`, formData);
   }
 
   uploadImagemPorUrl(id: number, url: string): Observable<Resultado<ProdutoImagemUploadResposta>> {

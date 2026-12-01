@@ -14,6 +14,7 @@ export interface ProdutoResumo {
   quantidadeItensKit: number;
   temImagem: boolean;
   urlImagemPrincipal?: string;
+  quantidadeImagens: number;
   estoqueAtual: number;
   preco?: number;
   precoPromocional?: number;
@@ -189,6 +190,7 @@ export interface ProdutoVariacao {
   preco?: number;
   estoqueAtual: number;
   urlImagemPrincipal?: string;
+  quantidadeImagens: number;
 }
 
 export interface ProdutoKitComponente {

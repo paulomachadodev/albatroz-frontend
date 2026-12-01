@@ -21,6 +21,8 @@ import { CampoHintComponent } from '../../../../shared/components/campo-hint/cam
 import { GraficoBarrasComponent, DatasetGraficoBarras } from '../../../../shared/components/grafico-barras/grafico-barras.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { ThemeService } from '../../../../core/theme/theme.service';
+import { ThumbImagemProdutoComponent, ImagensDoProdutoAlteradas } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
+import { ehArquivoDeImagem } from '../../utils/arquivo-de-imagem';
 
 type Aba = 'geral' | 'complementos' | 'web' | 'fiscal' | 'preco' | 'fornecedores' | 'analise' | 'variacoes' | 'estoque';
 type GranularidadeVendas = 'dia' | 'mes' | 'ano';
@@ -30,6 +32,7 @@ type SaidaEscolha = 'cancelar' | 'descartar' | 'salvar';
   selector: 'app-produtos-detalhe',
   standalone: true,
   imports: [
+    ThumbImagemProdutoComponent,
     CommonModule, RouterLink, FormsModule, BtnIconeComponent, ListagemPaginadaComponent,
     SelectBuscaComponent, OverlayProgressoComponent, ModalComponent, ToggleComponent, CampoHintComponent,
     GraficoBarrasComponent, BreadcrumbComponent
@@ -180,6 +183,19 @@ export class ProdutosDetalheComponent implements OnInit {
         this.toast.erroServidor(err, 'Não foi possível carregar o produto.');
         this.carregando.set(false);
       }
+    });
+  }
+
+  aoAlterarImagensDaVariacao(alteracao: ImagensDoProdutoAlteradas) {
+    this.produto.update(produto => produto && {
+      ...produto,
+      variacoes: produto.variacoes.map(variacao => variacao.id === alteracao.idProduto
+        ? {
+            ...variacao,
+            urlImagemPrincipal: alteracao.urlImagemPrincipal,
+            quantidadeImagens: alteracao.quantidadeImagens
+          }
+        : variacao)
     });
   }
 
@@ -343,16 +359,8 @@ export class ProdutosDetalheComponent implements OnInit {
     if (imagemAlvo) this.aoSoltarImagemSobre(imagemAlvo);
   }
 
-  private static readonly EXTENSOES_IMAGEM = ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif', 'tif', 'tiff', 'heic'];
-
-  private ehArquivoDeImagem(arquivo: File): boolean {
-    if (arquivo.type.startsWith('image/')) return true;
-    const extensao = arquivo.name.split('.').pop()?.toLowerCase();
-    return !!extensao && ProdutosDetalheComponent.EXTENSOES_IMAGEM.includes(extensao);
-  }
-
   private processarArquivosNoSlot(arquivos: File[], slot: number) {
-    const imagens = arquivos.filter(a => this.ehArquivoDeImagem(a));
+    const imagens = arquivos.filter(ehArquivoDeImagem);
     if (imagens.length === 0) {
       this.toast.erro('Selecione apenas arquivos de imagem.');
       return;

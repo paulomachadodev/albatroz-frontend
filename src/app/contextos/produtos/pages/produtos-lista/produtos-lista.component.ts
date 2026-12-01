@@ -21,6 +21,7 @@ import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/br
 import { LeitorCodigoBarrasComponent } from '../../../../shared/components/leitor-codigo-barras/leitor-codigo-barras.component';
 import { MarcasService } from '../../services/marcas.service';
 import { ContatosService } from '../../../cadastros/contatos/services/contatos.service';
+import { ThumbImagemProdutoComponent, ImagensDoProdutoAlteradas } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
 
 const PT_TOGGLE_SELECIONAR_TODOS = {
   root: 'inline-flex items-center cursor-pointer align-middle',
@@ -47,7 +48,7 @@ interface LinhaPlanilhaFornecedores {
 @Component({
   selector: 'app-produtos-lista',
   standalone: true,
-  imports: [RouterLink, FormsModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent],
+  imports: [RouterLink, FormsModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
   templateUrl: './produtos-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -208,6 +209,17 @@ export class ProdutosListaComponent implements OnInit {
 
   abrirDetalheAba(item: ProdutoResumo, aba: string) {
     this.router.navigate(['/produtos', item.id], { queryParams: { aba } });
+  }
+
+  aoAlterarImagens(alteracao: ImagensDoProdutoAlteradas) {
+    this.itens.update(itens => itens.map(item => item.id === alteracao.idProduto
+      ? {
+          ...item,
+          urlImagemPrincipal: alteracao.urlImagemPrincipal,
+          quantidadeImagens: alteracao.quantidadeImagens,
+          temImagem: alteracao.quantidadeImagens > 0
+        }
+      : item));
   }
 
   irParaImportar() {

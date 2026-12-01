@@ -208,13 +208,8 @@
               [pt]="ptToggleTodos"></p-toggleSwitch>
           </td>
           <td class="px-6 py-4" (click)="$event.stopPropagation(); abrirDetalheAba(item, 'web')">
-            <div class="w-10 h-10 relative overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
-              @if (item.urlImagemPrincipal) {
-                <img [src]="item.urlImagemPrincipal" [alt]="item.nome" class="absolute inset-0 w-full h-full object-cover"/>
-              } @else {
-                <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 text-lg absolute inset-0 flex items-center justify-center">image_not_supported</span>
-              }
-            </div>
+            <app-thumb-imagem-produto [idProduto]="item.id" [nome]="item.nome" [url]="item.urlImagemPrincipal"
+              [quantidade]="item.quantidadeImagens" (alterado)="aoAlterarImagens($event)" />
           </td>
           <td class="px-6 py-4">
             <p class="text-sm font-bold text-slate-900 dark:text-slate-100">

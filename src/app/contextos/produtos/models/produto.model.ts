@@ -139,11 +139,29 @@ export interface ProdutoAnalise {
   vendasPorAno: VendaPorAno[];
 }
 
+export const SituacaoPublicacao = {
+  ElegivelNaoHabilitado: 1,
+  HabilitadoNaoElegivel: 2,
+  DesligadoManualmente: 3
+} as const;
+
+export type SituacaoPublicacao = (typeof SituacaoPublicacao)[keyof typeof SituacaoPublicacao];
+
+export type CanalPublicacao = 'site' | 'google' | 'meta';
+
+export interface ProdutoSelecionavel {
+  id: number;
+  codigo: string;
+  nome: string;
+  marca?: string;
+}
+
 export interface MarketplaceProduto {
   codigo: string;
   nome: string;
   habilitado: boolean;
   elegivel: boolean;
+  desligadoManualmente: boolean;
   motivoNaoElegivel?: string;
 }
 

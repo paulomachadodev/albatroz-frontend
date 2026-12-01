@@ -122,6 +122,26 @@
             </select>
           </div>
           <div>
+            <label class="text-xs font-semibold text-slate-500">Publicação</label>
+            <select [(ngModel)]="filtro.publicacaoSituacao"
+                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
+              <option [ngValue]="undefined">Todas</option>
+              <option [ngValue]="situacaoPublicacao.ElegivelNaoHabilitado">Elegível, mas não habilitado</option>
+              <option [ngValue]="situacaoPublicacao.HabilitadoNaoElegivel">Habilitado sem ser elegível</option>
+              <option [ngValue]="situacaoPublicacao.DesligadoManualmente">Desligado por mim</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Canal da publicação</label>
+            <select [(ngModel)]="filtro.publicacaoCanal" [disabled]="!filtro.publicacaoSituacao"
+                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50">
+              <option [ngValue]="undefined">Qualquer canal</option>
+              <option value="site">Site</option>
+              <option value="google">Google</option>
+              <option value="meta">Instagram/Facebook</option>
+            </select>
+          </div>
+          <div>
             <label class="text-xs font-semibold text-slate-500">Estoque</label>
             <select [(ngModel)]="filtro.comEstoque"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -315,11 +335,12 @@
 <app-modal [aberto]="modalMarketplaceAberto()" titulo="Habilitar/desabilitar marketplace" tamanho="sm" (fechar)="fecharModalMarketplace()">
   <div class="space-y-4">
     <p class="text-sm text-slate-500 dark:text-slate-400">
-      Aplica em {{ qtdSelecionados() }} produto(s) selecionado(s). Não muda a elegibilidade do produto — só a intenção de enviar ou não.
+      Aplica em {{ qtdSelecionados() }} produto(s) selecionado(s). Habilitar alcança somente os elegíveis. O que você desabilitar não volta a ligar sozinho.
     </p>
     <div>
       <label class="text-xs font-semibold text-slate-500">Marketplace</label>
       <select [(ngModel)]="marketplaceEscolhido" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
+        <option value="todos">Todos os canais</option>
         <option value="google">Google Shopping</option>
         <option value="meta">Instagram/Facebook</option>
         <option value="site">Site</option>

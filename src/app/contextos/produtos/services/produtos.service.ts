@@ -5,7 +5,7 @@ import { ApiService } from '../../../core/http/api.service';
 import { OpcaoSelectBusca } from '../../../shared/components/select-busca/select-busca.component';
 import { Resultado, Paginacao } from '../../../core/models';
 import { ParametrosPaginacao } from '../../../core/models/paginacao.model';
-import { ProdutoDetalhe, ProdutoResumo, ProdutoTipo, ListaPreco, ProdutoEnriquecimento, ProdutoTributacao, MarketplaceProduto, ProdutoAnalise, ImagemCandidata } from '../models/produto.model';
+import { ProdutoDetalhe, ProdutoResumo, ProdutoTipo, ListaPreco, ProdutoEnriquecimento, ProdutoTributacao, MarketplaceProduto, ProdutoAnalise, ImagemCandidata, ProdutoSelecionavel, SituacaoPublicacao, CanalPublicacao } from '../models/produto.model';
 import {
   ProdutoDadosErpRequisicao,
   ProdutoImagensReordenarRequisicao,
@@ -33,6 +33,8 @@ export interface ProdutoFiltro {
   idCategoria?: number;
   idMarca?: number;
   comEstoque?: boolean;
+  publicacaoSituacao?: SituacaoPublicacao;
+  publicacaoCanal?: CanalPublicacao;
   ordenarPor?: string;
   direcao?: 'asc' | 'desc';
 }
@@ -60,6 +62,10 @@ export class ProdutosService {
 
   listar(paginacao: ParametrosPaginacao, filtros?: ProdutoFiltro): Observable<Resultado<Paginacao<ProdutoResumo>>> {
     return this.api.getPaginado<ProdutoResumo>(this.endpoint, paginacao, filtros);
+  }
+
+  listarSelecao(filtros: ProdutoFiltro): Observable<Resultado<ProdutoSelecionavel[]>> {
+    return this.api.get<ProdutoSelecionavel[]>(`${this.endpoint}/selecao`, filtros);
   }
 
   obter(id: number): Observable<Resultado<ProdutoDetalhe>> {

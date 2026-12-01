@@ -6,7 +6,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import * as XLSX from 'xlsx';
 import { exportarPlanilha } from '../../../../shared/utils/exportar-planilha';
 import { ProdutosService, ProdutoFiltro } from '../../services/produtos.service';
-import { ProdutoResumo } from '../../models/produto.model';
+import { CanalPublicacao, ProdutoResumo, ProdutoSelecionavel, SituacaoPublicacao } from '../../models/produto.model';
 import { AlterarProdutoEmMassaItemResposta, ImportarFornecedorEmMassaItemResposta } from '../../dtos/produto-resposta.dto';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../core/feedback/confirm.service';
@@ -73,7 +73,8 @@ export class ProdutosListaComponent implements OnInit {
   leitorAberto = signal(false);
   buscandoPorCodigo = signal(false);
 
-  selecionados = new Map<number, ProdutoResumo>();
+  selecionados = new Map<number, ProdutoSelecionavel>();
+  readonly situacaoPublicacao = SituacaoPublicacao;
   qtdSelecionados = signal(0);
   selecionandoTodos = signal(false);
   readonly ptToggleTodos = PT_TOGGLE_SELECIONAR_TODOS;
@@ -84,7 +85,7 @@ export class ProdutosListaComponent implements OnInit {
 
   modalMarketplaceAberto = signal(false);
   processandoMarketplace = signal(false);
-  marketplaceEscolhido: 'google' | 'meta' | 'site' = 'google';
+  marketplaceEscolhido: CanalPublicacao | 'todos' = 'google';
   marketplaceHabilitar = true;
 
   modalFornecedoresAberto = signal(false);
@@ -317,9 +318,10 @@ export class ProdutosListaComponent implements OnInit {
       return;
     }
     this.selecionandoTodos.set(true);
-    this.produtosService.listar({ pagina: 1, tamanho: this.totalRegistros() }, this.filtro).subscribe({
+    this.produtosService.listarSelecao(this.produtosService.estadoLista?.filtro ?? this.filtro).subscribe({
       next: res => {
-        for (const item of res.dados?.dados ?? []) {
+        this.limparSelecao();
+        for (const item of res.dados ?? []) {
           this.selecionados.set(item.id, item);
         }
         this.qtdSelecionados.set(this.selecionados.size);
@@ -366,8 +368,9 @@ export class ProdutosListaComponent implements OnInit {
       next: res => {
         this.processandoMarketplace.set(false);
         this.modalMarketplaceAberto.set(false);
-        this.toast.sucesso(`${res.dados?.alterados ?? 0} produto(s) atualizado(s).`);
+        this.toast.sucesso(`${res.dados?.alterados ?? 0} marcação(ões) atualizada(s).`);
         this.limparSelecao();
+        if (this.produtosService.estadoLista?.filtro.publicacaoSituacao) this.recarregarSemPiscar();
       },
       error: err => {
         this.processandoMarketplace.set(false);

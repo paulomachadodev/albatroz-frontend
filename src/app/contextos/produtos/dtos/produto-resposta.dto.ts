@@ -36,13 +36,46 @@ export interface ProdutoEstoqueResposta {
 export interface AlterarProdutoEmMassaItem {
   codigo: string;
   marca?: string | null;
-  quantidadePorCaixa?: number | null;
+  quantidadePorCaixa?: string | null;
+  site?: string | null;
+  google?: string | null;
+  facebook?: string | null;
+  controle?: string | null;
+}
+
+export enum ResultadoDaLinha {
+  Alterado = 1,
+  SemMudanca = 2,
+  ComErro = 3
 }
 
 export interface AlterarProdutoEmMassaItemResposta {
   codigo: string;
-  sucesso: boolean;
-  erro?: string;
+  resultado: ResultadoDaLinha;
+  alteracoes: string[];
+  erros: string[];
+}
+
+export interface LinhaDaPlanilhaEmMassa {
+  codigo: string;
+  nome: string;
+  tipo: string;
+  codigoDoPai?: string | null;
+  marca?: string | null;
+  quantidadePorCaixa?: number | null;
+  site?: boolean | null;
+  google?: boolean | null;
+  facebook?: boolean | null;
+  gtin?: string | null;
+  categoria?: string | null;
+  fornecedor?: string | null;
+  codigoNoFornecedor?: string | null;
+  estoque: number;
+  vendidoEm90Dias: number;
+  curvaAbc?: string | null;
+  precoCusto?: number | null;
+  preco?: number | null;
+  temImagem: boolean;
 }
 
 export interface AlterarProdutosEmMassaResposta {

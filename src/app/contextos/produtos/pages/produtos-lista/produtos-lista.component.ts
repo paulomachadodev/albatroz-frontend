@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +7,9 @@ import * as XLSX from 'xlsx';
 import { exportarPlanilha } from '../../../../shared/utils/exportar-planilha';
 import { ProdutosService, ProdutoFiltro } from '../../services/produtos.service';
 import { CanalPublicacao, ProdutoResumo, ProdutoSelecionavel, SituacaoPublicacao } from '../../models/produto.model';
-import { AlterarProdutoEmMassaItemResposta, ImportarFornecedorEmMassaItemResposta } from '../../dtos/produto-resposta.dto';
+import { AlterarProdutoEmMassaItem, AlterarProdutoEmMassaItemResposta, ImportarFornecedorEmMassaItemResposta, ResultadoDaLinha } from '../../dtos/produto-resposta.dto';
+import { decodificarCsv, dividirEmBlocos, LARGURAS_DA_PLANILHA, lerPlanilhaEmMassa, montarLinhasDaPlanilha } from '../../utils/planilha-em-massa';
+import { concatMap, from } from 'rxjs';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../core/feedback/confirm.service';
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
@@ -34,12 +36,7 @@ const PT_TOGGLE_SELECIONAR_TODOS = {
     'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ' + (instance.checked() ? 'translate-x-4' : '')
 };
 
-interface LinhaPlanilhaMassa {
-  Codigo: string;
-  Nome: string;
-  Marca: string;
-  QuantidadePorCaixa: string | number;
-}
+const LINHAS_POR_ENVIO = 500;
 
 interface LinhaPlanilhaFornecedores {
   Codigo: string;
@@ -81,6 +78,11 @@ export class ProdutosListaComponent implements OnInit {
 
   modalMassaAberto = signal(false);
   processandoMassa = signal(false);
+  baixandoPlanilha = signal(false);
+  progressoMassa = signal('');
+  linhasComDestaque = computed(() =>
+    (this.resultadoMassa() ?? []).filter(item => item.resultado !== ResultadoDaLinha.SemMudanca));
+  readonly resultadoDaLinha = ResultadoDaLinha;
   resultadoMassa = signal<AlterarProdutoEmMassaItemResposta[] | null>(null);
 
   modalMarketplaceAberto = signal(false);
@@ -380,13 +382,17 @@ export class ProdutosListaComponent implements OnInit {
   }
 
   baixarPlanilhaMassa() {
-    const linhas: LinhaPlanilhaMassa[] = Array.from(this.selecionados.values()).map(item => ({
-      Codigo: item.codigo,
-      Nome: item.nome,
-      Marca: item.marca ?? '',
-      QuantidadePorCaixa: ''
-    }));
-    exportarPlanilha(linhas, 'produtos-alterar-em-massa', 'Produtos');
+    this.baixandoPlanilha.set(true);
+    this.produtosService.exportarPlanilhaEmMassa(Array.from(this.selecionados.keys())).subscribe({
+      next: res => {
+        this.baixandoPlanilha.set(false);
+        exportarPlanilha(montarLinhasDaPlanilha(res.dados ?? []), 'produtos-alterar-em-massa', 'Produtos', 'xlsx', LARGURAS_DA_PLANILHA);
+      },
+      error: err => {
+        this.baixandoPlanilha.set(false);
+        this.toast.erroServidor(err, 'Não foi possível gerar a planilha.');
+      }
+    });
   }
 
   aoSelecionarPlanilhaMassa(event: Event) {
@@ -395,42 +401,53 @@ export class ProdutosListaComponent implements OnInit {
     if (!arquivo) return;
 
     arquivo.arrayBuffer().then(buffer => {
-      const linhas = this.lerPlanilha<LinhaPlanilhaMassa>(buffer, arquivo.name);
-
-      const itens = linhas
-        .filter(l => (l.Codigo ?? '').toString().trim().length > 0)
-        .map(l => {
-          const qtdTexto = (l.QuantidadePorCaixa ?? '').toString().trim();
-          const qtd = qtdTexto.length > 0 ? Number(qtdTexto) : null;
-          return {
-            codigo: l.Codigo.toString().trim(),
-            marca: l.Marca ? l.Marca.toString().trim() || null : null,
-            quantidadePorCaixa: qtd && qtd > 0 ? qtd : null
-          };
-        });
-
-      if (itens.length === 0) {
-        this.toast.erro('Planilha vazia ou sem coluna Código.');
-        input.value = '';
+      input.value = '';
+      const leitura = lerPlanilhaEmMassa(this.lerTabela(buffer, arquivo.name));
+      if ('erro' in leitura) {
+        this.toast.erro(leitura.erro);
         return;
       }
+      this.enviarPlanilhaMassa(leitura.itens);
+    });
+  }
 
-      this.processandoMassa.set(true);
-      this.produtosService.alterarEmMassa(itens).subscribe({
+  contarLinhas(resultado: ResultadoDaLinha): number {
+    return (this.resultadoMassa() ?? []).filter(item => item.resultado === resultado).length;
+  }
+
+  private enviarPlanilhaMassa(itens: AlterarProdutoEmMassaItem[]) {
+    const recebidos: AlterarProdutoEmMassaItemResposta[] = [];
+    this.processandoMassa.set(true);
+    this.progressoMassa.set(`0 de ${itens.length}`);
+
+    from(dividirEmBlocos(itens, LINHAS_POR_ENVIO))
+      .pipe(concatMap(bloco => this.produtosService.alterarEmMassa(bloco)))
+      .subscribe({
         next: res => {
-          this.processandoMassa.set(false);
-          this.resultadoMassa.set(res.dados?.itens ?? []);
-          this.limparSelecao();
-          this.carregar(this.paginaAtual());
+          recebidos.push(...(res.dados?.itens ?? []));
+          this.progressoMassa.set(`${recebidos.length} de ${itens.length}`);
         },
         error: err => {
-          this.processandoMassa.set(false);
-          this.toast.erroServidor(err, 'Não foi possível processar a planilha.');
-        }
+          this.toast.erroServidor(err, `O envio parou após ${recebidos.length} de ${itens.length} linhas. Envie a planilha novamente.`);
+          this.concluirEnvioMassa(recebidos.length > 0 ? recebidos : null);
+        },
+        complete: () => this.concluirEnvioMassa(recebidos)
       });
+  }
 
-      input.value = '';
-    });
+  private concluirEnvioMassa(resultado: AlterarProdutoEmMassaItemResposta[] | null) {
+    this.processandoMassa.set(false);
+    this.resultadoMassa.set(resultado);
+    if (!resultado) return;
+    this.limparSelecao();
+    this.carregar(this.paginaAtual());
+  }
+
+  private lerTabela(buffer: ArrayBuffer, nomeArquivo: string): unknown[][] {
+    const livro = nomeArquivo.toLowerCase().endsWith('.csv')
+      ? XLSX.read(decodificarCsv(buffer), { type: 'string', raw: true })
+      : XLSX.read(buffer, { type: 'array' });
+    return XLSX.utils.sheet_to_json<unknown[]>(livro.Sheets[livro.SheetNames[0]], { header: 1, defval: '' });
   }
 
   abrirImportarFornecedores() {

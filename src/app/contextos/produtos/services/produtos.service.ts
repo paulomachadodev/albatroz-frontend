@@ -18,7 +18,7 @@ import {
 } from '../dtos/produto-requisicao.dto';
 import {
   ProdutoImagemUploadResposta, ProdutoImportarImagensResposta, ProdutoEstoqueResposta,
-  AlterarProdutoEmMassaItem, AlterarProdutosEmMassaResposta,
+  AlterarProdutoEmMassaItem, AlterarProdutosEmMassaResposta, LinhaDaPlanilhaEmMassa,
   ImportarFornecedorEmMassaItem, ImportarFornecedoresEmMassaResposta
 } from '../dtos/produto-resposta.dto';
 
@@ -33,6 +33,7 @@ export interface ProdutoFiltro {
   idCategoria?: number;
   idMarca?: number;
   comEstoque?: boolean;
+  temQuantidadePorCaixa?: boolean;
   publicacaoSituacao?: SituacaoPublicacao;
   publicacaoCanal?: CanalPublicacao;
   ordenarPor?: string;
@@ -113,6 +114,10 @@ export class ProdutosService {
 
   alterarStatusImagemCandidata(idCandidata: number, status: number): Observable<Resultado<void>> {
     return this.api.put<void>(`${this.endpoint}/imagens-candidatas/${idCandidata}/status`, { status });
+  }
+
+  exportarPlanilhaEmMassa(idsProduto: number[]): Observable<Resultado<LinhaDaPlanilhaEmMassa[]>> {
+    return this.api.post<LinhaDaPlanilhaEmMassa[]>(`${this.endpoint}/planilha-em-massa`, { idsProduto });
   }
 
   alterarEmMassa(itens: AlterarProdutoEmMassaItem[]): Observable<Resultado<AlterarProdutosEmMassaResposta>> {

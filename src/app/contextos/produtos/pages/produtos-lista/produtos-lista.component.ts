@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +21,9 @@ import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/br
 import { LeitorCodigoBarrasComponent } from '../../../../shared/components/leitor-codigo-barras/leitor-codigo-barras.component';
 import { MarcasService } from '../../services/marcas.service';
 import { ContatosService } from '../../../cadastros/contatos/services/contatos.service';
-import { ThumbImagemProdutoComponent, ImagensDoProdutoAlteradas } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
+import { ThumbImagemProdutoComponent } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
+import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../services/envio-imagens-produto.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 const PT_TOGGLE_SELECIONAR_TODOS = {
   root: 'inline-flex items-center cursor-pointer align-middle',
@@ -96,7 +98,13 @@ export class ProdutosListaComponent implements OnInit {
     private toast: ToastService,
     private confirm: ConfirmService,
     private router: Router
-  ) {}
+  ) {
+    inject(EnvioImagensProdutoService).alteradas$
+      .pipe(takeUntilDestroyed())
+      .subscribe(alteracao => this.aoAlterarImagens(alteracao));
+  }
+
+  private sequenciaDaCarga = 0;
 
   ngOnInit() {
     const estado = this.produtosService.estadoLista;
@@ -127,15 +135,32 @@ export class ProdutosListaComponent implements OnInit {
   carregar(pagina = 1) {
     this.carregando.set(true);
     this.salvarEstado(pagina);
-    this.produtosService.listar({ pagina, tamanho: this.tamanhoPagina() }, this.filtro).subscribe({
+    this.buscarPagina(pagina, this.filtro);
+  }
+
+  private recarregarSemPiscar() {
+    const estado = this.produtosService.estadoLista;
+    if (estado) this.buscarPagina(estado.pagina, estado.filtro);
+  }
+
+  private buscarPagina(pagina: number, filtro: ProdutoFiltro) {
+    const sequencia = ++this.sequenciaDaCarga;
+    this.produtosService.listar({ pagina, tamanho: this.tamanhoPagina() }, filtro).subscribe({
       next: res => {
-        this.itens.set(res.dados?.dados ?? []);
+        if (sequencia !== this.sequenciaDaCarga) return;
+        const itens = res.dados?.dados ?? [];
+        if (itens.length === 0 && pagina > 1) {
+          this.carregar(pagina - 1);
+          return;
+        }
+        this.itens.set(itens);
         this.totalRegistros.set(res.dados?.totalRegistros ?? 0);
         this.paginaAtual.set(res.dados?.paginaAtual ?? 1);
         this.totalPaginas.set(res.dados?.totalPaginas ?? 1);
         this.carregando.set(false);
       },
       error: err => {
+        if (sequencia !== this.sequenciaDaCarga) return;
         this.toast.erroServidor(err, 'Não foi possível carregar os produtos.');
         this.carregando.set(false);
       }
@@ -211,7 +236,13 @@ export class ProdutosListaComponent implements OnInit {
     this.router.navigate(['/produtos', item.id], { queryParams: { aba } });
   }
 
-  aoAlterarImagens(alteracao: ImagensDoProdutoAlteradas) {
+  private aoAlterarImagens(alteracao: ImagensDoProdutoAlteradas) {
+    if (this.deixouDeAtenderAoFiltro(alteracao)) {
+      this.selecionados.delete(alteracao.idProduto);
+      this.qtdSelecionados.set(this.selecionados.size);
+      this.recarregarSemPiscar();
+      return;
+    }
     this.itens.update(itens => itens.map(item => item.id === alteracao.idProduto
       ? {
           ...item,
@@ -220,6 +251,10 @@ export class ProdutosListaComponent implements OnInit {
           temImagem: alteracao.quantidadeImagens > 0
         }
       : item));
+  }
+
+  private deixouDeAtenderAoFiltro(alteracao: ImagensDoProdutoAlteradas): boolean {
+    return this.produtosService.estadoLista?.filtro.temImagem === false && alteracao.quantidadeImagens > 0;
   }
 
   irParaImportar() {

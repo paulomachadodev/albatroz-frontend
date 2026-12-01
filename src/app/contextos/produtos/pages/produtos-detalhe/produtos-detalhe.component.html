@@ -853,7 +853,7 @@
                 <tr (click)="abrirSubProduto(variacao.id)" class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer">
                   <td class="px-6 py-4" (click)="$event.stopPropagation(); abrirSubProduto(variacao.id, 'web')">
                     <app-thumb-imagem-produto [idProduto]="variacao.id" [nome]="variacao.nome" [url]="variacao.urlImagemPrincipal"
-                      [quantidade]="variacao.quantidadeImagens" (alterado)="aoAlterarImagensDaVariacao($event)" />
+                      [quantidade]="variacao.quantidadeImagens" />
                   </td>
                   <td class="px-6 py-4 text-sm font-bold text-slate-900 dark:text-slate-100">{{ variacao.codigo }}</td>
                   <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{{ variacao.nome }}</td>

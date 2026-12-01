@@ -1,20 +1,14 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Observable, firstValueFrom } from 'rxjs';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
-import { ProdutosService } from '../../services/produtos.service';
+import { EnvioDeImagem, EnvioImagensProdutoService } from '../../services/envio-imagens-produto.service';
 import { ehArquivoDeImagem } from '../../utils/arquivo-de-imagem';
 
-export interface ImagensDoProdutoAlteradas {
-  idProduto: number;
-  urlImagemPrincipal?: string;
-  quantidadeImagens: number;
-}
-
-interface Envio {
-  descricao: string;
-  executar: () => Observable<unknown>;
+interface ProdutoDoLink {
+  id: number;
+  nome: string;
+  quantidade: number;
 }
 
 const MAXIMO_IMAGENS = 8;
@@ -28,21 +22,19 @@ const TAMANHO_MAXIMO_BYTES = 20 * 1024 * 1024;
   host: { class: 'inline-block' }
 })
 export class ThumbImagemProdutoComponent {
-  private readonly produtosService = inject(ProdutosService);
+  private readonly envioImagens = inject(EnvioImagensProdutoService);
   private readonly toast = inject(ToastService);
 
   idProduto = input.required<number>();
   nome = input.required<string>();
   url = input<string | undefined>(undefined);
   quantidade = input(0);
-  alterado = output<ImagensDoProdutoAlteradas>();
 
   readonly maximo = MAXIMO_IMAGENS;
   arrastando = signal(false);
-  enviando = signal(false);
-  concluidas = signal(0);
-  total = signal(0);
-  modalLinkAberto = signal(false);
+  progresso = computed(() => this.envioImagens.progresso(this.idProduto()));
+  enviando = computed(() => this.progresso() !== null);
+  produtoDoLink = signal<ProdutoDoLink | null>(null);
   link = '';
 
   dica = computed(() =>
@@ -71,7 +63,7 @@ export class ThumbImagemProdutoComponent {
     }
 
     const link = this.linkArrastado(evento.dataTransfer);
-    if (link) this.enviar([this.envioPorLink(link)]);
+    if (link) this.enviar(this.idProduto(), this.quantidade(), [this.envioImagens.envioDeLink(this.idProduto(), link)]);
     else this.toast.erro('Solte arquivos de imagem ou um link de imagem.');
   }
 
@@ -84,18 +76,19 @@ export class ThumbImagemProdutoComponent {
       return;
     }
     this.link = '';
-    this.modalLinkAberto.set(true);
+    this.produtoDoLink.set({ id: this.idProduto(), nome: this.nome(), quantidade: this.quantidade() });
   }
 
   fecharColarLink() {
-    this.modalLinkAberto.set(false);
+    this.produtoDoLink.set(null);
   }
 
   enviarLink() {
     const link = this.link.trim();
-    if (!link) return;
+    const produto = this.produtoDoLink();
+    if (!link || !produto) return;
     this.fecharColarLink();
-    this.enviar([this.envioPorLink(link)]);
+    this.enviar(produto.id, produto.quantidade, [this.envioImagens.envioDeLink(produto.id, link)]);
   }
 
   private linkArrastado(dados: DataTransfer | null): string | null {
@@ -105,6 +98,7 @@ export class ThumbImagemProdutoComponent {
   }
 
   private enviarArquivos(arquivos: File[]) {
+    const idProduto = this.idProduto();
     const imagens = arquivos.filter(ehArquivoDeImagem);
     if (imagens.length === 0) {
       this.toast.erro('Selecione apenas arquivos de imagem.');
@@ -117,26 +111,19 @@ export class ThumbImagemProdutoComponent {
     const grandes = imagens.filter(a => a.size > TAMANHO_MAXIMO_BYTES);
     grandes.forEach(a => this.toast.erro(`"${a.name}" passa de 20 MB e não foi enviada.`));
 
-    this.enviar(imagens
+    this.enviar(idProduto, this.quantidade(), imagens
       .filter(a => a.size <= TAMANHO_MAXIMO_BYTES)
-      .map(arquivo => ({
-        descricao: arquivo.name,
-        executar: () => this.produtosService.uploadImagem(this.idProduto(), arquivo)
-      })));
-  }
-
-  private envioPorLink(link: string): Envio {
-    return { descricao: 'link', executar: () => this.produtosService.uploadImagemPorUrl(this.idProduto(), link) };
+      .map(arquivo => this.envioImagens.envioDeArquivo(idProduto, arquivo)));
   }
 
   private avisarLimite() {
     this.toast.erro(`Produto já atingiu o máximo de ${MAXIMO_IMAGENS} imagens.`);
   }
 
-  private async enviar(envios: Envio[]) {
+  private enviar(idProduto: number, quantidadeAtual: number, envios: EnvioDeImagem[]) {
     if (envios.length === 0) return;
 
-    const vagas = Math.max(MAXIMO_IMAGENS - this.quantidade(), 0);
+    const vagas = Math.max(MAXIMO_IMAGENS - quantidadeAtual, 0);
     if (vagas === 0) {
       this.avisarLimite();
       return;
@@ -145,37 +132,6 @@ export class ThumbImagemProdutoComponent {
       this.toast.erro(`${envios.length - vagas} imagem(ns) não coube(ram). Máximo de ${MAXIMO_IMAGENS} por produto.`);
     }
 
-    const aEnviar = envios.slice(0, vagas);
-    const idProduto = this.idProduto();
-    this.total.set(aEnviar.length);
-    this.concluidas.set(0);
-    this.enviando.set(true);
-
-    let enviadas = 0;
-    for (const envio of aEnviar) {
-      try {
-        await firstValueFrom(envio.executar());
-        enviadas++;
-      } catch (erro) {
-        this.toast.erroServidor(erro, `Não foi possível enviar a imagem (${envio.descricao}).`);
-      }
-      this.concluidas.update(valor => valor + 1);
-    }
-
-    if (enviadas > 0) {
-      this.toast.sucesso(enviadas > 1 ? `${enviadas} imagens enviadas.` : 'Imagem enviada.');
-      await this.publicarAlteracao(idProduto);
-    }
-    this.enviando.set(false);
-  }
-
-  private async publicarAlteracao(idProduto: number) {
-    try {
-      const resposta = await firstValueFrom(this.produtosService.obter(idProduto));
-      const imagens = resposta.dados?.imagens ?? [];
-      this.alterado.emit({ idProduto, urlImagemPrincipal: imagens[0]?.url, quantidadeImagens: imagens.length });
-    } catch (erro) {
-      this.toast.erroServidor(erro, 'Imagens enviadas. Atualize a página para ver a miniatura.');
-    }
+    this.envioImagens.enviar(idProduto, envios.slice(0, vagas));
   }
 }

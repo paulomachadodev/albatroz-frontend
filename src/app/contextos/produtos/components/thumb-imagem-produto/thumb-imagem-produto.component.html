@@ -13,8 +13,8 @@
     @if (arrastando()) {
       <span class="material-symbols-outlined absolute inset-0 flex items-center justify-center bg-primary/80 text-white text-lg">add_photo_alternate</span>
     }
-    @if (enviando()) {
-      <span class="absolute inset-0 flex items-center justify-center bg-slate-900/70 text-white text-[10px] font-bold">{{ concluidas() }}/{{ total() }}</span>
+    @if (progresso(); as envio) {
+      <span class="absolute inset-0 flex items-center justify-center bg-slate-900/70 text-white text-[10px] font-bold">{{ envio.concluidas }}/{{ envio.total }}</span>
     }
   </div>
   @if (quantidade() > 0) {
@@ -22,9 +22,9 @@
   }
 </div>
 
-@if (modalLinkAberto()) {
+@if (produtoDoLink(); as produto) {
   <div class="text-left cursor-default" (click)="$event.stopPropagation()" (contextmenu)="$event.stopPropagation()">
-    <app-modal [aberto]="true" titulo="Incluir imagem por link" [subtitulo]="nome()" tamanho="lg" (fechar)="fecharColarLink()">
+    <app-modal [aberto]="true" titulo="Incluir imagem por link" [subtitulo]="produto.nome" tamanho="lg" (fechar)="fecharColarLink()">
       <label class="block text-xs font-semibold text-slate-500">
         Link da imagem
         <input type="url" [(ngModel)]="link" (keydown.enter)="enviarLink()" placeholder="https://..." autofocus

@@ -209,7 +209,7 @@
           </td>
           <td class="px-6 py-4" (click)="$event.stopPropagation(); abrirDetalheAba(item, 'web')">
             <app-thumb-imagem-produto [idProduto]="item.id" [nome]="item.nome" [url]="item.urlImagemPrincipal"
-              [quantidade]="item.quantidadeImagens" (alterado)="aoAlterarImagens($event)" />
+              [quantidade]="item.quantidadeImagens" />
           </td>
           <td class="px-6 py-4">
             <p class="text-sm font-bold text-slate-900 dark:text-slate-100">

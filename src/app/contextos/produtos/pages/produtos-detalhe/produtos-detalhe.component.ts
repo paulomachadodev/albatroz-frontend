@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
@@ -21,7 +21,9 @@ import { CampoHintComponent } from '../../../../shared/components/campo-hint/cam
 import { GraficoBarrasComponent, DatasetGraficoBarras } from '../../../../shared/components/grafico-barras/grafico-barras.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { ThemeService } from '../../../../core/theme/theme.service';
-import { ThumbImagemProdutoComponent, ImagensDoProdutoAlteradas } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
+import { ThumbImagemProdutoComponent } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
+import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../services/envio-imagens-produto.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ehArquivoDeImagem } from '../../utils/arquivo-de-imagem';
 
 type Aba = 'geral' | 'complementos' | 'web' | 'fiscal' | 'preco' | 'fornecedores' | 'analise' | 'variacoes' | 'estoque';
@@ -127,7 +129,11 @@ export class ProdutosDetalheComponent implements OnInit {
     private confirm: ConfirmService,
     private theme: ThemeService,
     private sanitizer: DomSanitizer
-  ) {}
+  ) {
+    inject(EnvioImagensProdutoService).alteradas$
+      .pipe(takeUntilDestroyed())
+      .subscribe(alteracao => this.aoAlterarImagensDaVariacao(alteracao));
+  }
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
@@ -186,7 +192,7 @@ export class ProdutosDetalheComponent implements OnInit {
     });
   }
 
-  aoAlterarImagensDaVariacao(alteracao: ImagensDoProdutoAlteradas) {
+  private aoAlterarImagensDaVariacao(alteracao: ImagensDoProdutoAlteradas) {
     this.produto.update(produto => produto && {
       ...produto,
       variacoes: produto.variacoes.map(variacao => variacao.id === alteracao.idProduto

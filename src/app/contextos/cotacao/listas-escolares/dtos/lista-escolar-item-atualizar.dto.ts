@@ -15,5 +15,6 @@ export interface ListaEscolarAtualizarRequisicao {
 export interface ListaEscolarItemAdicionarRequisicao {
   descricaoNaLista: string;
   quantidade: number;
-  idProduto?: number;
+  categoriaNome: string;
+  idProduto: number;
 }

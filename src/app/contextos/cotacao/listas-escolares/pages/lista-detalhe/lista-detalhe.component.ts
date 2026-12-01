@@ -45,8 +45,10 @@ export class ListaDetalheComponent implements OnInit {
   serieSelecionada = signal<OpcaoSelectBusca | null>(null);
   salvandoEscolaSerie = signal(false);
 
-  novoItem = { descricaoNaLista: '', quantidade: 1 };
+  incluindoItem = signal(false);
+  novoItem = this.itemEmBranco();
   adicionandoItem = signal(false);
+  private sequenciaDaBusca = 0;
 
   categorias = signal<CategoriaListaEscolar[]>([]);
 
@@ -312,22 +314,42 @@ export class ListaDetalheComponent implements OnInit {
     this.carregarResultados('', item.id);
   }
 
-  private carregarResultados(termo: string, idItem: number) {
+  private carregarResultados(termo: string, idItem?: number) {
+    const sequencia = ++this.sequenciaDaBusca;
     this.buscandoProduto.set(true);
     this.listasService.buscarProdutos(termo, termo ? undefined : idItem).subscribe({
       next: res => {
-        if (this.itemEmBusca() !== idItem) return;
+        if (sequencia !== this.sequenciaDaBusca) return;
         this.resultadosBusca.set(res.dados ?? []);
         this.buscandoProduto.set(false);
       },
-      error: () => this.buscandoProduto.set(false)
+      error: () => {
+        if (sequencia === this.sequenciaDaBusca) this.buscandoProduto.set(false);
+      }
     });
   }
 
-  fecharBuscaProduto() {
+  private limparResultados() {
+    this.sequenciaDaBusca++;
+    this.resultadosBusca.set([]);
+    this.buscandoProduto.set(false);
+  }
+
+  abrirNovoItem() {
+    this.novoItem = this.itemEmBranco();
     this.itemEmBusca.set(null);
     this.produtoEscolhido.set(null);
-    this.resultadosBusca.set([]);
+    this.termoBusca = '';
+    this.limparResultados();
+    this.incluindoItem.set(true);
+  }
+
+  fecharBuscaProduto() {
+    if (this.debounce) clearTimeout(this.debounce);
+    this.itemEmBusca.set(null);
+    this.incluindoItem.set(false);
+    this.produtoEscolhido.set(null);
+    this.limparResultados();
   }
 
   escolherProduto(produto: ProdutoBusca) {
@@ -345,11 +367,15 @@ export class ListaDetalheComponent implements OnInit {
     this.termoBusca = valor;
     if (this.debounce) clearTimeout(this.debounce);
 
-    const idItem = this.itemEmBusca();
-    if (idItem === null) return;
+    const idItem = this.itemEmBusca() ?? undefined;
+    if (idItem === undefined && !this.incluindoItem()) return;
 
     const termo = valor.trim();
     const termoValido = termo.length >= 2;
+    if (!termoValido && idItem === undefined) {
+      this.limparResultados();
+      return;
+    }
     this.debounce = setTimeout(
       () => this.carregarResultados(termoValido ? termo : '', idItem),
       termoValido ? 300 : 0);
@@ -457,16 +483,29 @@ export class ListaDetalheComponent implements OnInit {
     });
   }
 
+  private itemEmBranco() {
+    return { descricaoNaLista: '', categoriaNome: '', quantidade: 1 };
+  }
+
+  novoItemCompleto(): boolean {
+    return !!this.novoItem.descricaoNaLista.trim()
+      && !!this.novoItem.categoriaNome.trim()
+      && this.novoItem.quantidade >= 1
+      && this.produtoEscolhido() !== null;
+  }
+
   adicionarItem() {
-    if (!this.novoItem.descricaoNaLista.trim()) return;
+    const produto = this.produtoEscolhido();
+    if (!produto || !this.novoItemCompleto()) return;
 
     this.adicionandoItem.set(true);
-    this.listasService.adicionarItem(this.idLista, this.novoItem).subscribe({
+    this.listasService.adicionarItem(this.idLista, { ...this.novoItem, idProduto: produto.id }).subscribe({
       next: () => {
         this.toast.sucesso('Item adicionado.');
-        this.novoItem = { descricaoNaLista: '', quantidade: 1 };
         this.adicionandoItem.set(false);
+        this.fecharBuscaProduto();
         this.recarregarSilencioso();
+        this.carregarCategorias();
       },
       error: err => {
         this.toast.erroServidor(err, 'Não foi possível adicionar o item.');

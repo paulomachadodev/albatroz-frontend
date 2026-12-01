@@ -26,7 +26,6 @@ export class UsuariosListaComponent implements OnInit {
   perfisDisponiveis = signal<Perfil[]>([]);
   ordenacaoAtual = signal<Ordenacao | null>(null);
 
-  // Lista pequena (não paginada) — ordenação é client-side, sem round-trip ao backend.
   itensOrdenados = computed(() => {
     const ordenacao = this.ordenacaoAtual();
     const lista = [...this.itens()];
@@ -125,10 +124,14 @@ export class UsuariosListaComponent implements OnInit {
         return;
       }
 
+      if (this.perfilIdsSelecionados.size === 0) {
+        this.toast.erro('Escolha ao menos um perfil.');
+        return;
+      }
+
       this.salvando.set(true);
-      this.usuariosService.criar({ nome, email }).subscribe({
-        next: usuarioCriado => this.aplicarPerfisEFinalizar(
-          usuarioCriado.dados!.id,
+      this.usuariosService.criar({ nome, email, perfilIds: Array.from(this.perfilIdsSelecionados) }).subscribe({
+        next: usuarioCriado => this.finalizar(
           usuarioCriado.dados!.conviteEnviado === false
             ? 'Usuário criado, mas o e-mail de ativação não foi enviado. Use Reenviar convite.'
             : 'Usuário criado. Enviamos um e-mail para ele ativar a conta.'
@@ -160,12 +163,7 @@ export class UsuariosListaComponent implements OnInit {
 
   private aplicarPerfisEFinalizar(usuarioId: number, mensagemSucesso: string) {
     this.usuariosService.atribuirPerfis(usuarioId, { perfilIds: Array.from(this.perfilIdsSelecionados) }).subscribe({
-      next: () => {
-        this.salvando.set(false);
-        this.toast.sucesso(mensagemSucesso);
-        this.fecharDrawer();
-        this.carregar();
-      },
+      next: () => this.finalizar(mensagemSucesso),
       error: err => {
         this.salvando.set(false);
         this.toast.erroServidor(err, 'Usuário salvo, mas falhou ao atribuir perfis.');
@@ -173,6 +171,13 @@ export class UsuariosListaComponent implements OnInit {
         this.carregar();
       }
     });
+  }
+
+  private finalizar(mensagemSucesso: string) {
+    this.salvando.set(false);
+    this.toast.sucesso(mensagemSucesso);
+    this.fecharDrawer();
+    this.carregar();
   }
 
   emailValido(email: string): boolean {

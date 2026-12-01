@@ -1,6 +1,7 @@
 export interface UsuarioCriarRequisicao {
   nome: string;
   email: string;
+  perfilIds: number[];
 }
 
 export interface UsuarioAtualizarRequisicao {

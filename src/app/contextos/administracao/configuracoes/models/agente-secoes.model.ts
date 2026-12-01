@@ -52,6 +52,8 @@ export interface ArquivosConteudo {
   respostasImprimir: string[];
   listaLiberada: string;
   instrucaoClassificador: string;
+  avisoAudioAberta: string;
+  avisoAudioFechada: string;
 }
 
 export interface LinkEncerramento { tipo: number; texto: string; url: string; }

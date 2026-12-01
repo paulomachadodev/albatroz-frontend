@@ -1,18 +1,18 @@
 import { MotivoReconferenciaItem, OPCOES_SITUACAO_DO_ITEM, ROTULO_MOTIVO_PENDENCIA, ROTULO_STATUS_ITEM, SituacaoDoItem, StatusItemListaEscolar, StatusListaEscolar, situacaoDoItem } from '../../models/lista-escolar-status';
 import { SelectModule } from 'primeng/select';
 import { PERFIL_SELECT_PT } from '../../../../administracao/configuracoes/models/perfil-social.model';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, WritableSignal, computed, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { map, of } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { ListasEscolaresService } from '../../services/listas-escolares.service';
 import { EscolasService } from '../../../../cadastros/escolas/services/escolas.service';
 import { CategoriaListaEscolar, ListaEscolarDetalhe, ListaEscolarItem, ProdutoBusca } from '../../models/lista-escolar.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
-import { SelectBuscaComponent, OpcaoSelectBusca } from '../../../../../shared/components/select-busca/select-busca.component';
+import { OpcaoSelectBusca } from '../../../../../shared/components/select-busca/select-busca.component';
+import { PT_SELECT_FILTRO } from '../../../../../shared/utils/pt-select-filtro';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { SpinnerComponent } from '../../../../../shared/components/spinner/spinner.component';
@@ -21,7 +21,7 @@ import { ModalComponent } from '../../../../../shared/components/modal/modal.com
 @Component({
   selector: 'app-lista-detalhe',
   standalone: true,
-  imports: [FormsModule, SelectModule, SelectBuscaComponent, BtnIconeComponent, BreadcrumbComponent, ModalComponent, SpinnerComponent],
+  imports: [FormsModule, SelectModule, BtnIconeComponent, BreadcrumbComponent, ModalComponent, SpinnerComponent],
   templateUrl: './lista-detalhe.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -44,6 +44,9 @@ export class ListaDetalheComponent implements OnInit {
   escolaSelecionada = signal<OpcaoSelectBusca | null>(null);
   serieSelecionada = signal<OpcaoSelectBusca | null>(null);
   salvandoEscolaSerie = signal(false);
+  escolas = signal<OpcaoSelectBusca[]>([]);
+  series = signal<OpcaoSelectBusca[]>([]);
+  readonly ptSelectFiltro = PT_SELECT_FILTRO;
 
   incluindoItem = signal(false);
   novoItem = this.itemEmBranco();
@@ -138,6 +141,32 @@ export class ListaDetalheComponent implements OnInit {
     this.idLista = Number(this.route.snapshot.paramMap.get('id'));
     this.carregar();
     this.carregarCategorias();
+    this.carregarEscolas();
+  }
+
+  private carregarEscolas() {
+    this.escolasService.listar(1, 100).subscribe({
+      next: res => {
+        this.escolas.set((res.dados?.dados ?? []).map(e => ({ id: e.id, nome: e.nome })));
+        this.incluirSelecaoAtual(this.escolas, this.escolaSelecionada());
+      },
+      error: err => this.toast.erroServidor(err, 'Não foi possível carregar as escolas.')
+    });
+  }
+
+  private carregarSeries(idEscola: number) {
+    this.escolasService.buscarSeries(idEscola, '').subscribe({
+      next: res => {
+        if (this.escolaSelecionada()?.id !== idEscola) return;
+        this.series.set(res.dados ?? []);
+        this.incluirSelecaoAtual(this.series, this.serieSelecionada());
+      },
+      error: err => this.toast.erroServidor(err, 'Não foi possível carregar as séries.')
+    });
+  }
+
+  private incluirSelecaoAtual(opcoes: WritableSignal<OpcaoSelectBusca[]>, atual: OpcaoSelectBusca | null) {
+    if (atual && !opcoes().some(o => o.id === atual.id)) opcoes.update(lista => [atual, ...lista]);
   }
 
   private carregarCategorias() {
@@ -158,6 +187,9 @@ export class ListaDetalheComponent implements OnInit {
             dados.idEscola ? { id: dados.idEscola, nome: dados.escolaNome ?? '' } : null);
           this.serieSelecionada.set(
             dados.idSerie ? { id: dados.idSerie, nome: dados.serie ?? '' } : null);
+          this.incluirSelecaoAtual(this.escolas, this.escolaSelecionada());
+          this.series.set([]);
+          if (dados.idEscola) this.carregarSeries(dados.idEscola);
         }
         this.carregando.set(false);
       },
@@ -175,22 +207,16 @@ export class ListaDetalheComponent implements OnInit {
     });
   }
 
-  buscarEscolas = (termo: string) =>
-    this.escolasService.buscar(termo).pipe(map(res => res.dados ?? []));
-
-  buscarSeries = (termo: string) => {
-    const escolaId = this.escolaSelecionada()?.id;
-    if (!escolaId) return of([] as OpcaoSelectBusca[]);
-    return this.escolasService.buscarSeries(escolaId, termo).pipe(map(res => res.dados ?? []));
-  };
-
-  aoSelecionarEscola(opcao: OpcaoSelectBusca | null) {
-    this.escolaSelecionada.set(opcao);
+  aoSelecionarEscola(idEscola: number) {
+    if (idEscola === this.escolaSelecionada()?.id) return;
+    this.escolaSelecionada.set(this.escolas().find(e => e.id === idEscola) ?? null);
     this.serieSelecionada.set(null);
+    this.series.set([]);
+    this.carregarSeries(idEscola);
   }
 
-  aoSelecionarSerie(opcao: OpcaoSelectBusca | null) {
-    this.serieSelecionada.set(opcao);
+  aoSelecionarSerie(idSerie: number) {
+    this.serieSelecionada.set(this.series().find(s => s.id === idSerie) ?? null);
   }
 
   salvarEscolaSerie() {

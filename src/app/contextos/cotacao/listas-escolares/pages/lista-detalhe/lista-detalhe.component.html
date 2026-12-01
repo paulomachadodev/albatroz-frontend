@@ -63,16 +63,24 @@
           <div>
             <label class="text-xs font-semibold text-slate-500">Escola</label>
             <div class="mt-1">
-              <app-select-busca [valorSelecionado]="escolaSelecionada()" placeholder="Buscar escola cadastrada..."
-                                 [buscar]="buscarEscolas" (selecionado)="aoSelecionarEscola($event)"/>
+              <p-select [options]="escolas()" optionLabel="nome" optionValue="id"
+                        [ngModel]="escolaSelecionada()?.id ?? null" (onChange)="aoSelecionarEscola($event.value)"
+                        [filter]="true" filterBy="nome" filterPlaceholder="Buscar escola..."
+                        emptyFilterMessage="Nenhuma escola encontrada." emptyMessage="Nenhuma escola cadastrada."
+                        placeholder="Escolha a escola" ariaLabel="Escola"
+                        appendTo="body" [unstyled]="true" [pt]="ptSelectFiltro" />
             </div>
           </div>
           <div>
             <label class="text-xs font-semibold text-slate-500">Série</label>
             <div class="mt-1">
-              <app-select-busca [valorSelecionado]="serieSelecionada()"
-                                 [placeholder]="escolaSelecionada() ? 'Buscar série...' : 'Escolha a escola primeiro'"
-                                 [buscar]="buscarSeries" (selecionado)="aoSelecionarSerie($event)"/>
+              <p-select [options]="series()" optionLabel="nome" optionValue="id"
+                        [ngModel]="serieSelecionada()?.id ?? null" (onChange)="aoSelecionarSerie($event.value)"
+                        [filter]="true" filterBy="nome" filterPlaceholder="Buscar série..."
+                        emptyFilterMessage="Nenhuma série encontrada." emptyMessage="Esta escola não tem série cadastrada."
+                        [placeholder]="escolaSelecionada() ? 'Escolha a série' : 'Escolha a escola primeiro'"
+                        [disabled]="!escolaSelecionada()" ariaLabel="Série"
+                        appendTo="body" [unstyled]="true" [pt]="ptSelectFiltro" />
             </div>
           </div>
           <div>
@@ -83,10 +91,12 @@
           </div>
         </div>
         <div class="pt-4">
-          <button type="button" (click)="salvarEscolaSerie()" [disabled]="salvandoEscolaSerie()"
+          <button type="button" (click)="salvarEscolaSerie()"
+                  [disabled]="salvandoEscolaSerie() || !escolaSelecionada() || !serieSelecionada()"
                   class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
             {{ salvandoEscolaSerie() ? 'Salvando...' : 'Salvar' }}
           </button>
+          <p class="mt-2 text-xs text-slate-400">Série que não aparece é cadastrada na tela de Séries.</p>
         </div>
       </section>
 

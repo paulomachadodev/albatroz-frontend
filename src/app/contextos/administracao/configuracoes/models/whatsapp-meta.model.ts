@@ -6,8 +6,7 @@ export type QualidadeWhatsappMeta = (typeof QUALIDADE_WHATSAPP_META)[keyof typeo
 
 export interface WhatsappMetaConexao {
   configurada: boolean;
-  appId: string | null;
-  appSecretFinal: string | null;
+  aplicativoConfigurado: boolean;
   wabaId: string | null;
   phoneNumberId: string | null;
   tokenAcessoFinal: string | null;
@@ -22,8 +21,6 @@ export interface WhatsappMetaConexao {
 }
 
 export interface WhatsappMetaConexaoRequisicao {
-  appId: string;
-  appSecret: string | null;
   wabaId: string;
   phoneNumberId: string;
   tokenAcesso: string | null;

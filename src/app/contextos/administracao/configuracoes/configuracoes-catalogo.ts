@@ -43,6 +43,7 @@ export const CONFIGURACOES_GRUPOS: GrupoConfiguracao[] = [
   ] },
   { id: 'integracoes', titulo: 'Integrações e canais', destinos: [
     { id: 'mercado-livre', titulo: 'Mercado Livre', descricao: 'Conta da empresa, fotos de produtos e anúncios.', rota: '/configuracoes/mercado-livre', permissao: 'integracoes_marketplace:ler', termos: 'marketplace anúncio loja vendedor imagens fotos mercadolivre' },
+    { id: 'integracao-meta', titulo: 'Integração Meta', descricao: 'Cadastrar o aplicativo Meta uma vez e ver as conexões de Facebook, Instagram e WhatsApp.', rota: '/configuracoes/meta', permissao: 'integracoes_sociais:ler', termos: 'meta facebook instagram whatsapp aplicativo app id secret integração' },
     { id: 'redes-sociais', titulo: 'Redes sociais', descricao: 'Perfis editoriais e conexão com Facebook e Instagram.', rota: '/configuracoes/redes-sociais', permissao: 'integracoes_sociais:ler', termos: 'facebook instagram tiktok whatsapp perfil conta' },
     { id: 'banco-imagens', titulo: 'Banco de imagens', descricao: 'Chave do Unsplash para os fundos das artes de marketing.', rota: '/configuracoes/banco-imagens', permissao: 'integracoes_sociais:ler', termos: 'unsplash fotos fundo imagem chave marketing' },
     { id: 'waha', titulo: 'Integração WAHA (WhatsApp)', descricao: 'Conectar o número da loja, ler o QR code e definir para onde as mensagens vão.', rota: '/configuracoes/waha', permissao: 'waha:ler', termos: 'whatsapp waha qr code conectar webhook recebimento servidor' },

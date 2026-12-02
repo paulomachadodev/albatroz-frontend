@@ -42,8 +42,6 @@ export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBas
   readonly podeExcluir = computed(() => this.contextoValido() && this.auth.temPermissao('whatsapp_meta:excluir'));
 
   readonly form = this.fb.nonNullable.group({
-    appId: ['', [Validators.required, Validators.pattern(PADRAO_NUMEROS)]],
-    appSecret: ['', [Validators.minLength(16), Validators.maxLength(128), Validators.pattern(PADRAO_SEM_ESPACO)]],
     wabaId: ['', [Validators.required, Validators.pattern(PADRAO_NUMEROS)]],
     phoneNumberId: ['', [Validators.required, Validators.pattern(PADRAO_NUMEROS)]],
     tokenAcesso: ['', [Validators.minLength(20), Validators.maxLength(512), Validators.pattern(PADRAO_SEM_ESPACO)]],
@@ -84,13 +82,13 @@ export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBas
     this.form.markAllAsTouched();
     if (!this.podeEditar() || this.processando() || this.form.invalid) return;
     const valores = this.form.getRawValue();
-    if (!this.configurada() && (!valores.appSecret.trim() || !valores.tokenAcesso.trim() || !valores.tokenVerificacao.trim())) {
-      this.toast.erro('Informe o App Secret, o token de acesso e o token de verificação.');
+    if (!this.configurada() && (!valores.tokenAcesso.trim() || !valores.tokenVerificacao.trim())) {
+      this.toast.erro('Informe o token de acesso e o token de verificação.');
       return;
     }
     this.processando.set(true);
     this.service.salvarConexao({
-      appId: valores.appId.trim(), appSecret: valores.appSecret.trim() || null, wabaId: valores.wabaId.trim(), phoneNumberId: valores.phoneNumberId.trim(),
+      wabaId: valores.wabaId.trim(), phoneNumberId: valores.phoneNumberId.trim(),
       tokenAcesso: valores.tokenAcesso.trim() || null, tokenVerificacao: valores.tokenVerificacao.trim() || null, versaoEsperada: this.conexao()?.versao ?? null
     }).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef), finalize(() => this.processando.set(false))).subscribe({
       next: resposta => {
@@ -150,7 +148,7 @@ export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBas
     this.service.removerConexao().pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef), finalize(() => this.processando.set(false))).subscribe({
       next: resposta => {
         if (!resposta.sucesso) { this.toast.erro('Não foi possível remover a conexão.'); return; }
-        this.aplicarConexao({ configurada: false, appId: null, appSecretFinal: null, wabaId: null, phoneNumberId: null, tokenAcessoFinal: null, tokenVerificacaoFinal: null, situacao: 0, numeroExibicao: null, nomeVerificado: null, qualidade: 0, validadaEm: null, ultimoErro: null, versao: null });
+        this.aplicarConexao({ configurada: false, aplicativoConfigurado: this.conexao()?.aplicativoConfigurado ?? false, wabaId: null, phoneNumberId: null, tokenAcessoFinal: null, tokenVerificacaoFinal: null, situacao: 0, numeroExibicao: null, nomeVerificado: null, qualidade: 0, validadaEm: null, ultimoErro: null, versao: null });
         this.toast.sucesso('Conexão removida.');
       },
       error: erro => this.toast.erroServidor(erro, 'Não foi possível remover a conexão.')
@@ -159,12 +157,11 @@ export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBas
 
   private aplicarConexao(dados: WhatsappMetaConexao): void {
     this.conexao.set(dados);
-    this.form.reset({ appId: dados.appId ?? '', appSecret: '', wabaId: dados.wabaId ?? '', phoneNumberId: dados.phoneNumberId ?? '', tokenAcesso: '', tokenVerificacao: '' });
+    this.form.reset({ wabaId: dados.wabaId ?? '', phoneNumberId: dados.phoneNumberId ?? '', tokenAcesso: '', tokenVerificacao: '' });
     this.marcarSalvo();
   }
 
   private limparSegredos(): void {
-    this.form.controls.appSecret.reset('');
     this.form.controls.tokenAcesso.reset('');
     this.form.controls.tokenVerificacao.reset('');
   }

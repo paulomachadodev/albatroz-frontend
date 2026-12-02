@@ -22,18 +22,12 @@
           </div>
         </div>
 
+        @if (!conexao()?.aplicativoConfigurado) {
+          <p role="alert" class="text-sm text-amber-700 dark:text-amber-300">O aplicativo Meta ainda não foi cadastrado. <a routerLink="/configuracoes/meta" class="font-bold text-primary hover:underline">Cadastre em Integração Meta</a> e volte aqui.</p>
+        }
+
         <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
           <fieldset [disabled]="!podeEditar() || processando()" class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
-            <div class="min-w-0">
-              <label for="meta-app-id" class="text-xs font-semibold text-slate-500">App ID</label>
-              <input pInputText id="meta-app-id" type="text" inputmode="numeric" formControlName="appId" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-              @if (form.controls.appId.touched && form.controls.appId.invalid) { <p class="text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
-            </div>
-            <div class="min-w-0">
-              <label for="meta-app-secret" class="text-xs font-semibold text-slate-500">{{ rotuloSegredo('App Secret', conexao()?.appSecretFinal) }}</label>
-              <input pInputText id="meta-app-secret" type="password" formControlName="appSecret" [placeholder]="placeholderSegredo(conexao()?.appSecretFinal)" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-              @if (form.controls.appSecret.touched && form.controls.appSecret.invalid) { <p class="text-xs text-red-600">De 16 a 128 caracteres, sem espaços.</p> }
-            </div>
             <div class="min-w-0">
               <label for="meta-waba" class="text-xs font-semibold text-slate-500">ID da conta WhatsApp Business</label>
               <input pInputText id="meta-waba" type="text" inputmode="numeric" formControlName="wabaId" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
@@ -58,7 +52,7 @@
 
           @if (podeEditar()) {
             <div class="flex flex-wrap items-center gap-3">
-              <button type="submit" [disabled]="processando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Validar e salvar' }}</button>
+              <button type="submit" [disabled]="processando() || form.invalid || !conexao()?.aplicativoConfigurado" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Validar e salvar' }}</button>
               @if (configurada()) {
                 <button type="button" (click)="testar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Testar conexão</button>
                 <button type="button" (click)="abrirTeste()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Enviar mensagem de teste</button>
@@ -72,7 +66,7 @@
 
         <details class="text-sm text-slate-600 dark:text-slate-300">
           <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-200">Onde encontrar estes dados</summary>
-          <p class="mt-2">No painel da Meta, em developers.facebook.com: o App ID e o App Secret ficam em Configurações do app, Básico. O ID da conta e o ID do número ficam em WhatsApp, Configuração da API. O token de acesso deve ser de um usuário do sistema, para não expirar. O token de verificação é um texto que você inventa e cola igual no webhook da Meta.</p>
+          <p class="mt-2">O App ID e o App Secret ficam em Integração Meta. Aqui, no painel da Meta (developers.facebook.com), o ID da conta e o ID do número ficam em WhatsApp, Configuração da API. O token de acesso deve ser de um usuário do sistema, para não expirar. O token de verificação é um texto que você inventa e cola igual no webhook da Meta.</p>
         </details>
       </section>
     }

@@ -1,7 +1,7 @@
 import { QUALIDADE_WHATSAPP_META, SITUACAO_WHATSAPP_META, WhatsappMetaConexao, apresentarWhatsappMeta, nomeQualidadeWhatsappMeta } from './models/whatsapp-meta.model';
 
 const conexao = (extra: Partial<WhatsappMetaConexao> = {}): WhatsappMetaConexao => ({
-  configurada: true, appId: '2918822215156099', appSecretFinal: '3456', wabaId: '123456', phoneNumberId: '654321', tokenAcessoFinal: '3456', tokenVerificacaoFinal: 'o-1',
+  configurada: true, aplicativoConfigurado: true, wabaId: '123456', phoneNumberId: '654321', tokenAcessoFinal: '3456', tokenVerificacaoFinal: 'o-1',
   situacao: SITUACAO_WHATSAPP_META.NaoValidada, numeroExibicao: null, nomeVerificado: null, qualidade: QUALIDADE_WHATSAPP_META.Desconhecida, validadaEm: null, ultimoErro: null, versao: 'v1', ...extra
 });
 

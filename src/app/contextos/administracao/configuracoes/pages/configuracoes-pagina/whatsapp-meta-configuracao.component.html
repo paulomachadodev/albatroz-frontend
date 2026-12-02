@@ -1,0 +1,94 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-6">
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'WhatsApp (API oficial)'}]" />
+    <app-page-header titulo="WhatsApp (API oficial)" subtitulo="Conecte o número da loja à API oficial da Meta." />
+    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+
+    @if (carregando()) {
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando a conexão com a Meta"></div>
+    } @else {
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+        <div class="flex items-center gap-4 min-w-0" aria-live="polite">
+          <span class="size-12 shrink-0 flex items-center justify-center rounded-full"
+                [class.bg-emerald-100]="apresentacao().cor === 'verde'" [class.text-emerald-600]="apresentacao().cor === 'verde'"
+                [class.bg-slate-100]="apresentacao().cor === 'cinza'" [class.text-slate-500]="apresentacao().cor === 'cinza'"
+                [class.bg-red-100]="apresentacao().cor === 'vermelho'" [class.text-red-600]="apresentacao().cor === 'vermelho'">
+            <span class="material-symbols-outlined">{{ apresentacao().icone }}</span>
+          </span>
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ apresentacao().titulo }}</h2>
+            @if (apresentacao().detalhe) { <p class="text-sm text-slate-500 dark:text-slate-400 break-words" [attr.role]="conexao()?.situacao === 2 ? 'alert' : null">{{ apresentacao().detalhe }}</p> }
+            @if (conexao()?.validadaEm; as validada) { <p class="text-xs text-slate-500">Última validação em {{ validada | date:'dd/MM/yyyy HH:mm' }}</p> }
+          </div>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
+          <fieldset [disabled]="!podeEditar() || processando()" class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
+            <div class="min-w-0">
+              <label for="meta-app-id" class="text-xs font-semibold text-slate-500">App ID</label>
+              <input pInputText id="meta-app-id" type="text" inputmode="numeric" formControlName="appId" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
+              @if (form.controls.appId.touched && form.controls.appId.invalid) { <p class="text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
+            </div>
+            <div class="min-w-0">
+              <label for="meta-app-secret" class="text-xs font-semibold text-slate-500">{{ rotuloSegredo('App Secret', conexao()?.appSecretFinal) }}</label>
+              <input pInputText id="meta-app-secret" type="password" formControlName="appSecret" [placeholder]="placeholderSegredo(conexao()?.appSecretFinal)" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
+              @if (form.controls.appSecret.touched && form.controls.appSecret.invalid) { <p class="text-xs text-red-600">De 16 a 128 caracteres, sem espaços.</p> }
+            </div>
+            <div class="min-w-0">
+              <label for="meta-waba" class="text-xs font-semibold text-slate-500">ID da conta WhatsApp Business</label>
+              <input pInputText id="meta-waba" type="text" inputmode="numeric" formControlName="wabaId" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
+              @if (form.controls.wabaId.touched && form.controls.wabaId.invalid) { <p class="text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
+            </div>
+            <div class="min-w-0">
+              <label for="meta-phone" class="text-xs font-semibold text-slate-500">ID do número de telefone</label>
+              <input pInputText id="meta-phone" type="text" inputmode="numeric" formControlName="phoneNumberId" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
+              @if (form.controls.phoneNumberId.touched && form.controls.phoneNumberId.invalid) { <p class="text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
+            </div>
+            <div class="min-w-0">
+              <label for="meta-token" class="text-xs font-semibold text-slate-500">{{ rotuloSegredo('Token de acesso', conexao()?.tokenAcessoFinal) }}</label>
+              <input pInputText id="meta-token" type="password" formControlName="tokenAcesso" [placeholder]="placeholderSegredo(conexao()?.tokenAcessoFinal)" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
+              @if (form.controls.tokenAcesso.touched && form.controls.tokenAcesso.invalid) { <p class="text-xs text-red-600">De 20 a 512 caracteres, sem espaços.</p> }
+            </div>
+            <div class="min-w-0">
+              <label for="meta-verificacao" class="text-xs font-semibold text-slate-500">{{ rotuloSegredo('Token de verificação do webhook', conexao()?.tokenVerificacaoFinal) }}</label>
+              <input pInputText id="meta-verificacao" type="password" formControlName="tokenVerificacao" [placeholder]="placeholderSegredo(conexao()?.tokenVerificacaoFinal)" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
+              @if (form.controls.tokenVerificacao.touched && form.controls.tokenVerificacao.invalid) { <p class="text-xs text-red-600">De 8 a 64 caracteres, sem espaços.</p> }
+            </div>
+          </fieldset>
+
+          @if (podeEditar()) {
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" [disabled]="processando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Validar e salvar' }}</button>
+              @if (configurada()) {
+                <button type="button" (click)="testar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Testar conexão</button>
+                <button type="button" (click)="abrirTeste()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Enviar mensagem de teste</button>
+              }
+              @if (configurada() && podeExcluir()) {
+                <button type="button" (click)="remover()" [disabled]="processando()" class="text-sm font-bold text-red-600 hover:underline disabled:opacity-50">Remover conexão</button>
+              }
+            </div>
+          }
+        </form>
+
+        <details class="text-sm text-slate-600 dark:text-slate-300">
+          <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-200">Onde encontrar estes dados</summary>
+          <p class="mt-2">No painel da Meta, em developers.facebook.com: o App ID e o App Secret ficam em Configurações do app, Básico. O ID da conta e o ID do número ficam em WhatsApp, Configuração da API. O token de acesso deve ser de um usuário do sistema, para não expirar. O token de verificação é um texto que você inventa e cola igual no webhook da Meta.</p>
+        </details>
+      </section>
+    }
+  </div>
+</div>
+
+<app-modal [aberto]="modalTeste()" titulo="Mensagem de teste" subtitulo="Envia o modelo hello_world para o número informado." tamanho="sm" (fechar)="fecharTeste()">
+  <form [formGroup]="formTeste" (ngSubmit)="enviarTeste()" class="space-y-4">
+    <div>
+      <label for="meta-teste-telefone" class="text-xs font-semibold text-slate-500">Telefone que vai receber</label>
+      <app-campo-mascara inputId="meta-teste-telefone" tipo="telefone" formControlName="telefone" placeholder="(22) 99999-8888" class="mt-1" />
+      <p class="mt-1 text-xs text-slate-500">Em número de teste da Meta, o destino precisa estar na lista de destinatários do painel.</p>
+    </div>
+  </form>
+  <div modalRodape>
+    <button type="button" (click)="fecharTeste()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Cancelar</button>
+    <button type="button" (click)="enviarTeste()" [disabled]="processando() || formTeste.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Enviando...' : 'Enviar' }}</button>
+  </div>
+</app-modal>

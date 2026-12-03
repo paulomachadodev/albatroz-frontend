@@ -15,6 +15,7 @@ import { PageHeaderComponent } from '../../../../../shared/components/page-heade
 import { WhatsappMetaConexao, apresentarWhatsappMeta } from '../../models/whatsapp-meta.model';
 import { normalizarTelefoneBloqueio } from '../../models/waha.model';
 import { WhatsappMetaService } from '../../services/whatsapp-meta.service';
+import { AbasMetaComponent } from './abas-meta.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 const PADRAO_NUMEROS = /^\d{5,30}$/;
@@ -22,7 +23,7 @@ const PADRAO_SEM_ESPACO = /^\S+$/;
 
 @Component({
   selector: 'app-configuracao-whatsapp-meta', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent, AbasMetaComponent],
   templateUrl: './whatsapp-meta-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

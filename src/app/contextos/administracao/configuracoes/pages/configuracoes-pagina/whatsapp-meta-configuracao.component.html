@@ -1,8 +1,9 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-6">
-    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'WhatsApp (API oficial)'}]" />
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta',rota:'/configuracoes/meta'},{label:'WhatsApp (API oficial)'}]" />
     <app-page-header titulo="WhatsApp (API oficial)" subtitulo="Conecte o número da loja à API oficial da Meta." />
     <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-abas-meta />
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando a conexão com a Meta"></div>

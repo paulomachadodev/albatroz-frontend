@@ -3,6 +3,7 @@
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta'}]" />
     <app-page-header titulo="Integração Meta" subtitulo="Cadastre o aplicativo Meta uma vez. Facebook, Instagram e WhatsApp usam o mesmo." />
     <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-abas-meta />
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-64 animate-pulse" aria-label="Carregando a integração com a Meta"></div>

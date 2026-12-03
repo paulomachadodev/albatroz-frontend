@@ -12,6 +12,7 @@ import { AplicativoMeta, ConexaoSocial, SITUACOES_CONEXAO } from '../../models/c
 import { WhatsappMetaConexao, apresentarWhatsappMeta } from '../../models/whatsapp-meta.model';
 import { ConexaoMetaService } from '../../services/conexao-meta.service';
 import { WhatsappMetaService } from '../../services/whatsapp-meta.service';
+import { AbasMetaComponent } from './abas-meta.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 export interface ResumoConexaoMeta {
@@ -23,7 +24,7 @@ export interface ResumoConexaoMeta {
 
 @Component({
   selector: 'app-configuracao-integracao-meta', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, PageHeaderComponent, AbasMetaComponent],
   templateUrl: './integracao-meta-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IntegracaoMetaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

@@ -1,208 +1,268 @@
-<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8"><div class="w-full space-y-8"><app-breadcrumb [itens]="[{label:'Configurações',rota:'/configuracoes'},{label:'Fiscal e financeiro'},{label:'Fiscal e bancos CNAB'}]" /><app-page-header titulo="Fiscal e bancos CNAB" subtitulo="Configurações da empresa da sessão." ><a acoes routerLink="/configuracoes" class="text-sm text-primary hover:underline">Voltar às configurações</a></app-page-header>@if(carregando()){<p class="text-sm text-slate-500">Carregando configurações…</p>}@else{<fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-6">
-      <div class="space-y-6">
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
 
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Certificado Digital A1</p>
-          <p class="text-sm text-slate-500 dark:text-slate-400">
-            Certificado usado para assinar NF-e e CT-e. O arquivo .pfx é armazenado criptografado — a senha não fica em texto claro.
-          </p>
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Fiscal e bancos CNAB'}]" />
 
-          @if (carregandoCertificado()) {
-            <div class="text-sm text-slate-500">Carregando...</div>
-          } @else if (certificado()) {
-            <div class="space-y-3">
+    <app-page-header titulo="Fiscal e bancos CNAB" subtitulo="Configurações da empresa da sessão.">
+      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    </app-page-header>
+
+    @if (carregando()) {
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configurações"></div>
+    } @else {
+      <fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-8">
+
+        <nav class="flex items-center gap-6 border-b border-slate-200 dark:border-slate-700 overflow-x-auto" aria-label="Seções fiscais">
+          @for (item of abas; track item.id) {
+            <button type="button" (click)="aba.set(item.id)"
+                    class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+                    [attr.aria-current]="aba() === item.id ? 'page' : null"
+                    [class.border-primary]="aba() === item.id"
+                    [class.text-primary]="aba() === item.id"
+                    [class.border-transparent]="aba() !== item.id"
+                    [class.text-slate-500]="aba() !== item.id">
+              {{ item.rotulo }}
+            </button>
+          }
+        </nav>
+
+        @if (aba() === 'certificado') {
+          <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+            <div class="space-y-2">
+              <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Certificado Digital A1</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">
+                Certificado usado para assinar NF-e e CT-e. O arquivo .pfx é armazenado criptografado — a senha não fica em texto claro.
+              </p>
+            </div>
+
+            @if (carregandoCertificado()) {
+              <div class="h-24 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" aria-label="Carregando certificado"></div>
+            } @else if (certificado()) {
               @if (certificado()!.expirandoEm30Dias) {
-                <div class="px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-sm font-medium">
+                <p role="alert" class="px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-sm font-medium">
                   Certificado vence em menos de 30 dias. Faça o upload do novo antes que expire.
-                </div>
+                </p>
               }
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs font-semibold text-slate-500">Titular</p>
-                  <p class="mt-0.5 text-slate-900 dark:text-slate-100">{{ certificado()!.nomeTitular ?? '—' }}</p>
+                  <p class="mt-1 text-slate-900 dark:text-slate-100 break-words">{{ certificado()!.nomeTitular ?? '—' }}</p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs font-semibold text-slate-500">CNPJ</p>
-                  <p class="mt-0.5 text-slate-900 dark:text-slate-100">{{ certificado()!.cnpj ?? '—' }}</p>
+                  <p class="mt-1 text-slate-900 dark:text-slate-100 break-words">{{ certificado()!.cnpj ?? '—' }}</p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs font-semibold text-slate-500">Validade</p>
-                  <p class="mt-0.5 text-slate-900 dark:text-slate-100">{{ certificado()!.validade ?? '—' }}</p>
+                  <p class="mt-1 text-slate-900 dark:text-slate-100">{{ certificado()!.validade ?? '—' }}</p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs font-semibold text-slate-500">Ambiente</p>
-                  <p class="mt-0.5 text-slate-900 dark:text-slate-100">{{ certificado()!.ambienteNfe === 'prod' ? 'Produção' : 'Homologação' }}</p>
+                  <p class="mt-1">
+                    <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold"
+                          [class]="certificado()!.ambienteNfe === 'prod' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'">
+                      {{ certificado()!.ambienteNfe === 'prod' ? 'Produção' : 'Homologação' }}
+                    </span>
+                  </p>
                 </div>
               </div>
-              <div class="pt-2">
+              <div class="flex flex-wrap items-center gap-4">
                 <button type="button" (click)="desativarCertificado(certificado()!.id)" [disabled]="desativandoCertificado()"
-                        class="px-4 py-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/50 disabled:opacity-50 transition-all">
+                        class="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50">
                   {{ desativandoCertificado() ? 'Desativando...' : 'Desativar certificado' }}
                 </button>
               </div>
-            </div>
-          } @else {
-            <div class="text-sm text-slate-500">Nenhum certificado ativo para esta empresa.</div>
-          }
-        </div>
+            } @else {
+              <p class="text-sm text-slate-500 dark:text-slate-400">Nenhum certificado ativo para esta empresa.</p>
+            }
+          </section>
 
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">
-            {{ certificado() ? 'Substituir certificado' : 'Cadastrar certificado' }}
-          </p>
+          <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ certificado() ? 'Substituir certificado' : 'Cadastrar certificado' }}</h2>
 
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Arquivo .pfx</label>
-              <input type="file" accept=".pfx,.p12" (change)="aoSelecionarArquivoCertificado($event)"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-semibold file:text-primary"/>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Senha do certificado</label>
-              <input type="password" [(ngModel)]="senhaCertificado" autocomplete="new-password"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Ambiente NF-e</label>
-              <select [(ngModel)]="ambienteNfeCertificado"
-                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
-                <option value="prod">Produção</option>
-                <option value="homol">Homologação</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <button type="button" (click)="uploadCertificado()" [disabled]="uploadandoCertificado()"
-                    class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-              {{ uploadandoCertificado() ? 'Salvando...' : 'Salvar certificado' }}
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Regime Tributário</p>
-
-          @if (carregandoIntegracao()) {
-            <div class="text-sm text-slate-500">Carregando...</div>
-          } @else {
-            <div class="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label class="text-xs font-semibold text-slate-500">Regime</label>
-                <select [(ngModel)]="integracaoRegime"
-                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
-                  <option value="sn">Simples Nacional</option>
-                  <option value="lucro_presumido">Lucro Presumido</option>
-                  <option value="lucro_real">Lucro Real</option>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="min-w-0">
+                <label for="certificado-arquivo" class="text-xs font-semibold text-slate-500">Arquivo .pfx</label>
+                <input id="certificado-arquivo" type="file" accept=".pfx,.p12" (change)="aoSelecionarArquivoCertificado($event)"
+                       class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-semibold file:text-primary" />
+              </div>
+              <div class="min-w-0">
+                <label for="certificado-senha" class="text-xs font-semibold text-slate-500">Senha do certificado</label>
+                <input id="certificado-senha" type="password" [(ngModel)]="senhaCertificado" autocomplete="new-password"
+                       class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div class="min-w-0">
+                <label for="certificado-ambiente" class="text-xs font-semibold text-slate-500">Ambiente NF-e</label>
+                <select id="certificado-ambiente" [(ngModel)]="ambienteNfeCertificado"
+                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
+                  <option value="prod">Produção</option>
+                  <option value="homol">Homologação</option>
                 </select>
               </div>
-              <div class="flex items-center gap-3 pt-5">
-                <input type="checkbox" id="icmsRec" [(ngModel)]="integracaoIcms" class="w-4 h-4 accent-primary"/>
-                <label for="icmsRec" class="text-sm text-slate-700 dark:text-slate-300">ICMS recuperável</label>
-              </div>
-              <div class="flex items-center gap-3 pt-5">
-                <input type="checkbox" id="pisRec" [(ngModel)]="integracaoPisCofins" class="w-4 h-4 accent-primary"/>
-                <label for="pisRec" class="text-sm text-slate-700 dark:text-slate-300">PIS/COFINS recuperável</label>
-              </div>
             </div>
-            <div class="pt-2">
-              <button type="button" (click)="salvarIntegracaoFiscal()" [disabled]="salvandoIntegracaoFiscal()"
-                      class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-                {{ salvandoIntegracaoFiscal() ? 'Salvando...' : 'Salvar regime tributário' }}
+
+            <div class="flex flex-wrap items-center gap-4">
+              <button type="button" (click)="uploadCertificado()" [disabled]="uploadandoCertificado()"
+                      class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+                {{ uploadandoCertificado() ? 'Salvando...' : 'Salvar certificado' }}
               </button>
             </div>
-          }
-        </div>
+          </section>
+        }
 
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Bancos CNAB</p>
+        @if (aba() === 'regime') {
+          <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Regime Tributário</h2>
+
+            @if (carregandoIntegracao()) {
+              <div class="h-24 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" aria-label="Carregando regime tributário"></div>
+            } @else {
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="min-w-0">
+                  <label for="integracao-regime" class="text-xs font-semibold text-slate-500">Regime</label>
+                  <select id="integracao-regime" [(ngModel)]="integracaoRegime"
+                          class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
+                    <option value="sn">Simples Nacional</option>
+                    <option value="lucro_presumido">Lucro Presumido</option>
+                    <option value="lucro_real">Lucro Real</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-3 sm:pt-5">
+                  <p-toggleswitch inputId="icmsRec" [(ngModel)]="integracaoIcms" ariaLabelledBy="icmsRec-rotulo" [unstyled]="true" [pt]="togglePt" />
+                  <span id="icmsRec-rotulo" class="text-sm text-slate-700 dark:text-slate-300">ICMS recuperável</span>
+                </div>
+                <div class="flex items-center gap-3 sm:pt-5">
+                  <p-toggleswitch inputId="pisRec" [(ngModel)]="integracaoPisCofins" ariaLabelledBy="pisRec-rotulo" [unstyled]="true" [pt]="togglePt" />
+                  <span id="pisRec-rotulo" class="text-sm text-slate-700 dark:text-slate-300">PIS/COFINS recuperável</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <button type="button" (click)="salvarIntegracaoFiscal()" [disabled]="salvandoIntegracaoFiscal()"
+                        class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+                  {{ salvandoIntegracaoFiscal() ? 'Salvando...' : 'Salvar regime tributário' }}
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        @if (aba() === 'cnab') {
+          <div class="flex justify-end">
             <button type="button" (click)="abrirNovoCnab()"
-                    class="px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-bold text-xs hover:bg-primary/20 transition-all">
-              + Adicionar banco
+                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all">
+              Adicionar banco
             </button>
           </div>
 
-          @if (carregandoCnab()) {
-            <div class="text-sm text-slate-500">Carregando...</div>
-          } @else if (listaCnab().length === 0) {
-            <div class="text-sm text-slate-500">Nenhum banco CNAB cadastrado.</div>
-          } @else {
-            <div class="divide-y divide-slate-100 dark:divide-slate-800">
-              @for (item of listaCnab(); track item.id) {
-                <div class="py-3 flex items-center justify-between gap-4">
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {{ item.banco }}
-                      @if (!item.ativo) { <span class="ml-2 text-xs text-slate-400">(inativo)</span> }
-                    </p>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                      Ag: {{ item.agencia ?? '—' }} · Conta: {{ item.conta ?? '—' }} · Conv: {{ item.convenio ?? '—' }}
-                      @if (item.descricao) { · {{ item.descricao }} }
-                    </p>
+          <app-listagem-paginada
+            [exibirFiltros]="false"
+            [exibirPaginacao]="false"
+            [itens]="listaCnab()"
+            [carregando]="carregandoCnab()"
+            [totalRegistros]="listaCnab().length"
+            [totalPaginas]="1"
+            tituloVazio="Nenhum banco CNAB cadastrado.">
+
+            <ng-template #cabecalho>
+              <tr>
+                <th class="px-6 py-4">Banco</th>
+                <th class="px-6 py-4">Agência</th>
+                <th class="px-6 py-4">Conta</th>
+                <th class="px-6 py-4">Convênio</th>
+                <th class="px-6 py-4">Descrição</th>
+                <th class="px-6 py-4 text-right">Ações</th>
+              </tr>
+            </ng-template>
+
+            <ng-template #linha let-item>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <td class="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">
+                  {{ item.banco }}
+                  @if (!item.ativo) {
+                    <span class="ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Inativo</span>
+                  }
+                </td>
+                <td class="px-6 py-4">{{ item.agencia ?? '—' }}</td>
+                <td class="px-6 py-4">{{ item.conta ?? '—' }}</td>
+                <td class="px-6 py-4">{{ item.convenio ?? '—' }}</td>
+                <td class="px-6 py-4">{{ item.descricao ?? '—' }}</td>
+                <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
+                  <div class="flex justify-end gap-2">
+                    <app-btn-icone icone="edit" titulo="Editar banco" (clicar)="abrirEditarCnab(item)"></app-btn-icone>
+                    <app-btn-icone icone="delete" titulo="Remover banco" variante="perigo" [desabilitado]="removendoCnabId === item.id" (clicar)="removerCnab(item.id)"></app-btn-icone>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" (click)="abrirEditarCnab(item)"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
-                      Editar
-                    </button>
-                    <button type="button" (click)="removerCnab(item.id)" [disabled]="removendoCnabId === item.id"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 disabled:opacity-50 transition-all">
-                      {{ removendoCnabId === item.id ? '...' : 'Remover' }}
-                    </button>
-                  </div>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template #linhaMobile let-item>
+              <div class="p-4 space-y-2 text-sm">
+                <p class="font-semibold text-slate-900 dark:text-slate-100">
+                  {{ item.banco }}
+                  @if (!item.ativo) {
+                    <span class="ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Inativo</span>
+                  }
+                </p>
+                <p class="text-xs text-slate-500">Ag: {{ item.agencia ?? '—' }} · Conta: {{ item.conta ?? '—' }} · Conv: {{ item.convenio ?? '—' }}</p>
+                @if (item.descricao) { <p class="text-xs text-slate-500">{{ item.descricao }}</p> }
+                <div class="flex justify-end gap-2">
+                  <app-btn-icone icone="edit" titulo="Editar banco" (clicar)="abrirEditarCnab(item)"></app-btn-icone>
+                  <app-btn-icone icone="delete" titulo="Remover banco" variante="perigo" [desabilitado]="removendoCnabId === item.id" (clicar)="removerCnab(item.id)"></app-btn-icone>
                 </div>
-              }
+              </div>
+            </ng-template>
+          </app-listagem-paginada>
+        }
+
+        <app-modal [aberto]="modalCnabAberto()" [titulo]="cnabEditandoId ? 'Editar banco CNAB' : 'Novo banco CNAB'" tamanho="md" (fechar)="fecharModalCnab()">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="cnab-banco" class="text-xs font-semibold text-slate-500">Banco</label>
+              <input id="cnab-banco" type="text" [(ngModel)]="formCnab.banco" placeholder="Ex: Bradesco, Itaú, Sicredi"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
-          }
-        </div>
+            <div class="min-w-0">
+              <label for="cnab-agencia" class="text-xs font-semibold text-slate-500">Agência</label>
+              <input id="cnab-agencia" type="text" [(ngModel)]="formCnab.agencia"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+            <div class="min-w-0">
+              <label for="cnab-conta" class="text-xs font-semibold text-slate-500">Conta</label>
+              <input id="cnab-conta" type="text" [(ngModel)]="formCnab.conta"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+            <div class="min-w-0">
+              <label for="cnab-convenio" class="text-xs font-semibold text-slate-500">Convênio</label>
+              <input id="cnab-convenio" type="text" [(ngModel)]="formCnab.convenio"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+            <div class="sm:col-span-2 min-w-0">
+              <label for="cnab-descricao" class="text-xs font-semibold text-slate-500">Descrição (opcional)</label>
+              <input id="cnab-descricao" type="text" [(ngModel)]="formCnab.descricao"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+            @if (cnabEditandoId) {
+              <div class="sm:col-span-2 flex items-center gap-3">
+                <p-toggleswitch inputId="cnabAtivo" [(ngModel)]="formCnab.ativo" ariaLabelledBy="cnabAtivo-rotulo" [unstyled]="true" [pt]="togglePt" />
+                <span id="cnabAtivo-rotulo" class="text-sm text-slate-700 dark:text-slate-300">Ativo</span>
+              </div>
+            }
+          </div>
+          <div modalRodape>
+            <button type="button" (click)="fecharModalCnab()"
+                    class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+              Cancelar
+            </button>
+            <button type="button" (click)="salvarCnab()" [disabled]="salvandoCnab()"
+                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+              {{ salvandoCnab() ? 'Salvando...' : 'Salvar' }}
+            </button>
+          </div>
+        </app-modal>
 
-      </div>
+      </fieldset>
+    }
 
-<app-modal [aberto]="modalCnabAberto()" [titulo]="cnabEditandoId ? 'Editar banco CNAB' : 'Novo banco CNAB'" tamanho="md" (fechar)="fecharModalCnab()">
-  <div class="space-y-4">
-    <div class="grid sm:grid-cols-2 gap-4">
-      <div>
-        <label class="text-xs font-semibold text-slate-500">Banco</label>
-        <input type="text" [(ngModel)]="formCnab.banco" placeholder="Ex: Bradesco, Itaú, Sicredi"
-               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
-      </div>
-      <div>
-        <label class="text-xs font-semibold text-slate-500">Agência</label>
-        <input type="text" [(ngModel)]="formCnab.agencia"
-               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
-      </div>
-      <div>
-        <label class="text-xs font-semibold text-slate-500">Conta</label>
-        <input type="text" [(ngModel)]="formCnab.conta"
-               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
-      </div>
-      <div>
-        <label class="text-xs font-semibold text-slate-500">Convênio</label>
-        <input type="text" [(ngModel)]="formCnab.convenio"
-               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
-      </div>
-      <div class="sm:col-span-2">
-        <label class="text-xs font-semibold text-slate-500">Descrição (opcional)</label>
-        <input type="text" [(ngModel)]="formCnab.descricao"
-               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
-      </div>
-      @if (cnabEditandoId) {
-        <div class="sm:col-span-2 flex items-center gap-3">
-          <input type="checkbox" id="cnabAtivo" [(ngModel)]="formCnab.ativo" class="w-4 h-4 accent-primary"/>
-          <label for="cnabAtivo" class="text-sm text-slate-700 dark:text-slate-300">Ativo</label>
-        </div>
-      }
-    </div>
   </div>
-  <div modalRodape>
-    <button type="button" (click)="fecharModalCnab()"
-      class="btn-ghost">
-      Cancelar
-    </button>
-    <button type="button" (click)="salvarCnab()" [disabled]="salvandoCnab()"
-      class="btn-primary">
-      {{ salvandoCnab() ? 'Salvando...' : 'Salvar' }}
-    </button>
-  </div>
-</app-modal></fieldset>}</div></div>
+</div>

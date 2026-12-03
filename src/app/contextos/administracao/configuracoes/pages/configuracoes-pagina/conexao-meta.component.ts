@@ -4,20 +4,23 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
+import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
-import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { AplicativoMeta, ConexaoSocial, SITUACOES_CONEXAO, TIPOS_ATIVO } from '../../models/conexao-meta.model';
 import { ConexaoMetaService } from '../../services/conexao-meta.service';
+import { CLASSE_BADGE, TomBadge } from './badge-estado';
 
 @Component({
   selector: 'app-conexao-meta',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, ModalComponent],
-  templateUrl: './conexao-meta.component.html'
+  imports: [DatePipe, ReactiveFormsModule],
+  templateUrl: './conexao-meta.component.html',
+  host: { class: 'block' }
 })
 export class ConexaoMetaComponent {
   private readonly service = inject(ConexaoMetaService);
   private readonly auth = inject(AuthService);
+  private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly empresa = this.auth.empresaIdAtual();
@@ -33,10 +36,16 @@ export class ConexaoMetaComponent {
   readonly aplicativo = signal<AplicativoMeta | null>(null);
   readonly conexao = signal<ConexaoSocial | null>(null);
   readonly selecao = signal<Set<number>>(new Set());
-  readonly confirmarDesconexao = signal(false);
   readonly uriCopiada = signal(false);
   readonly editandoApp = signal(false);
   readonly mostrarFormulario = computed(() => !this.aplicativo()?.configurado || this.editandoApp());
+  readonly classeBadge = CLASSE_BADGE;
+  readonly tomSituacao = computed<TomBadge>(() => {
+    const situacao = this.conexao()?.situacao;
+    if (situacao === undefined) return 'cinza';
+    if (situacao === 1) return 'verde';
+    return situacao === 2 ? 'amarelo' : 'vermelho';
+  });
   readonly situacoes = SITUACOES_CONEXAO;
   readonly tipos = TIPOS_ATIVO;
   readonly form = inject(FormBuilder).nonNullable.group({
@@ -55,7 +64,6 @@ export class ConexaoMetaComponent {
       this.form.reset();
       this.carregando.set(false);
       this.ocupado.set(false);
-      this.confirmarDesconexao.set(false);
     });
     this.carregar();
   }
@@ -151,11 +159,16 @@ export class ConexaoMetaComponent {
     }));
   }
 
+  async pedirDesconexao(): Promise<void> {
+    const confirmado = await this.confirm.confirmar('Desconectar da Meta?', 'O acesso guardado no ERP será removido e a Meta será avisada para revogar as permissões. Os perfis cadastrados não são alterados.', { textoConfirmar: 'Desconectar' });
+    if (confirmado) this.desconectar();
+  }
+
   desconectar(): void {
     if (!this.podeExcluir() || this.ocupado()) return;
     this.ocupado.set(true);
     this.rastrear(this.service.desconectar().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.ocupado.set(false); this.confirmarDesconexao.set(false); this.receberConexao(null); this.toast.sucesso('Conexão removida.'); },
+      next: () => { this.ocupado.set(false); this.receberConexao(null); this.toast.sucesso('Conexão removida.'); },
       error: erro => { this.ocupado.set(false); this.toast.erroServidor(erro, 'Não foi possível desconectar.'); }
     }));
   }

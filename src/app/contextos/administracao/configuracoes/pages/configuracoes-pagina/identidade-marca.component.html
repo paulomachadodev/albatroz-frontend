@@ -1,66 +1,188 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
+
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Identidade da marca'}]" />
+
     <app-page-header titulo="Identidade da marca" subtitulo="Contexto e identidade visual da empresa atual.">
-      <button acoes type="button" (click)="carregar()" [disabled]="carregando() || salvando() || !acessoValido()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold disabled:opacity-50">Atualizar</button>
+      <button acoes type="button" (click)="carregar()" [disabled]="carregando() || salvando() || !acessoValido()"
+              class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Atualizar</button>
     </app-page-header>
+
     @if (carregando()) {
-      <div class="h-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" aria-label="Carregando identidade"></div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando identidade"></div>
     } @else if (dados(); as identidade) {
       @if (!identidade.habilitado) {
-        <p role="status" class="text-sm text-slate-500">Configuração de identidade da marca indisponível.</p>
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+          <p role="status" class="text-sm text-slate-500">Configuração de identidade da marca indisponível.</p>
+        </section>
       } @else {
-        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row gap-5 items-start" aria-label="Referências do cadastro da empresa">
-          @if (logoSeguro(identidade.logoUrl); as logo) { <img [src]="logo" alt="Logotipo cadastrado da empresa atual" class="w-28 h-24 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-white" referrerpolicy="no-referrer" /> }
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex flex-col sm:flex-row gap-6 items-start" aria-label="Referências do cadastro da empresa">
+          @if (logoSeguro(identidade.logoUrl); as logo) {
+            <img [src]="logo" alt="Logotipo cadastrado da empresa atual" class="w-28 h-24 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-white" referrerpolicy="no-referrer" />
+          }
           <div class="min-w-0 space-y-2 text-sm">
-            <h2 class="font-bold">Cadastro da empresa</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Cadastro da empresa</h2>
             <p class="text-slate-500">Segmento cadastral: {{ identidade.segmentoCadastro || 'Não informado' }}.</p>
             <p class="text-xs text-slate-500">O logotipo e o segmento cadastral são referências do cadastro da empresa. A identidade abaixo complementa essas informações.</p>
-            @if (!logoSeguro(identidade.logoUrl)) { <p class="text-xs text-slate-500">Nenhum logotipo disponível.</p> }
-            @if (podeAbrirCadastro()) { <a routerLink="/configuracoes/dados-empresa" class="text-xs font-semibold text-primary hover:underline">Abrir dados da empresa</a> }
+            @if (!logoSeguro(identidade.logoUrl)) {
+              <p class="text-xs text-slate-500">Nenhum logotipo disponível.</p>
+            }
+            @if (podeAbrirCadastro()) {
+              <a routerLink="/configuracoes/dados-empresa" class="inline-block text-sm font-semibold text-primary hover:underline">Abrir dados da empresa</a>
+            }
           </div>
         </section>
-        @if (identidade.atualizadoEm) { <p class="text-xs text-slate-500">Última atualização: {{ identidade.atualizadoEm | date:'dd/MM/yyyy HH:mm:ss' }} local.</p> }
-        @if (!podeEditar()) { <p role="status" class="text-sm text-slate-500">Acesso somente para consulta.</p> }
-        @if (precisaAtualizar()) { <p role="alert" class="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">Não foi possível confirmar a gravação. Sua edição foi preservada. Atualize a consulta antes de salvar novamente.</p> }
-        <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
-          <fieldset [disabled]="salvando() || !podeEditar()" class="space-y-6 min-w-0">
-            <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-labelledby="marca-contexto-titulo">
-              <h2 id="marca-contexto-titulo" class="font-bold">Contexto da marca</h2>
+
+        @if (identidade.atualizadoEm) {
+          <p class="text-xs text-slate-500">Última atualização: {{ identidade.atualizadoEm | date:'dd/MM/yyyy HH:mm:ss' }} local.</p>
+        }
+        @if (!podeEditar()) {
+          <p role="status" class="text-sm text-slate-500">Acesso somente para consulta.</p>
+        }
+        @if (precisaAtualizar()) {
+          <p role="alert" class="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">Não foi possível confirmar a gravação. Sua edição foi preservada. Atualize a consulta antes de salvar novamente.</p>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-8">
+          <fieldset [disabled]="salvando() || !podeEditar()" class="min-w-0 space-y-8">
+
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6" aria-labelledby="marca-contexto-titulo">
+              <h2 id="marca-contexto-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Contexto da marca</h2>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div><label for="marca-nome" class="text-xs font-semibold text-slate-500">Nome de divulgação *</label><app-ajuda-campo titulo="Nome de divulgação" descricao="O nome público usado na comunicação; não altera a razão social." exemplo="Use o nome pelo qual o público conhece a empresa." /><input pInputText id="marca-nome" formControlName="nomeDivulgacao" maxlength="160" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-                <div><label for="marca-segmentos" class="text-xs font-semibold text-slate-500">Segmentos e atividades</label><app-ajuda-campo titulo="Segmentos e atividades" descricao="Atividades reais exercidas pela empresa, uma por linha." exemplo="Consultoria; manutenção; comércio especializado." /><textarea id="marca-segmentos" formControlName="segmentos" rows="3" placeholder="Um item por linha" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
-                <div><label for="marca-proposta" class="text-xs font-semibold text-slate-500">Proposta de valor</label><app-ajuda-campo titulo="Proposta de valor" descricao="Explique o benefício e o diferencial verificável entregue ao público." exemplo="Orientação clara para escolher uma solução adequada." /><textarea id="marca-proposta" formControlName="propostaValor" rows="4" maxlength="4000" placeholder="O que diferencia a empresa e o valor que entrega" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
-                <div><label for="marca-ofertas" class="text-xs font-semibold text-slate-500">Produtos e serviços oferecidos</label><app-ajuda-campo titulo="Produtos e serviços oferecidos" descricao="Descreva o que a empresa oferece sem inventar preço ou característica." exemplo="Atendimento especializado e serviços de manutenção." /><textarea id="marca-ofertas" formControlName="ofertas" rows="4" maxlength="4000" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
-                <div><label for="marca-publicos" class="text-xs font-semibold text-slate-500">Públicos</label><app-ajuda-campo titulo="Públicos" descricao="Grupos de pessoas ou organizações atendidos, um por linha." exemplo="Pessoas que precisam de orientação para um serviço." /><textarea id="marca-publicos" formControlName="publicos" rows="3" placeholder="Um item por linha" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
-                <div><label for="marca-regioes" class="text-xs font-semibold text-slate-500">Regiões atendidas</label><app-ajuda-campo titulo="Regiões atendidas" descricao="Locais de atendimento reais, um por linha." exemplo="Município de atendimento e bairros próximos." /><textarea id="marca-regioes" formControlName="regioes" rows="3" placeholder="Um item por linha" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-nome" class="text-xs font-semibold text-slate-500">Nome de divulgação *</label>
+                    <app-ajuda-campo titulo="Nome de divulgação" descricao="O nome público usado na comunicação; não altera a razão social." exemplo="Use o nome pelo qual o público conhece a empresa." />
+                  </div>
+                  <input pInputText id="marca-nome" formControlName="nomeDivulgacao" maxlength="160"
+                         class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-segmentos" class="text-xs font-semibold text-slate-500">Segmentos e atividades</label>
+                    <app-ajuda-campo titulo="Segmentos e atividades" descricao="Atividades reais exercidas pela empresa, uma por linha." exemplo="Consultoria; manutenção; comércio especializado." />
+                  </div>
+                  <textarea id="marca-segmentos" formControlName="segmentos" rows="3" placeholder="Um item por linha"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-proposta" class="text-xs font-semibold text-slate-500">Proposta de valor</label>
+                    <app-ajuda-campo titulo="Proposta de valor" descricao="Explique o benefício e o diferencial verificável entregue ao público." exemplo="Orientação clara para escolher uma solução adequada." />
+                  </div>
+                  <textarea id="marca-proposta" formControlName="propostaValor" rows="4" maxlength="4000" placeholder="O que diferencia a empresa e o valor que entrega"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-ofertas" class="text-xs font-semibold text-slate-500">Produtos e serviços oferecidos</label>
+                    <app-ajuda-campo titulo="Produtos e serviços oferecidos" descricao="Descreva o que a empresa oferece sem inventar preço ou característica." exemplo="Atendimento especializado e serviços de manutenção." />
+                  </div>
+                  <textarea id="marca-ofertas" formControlName="ofertas" rows="4" maxlength="4000"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-publicos" class="text-xs font-semibold text-slate-500">Públicos</label>
+                    <app-ajuda-campo titulo="Públicos" descricao="Grupos de pessoas ou organizações atendidos, um por linha." exemplo="Pessoas que precisam de orientação para um serviço." />
+                  </div>
+                  <textarea id="marca-publicos" formControlName="publicos" rows="3" placeholder="Um item por linha"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-regioes" class="text-xs font-semibold text-slate-500">Regiões atendidas</label>
+                    <app-ajuda-campo titulo="Regiões atendidas" descricao="Locais de atendimento reais, um por linha." exemplo="Município de atendimento e bairros próximos." />
+                  </div>
+                  <textarea id="marca-regioes" formControlName="regioes" rows="3" placeholder="Um item por linha"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
               </div>
               <p class="text-xs text-slate-500">Segmentos, públicos e regiões: até 20 itens por lista, de até 120 caracteres cada, sem repetição. Use uma linha por item.</p>
             </section>
-            <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-labelledby="marca-comunicacao-titulo">
-              <h2 id="marca-comunicacao-titulo" class="font-bold">Comunicação</h2>
+
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6" aria-labelledby="marca-comunicacao-titulo">
+              <h2 id="marca-comunicacao-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Comunicação</h2>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div><label for="marca-idioma" class="text-xs font-semibold text-slate-500">Idioma *</label><app-ajuda-campo titulo="Idioma" descricao="Código do idioma usado nos textos; confirme o idioma desejado." exemplo="pt-BR para português do Brasil." /><input pInputText id="marca-idioma" formControlName="idioma" maxlength="35" placeholder="pt-BR" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-                <div><label for="marca-fuso" class="text-xs font-semibold text-slate-500">Fuso horário *</label><app-ajuda-campo titulo="Fuso horário" descricao="Nome IANA do fuso usado pela empresa. Não é um horário digitado." exemplo="America/Sao_Paulo." /><input pInputText id="marca-fuso" formControlName="fusoHorario" maxlength="100" placeholder="America/Sao_Paulo" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-                <div><label for="marca-tom" class="text-xs font-semibold text-slate-500">Tom de voz</label><app-ajuda-campo titulo="Tom de voz" descricao="Defina como a marca fala com o público." exemplo="Acolhedor, claro e objetivo; evitar jargões." /><textarea id="marca-tom" formControlName="tomVoz" maxlength="1000" rows="4" placeholder="Como a marca se comunica" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
-                <div><label for="marca-restricoes" class="text-xs font-semibold text-slate-500">Restrições de comunicação</label><app-ajuda-campo titulo="Restrições de comunicação" descricao="Liste termos, assuntos e alegações que não devem aparecer." exemplo="Não prometer resultados garantidos." /><textarea id="marca-restricoes" formControlName="restricoes" maxlength="4000" rows="4" placeholder="Termos, assuntos e alegações que devem ser evitados" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-idioma" class="text-xs font-semibold text-slate-500">Idioma *</label>
+                    <app-ajuda-campo titulo="Idioma" descricao="Código do idioma usado nos textos; confirme o idioma desejado." exemplo="pt-BR para português do Brasil." />
+                  </div>
+                  <input pInputText id="marca-idioma" formControlName="idioma" maxlength="35" placeholder="pt-BR"
+                         class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-fuso" class="text-xs font-semibold text-slate-500">Fuso horário *</label>
+                    <app-ajuda-campo titulo="Fuso horário" descricao="Nome IANA do fuso usado pela empresa. Não é um horário digitado." exemplo="America/Sao_Paulo." />
+                  </div>
+                  <input pInputText id="marca-fuso" formControlName="fusoHorario" maxlength="100" placeholder="America/Sao_Paulo"
+                         class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-tom" class="text-xs font-semibold text-slate-500">Tom de voz</label>
+                    <app-ajuda-campo titulo="Tom de voz" descricao="Defina como a marca fala com o público." exemplo="Acolhedor, claro e objetivo; evitar jargões." />
+                  </div>
+                  <textarea id="marca-tom" formControlName="tomVoz" maxlength="1000" rows="4" placeholder="Como a marca se comunica"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <label for="marca-restricoes" class="text-xs font-semibold text-slate-500">Restrições de comunicação</label>
+                    <app-ajuda-campo titulo="Restrições de comunicação" descricao="Liste termos, assuntos e alegações que não devem aparecer." exemplo="Não prometer resultados garantidos." />
+                  </div>
+                  <textarea id="marca-restricoes" formControlName="restricoes" maxlength="4000" rows="4" placeholder="Termos, assuntos e alegações que devem ser evitados"
+                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+                </div>
               </div>
             </section>
-            <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-labelledby="marca-visual-titulo">
-              <h2 id="marca-visual-titulo" class="font-bold">Identidade visual</h2>
-              <p class="text-xs text-slate-500">Preencha as cores conhecidas ou deixe em branco. Use o formato #RRGGBB.</p>
+
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6" aria-labelledby="marca-visual-titulo">
+              <div class="space-y-2">
+                <h2 id="marca-visual-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Identidade visual</h2>
+                <p class="text-sm text-slate-500">Preencha as cores conhecidas ou deixe em branco. Use o formato #RRGGBB.</p>
+              </div>
               <div formGroupName="cores" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 @for (cor of cores; track cor.campo) {
-                  <div><label [for]="'marca-cor-' + cor.campo" class="text-xs font-semibold text-slate-500">{{ cor.rotulo }}</label><app-ajuda-campo [titulo]="cor.rotulo" descricao="Cor real da identidade visual em hexadecimal. Deixe vazio se não tiver uma cor definida; nenhuma cor será inventada." exemplo="#335577 tem seis dígitos após o sinal #. Informe a cor aprovada da marca." /><div class="mt-1 flex items-center gap-2"><span class="size-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600" [style.backgroundColor]="corPreview(form.controls.cores.controls[cor.campo].value)" aria-hidden="true"></span><input pInputText [id]="'marca-cor-' + cor.campo" [formControlName]="cor.campo" maxlength="7" placeholder="#RRGGBB" class="w-full min-w-0 rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div></div>
+                  <div class="min-w-0">
+                    <div class="flex items-center">
+                      <label [for]="'marca-cor-' + cor.campo" class="text-xs font-semibold text-slate-500">{{ cor.rotulo }}</label>
+                      <app-ajuda-campo [titulo]="cor.rotulo" descricao="Cor real da identidade visual em hexadecimal. Deixe vazio se não tiver uma cor definida; nenhuma cor será inventada." exemplo="#335577 tem seis dígitos após o sinal #. Informe a cor aprovada da marca." />
+                    </div>
+                    <div class="mt-1 flex items-center gap-2">
+                      <span class="size-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600" [style.backgroundColor]="corPreview(form.controls.cores.controls[cor.campo].value)" aria-hidden="true"></span>
+                      <input pInputText [id]="'marca-cor-' + cor.campo" [formControlName]="cor.campo" maxlength="7" placeholder="#RRGGBB"
+                             class="w-full min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+                    </div>
+                  </div>
                 }
               </div>
-              <div><label for="marca-fontes" class="text-xs font-semibold text-slate-500">Fontes e alternativas autorizadas</label><app-ajuda-campo titulo="Fontes e alternativas autorizadas" descricao="Informe nomes de fontes e alternativas com direito de uso. Não instala arquivos." exemplo="Fonte institucional e alternativa disponível no sistema." /><input pInputText id="marca-fontes" formControlName="fontes" maxlength="500" placeholder="Nomes e orientações de uso das fontes da marca" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div class="min-w-0">
+                <div class="flex items-center">
+                  <label for="marca-fontes" class="text-xs font-semibold text-slate-500">Fontes e alternativas autorizadas</label>
+                  <app-ajuda-campo titulo="Fontes e alternativas autorizadas" descricao="Informe nomes de fontes e alternativas com direito de uso. Não instala arquivos." exemplo="Fonte institucional e alternativa disponível no sistema." />
+                </div>
+                <input pInputText id="marca-fontes" formControlName="fontes" maxlength="500" placeholder="Nomes e orientações de uso das fontes da marca"
+                       class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
             </section>
+
           </fieldset>
-          @if (form.invalid && form.touched) { <p role="alert" class="text-sm text-red-600">Revise o nome, o idioma, o fuso e as cores no formato #RRGGBB, além dos limites de texto.</p> }
-          @if (podeEditar()) { <div class="flex justify-end"><button type="submit" [disabled]="salvando() || form.invalid || !disponivel() || precisaAtualizar()" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold disabled:opacity-50">{{ salvando() ? 'Salvando...' : 'Salvar identidade' }}</button></div> }
+
+          @if (form.invalid && form.touched) {
+            <p role="alert" class="text-sm text-red-600">Revise o nome, o idioma, o fuso e as cores no formato #RRGGBB, além dos limites de texto.</p>
+          }
+          @if (podeEditar()) {
+            <div class="flex justify-end">
+              <button type="submit" [disabled]="salvando() || form.invalid || !disponivel() || precisaAtualizar()"
+                      class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ salvando() ? 'Salvando...' : 'Salvar identidade' }}</button>
+            </div>
+          }
         </form>
       }
     }
+
   </div>
 </div>

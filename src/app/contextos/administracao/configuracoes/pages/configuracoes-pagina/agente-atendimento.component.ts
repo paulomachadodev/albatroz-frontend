@@ -1,24 +1,28 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
+import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
-import { ToggleComponent } from '../../../../../shared/components/toggle/toggle.component';
+import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import {
   AgenteConfig, ContatoBloqueado, ESPERA_RESPOSTA_MAXIMA_SEG, ESPERA_RESPOSTA_PADRAO_SEG, PAUSA_HUMANO_MAXIMA_MIN, PAUSA_HUMANO_PADRAO_MIN, descreverEspera, telefoneParaEdicao
 } from '../../models/agente-atendimento.model';
 import { formatarNumeroWaha, normalizarTelefoneBloqueio } from '../../models/waha.model';
 import { AgenteAtendimentoService } from '../../services/agente-atendimento.service';
+import { CLASSE_BADGE } from './badge-estado';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 import { ABAS_AGENTE, AbaAgente } from '../../models/agente-secoes.model';
@@ -30,7 +34,7 @@ const PADRAO_LID = /^\d{5,30}@lid$/i;
 
 @Component({
   selector: 'app-agente-atendimento', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ToggleComponent, BtnIconeComponent, CampoMascaraComponent, AgenteSecoesComponent],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, ToggleSwitchModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ListagemPaginadaComponent, CampoHintComponent, BtnIconeComponent, CampoMascaraComponent, AgenteSecoesComponent],
   templateUrl: './agente-atendimento.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class AgenteAtendimentoComponent extends ConfiguracaoFormularioBase implements OnInit {
@@ -41,6 +45,8 @@ export class AgenteAtendimentoComponent extends ConfiguracaoFormularioBase imple
   private readonly fb = inject(FormBuilder);
   protected override permissaoEdicao = 'atendimento:editar';
 
+  readonly togglePt = PT_TOGGLE;
+  readonly classeBadge = CLASSE_BADGE;
   readonly abas = ABAS_AGENTE;
   readonly aba = signal<AbaAgente>('geral');
   readonly secoesAbertas = signal(false);

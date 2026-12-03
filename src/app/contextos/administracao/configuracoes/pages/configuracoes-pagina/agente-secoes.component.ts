@@ -4,9 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
-import { ToggleComponent } from '../../../../../shared/components/toggle/toggle.component';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
+import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
 import {
   AbaAgente, ArquivosConteudo, DiaEdicao, EncerramentoConteudo, GRUPO_IDENTIDADE, GRUPO_VENDAS, InstrucoesConteudo, LojaConteudo,
   NOMES_DIAS, NomeSecao, ProtecoesConteudo, SECAO, SecoesAgente, TIPOS_LINK_ENCERRAMENTO,
@@ -16,7 +18,7 @@ import { AgenteAtendimentoService } from '../../services/agente-atendimento.serv
 
 @Component({
   selector: 'app-agente-secoes', standalone: true,
-  imports: [FormsModule, InputTextModule, SelectModule, BtnIconeComponent, ToggleComponent],
+  imports: [FormsModule, InputTextModule, SelectModule, ToggleSwitchModule, BtnIconeComponent],
   templateUrl: './agente-secoes.component.html', host: { class: 'block' }
 })
 export class AgenteSecoesComponent implements OnInit {
@@ -33,6 +35,8 @@ export class AgenteSecoesComponent implements OnInit {
   readonly falhou = signal(false);
   readonly secoes = signal<SecoesAgente | null>(null);
 
+  readonly togglePt = PT_TOGGLE;
+  readonly selectPt = PERFIL_SELECT_PT;
   readonly nomesDias = NOMES_DIAS;
   readonly tiposLink = TIPOS_LINK_ENCERRAMENTO;
 

@@ -19,15 +19,16 @@ export const ABAS_META: AbaMeta[] = [
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <div class="border-b border-slate-200 dark:border-slate-800">
-      <nav class="flex gap-6 overflow-x-auto" aria-label="Integração Meta">
-        @for (aba of abas(); track aba.rota) {
-          <a [routerLink]="aba.rota" routerLinkActive="border-primary text-primary" ariaCurrentWhenActive="page"
-             class="pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 transition-colors whitespace-nowrap">{{ aba.titulo }}</a>
-        }
-      </nav>
-    </div>
-  `
+    <nav class="flex items-center gap-6 border-b border-slate-200 dark:border-slate-700 overflow-x-auto" aria-label="Integração Meta">
+      @for (aba of abas(); track aba.rota) {
+        <a [routerLink]="aba.rota" routerLinkActive #ativa="routerLinkActive" ariaCurrentWhenActive="page"
+           class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+           [class.border-primary]="ativa.isActive" [class.text-primary]="ativa.isActive"
+           [class.border-transparent]="!ativa.isActive" [class.text-slate-500]="!ativa.isActive">{{ aba.titulo }}</a>
+      }
+    </nav>
+  `,
+  host: { class: 'block' }
 })
 export class AbasMetaComponent {
   private readonly auth = inject(AuthService);

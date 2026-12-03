@@ -1,16 +1,22 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { DadosEmpresaService } from '../../services/dados-empresa.service';
 import { DadosEmpresa, SubstitutoTributario } from '../../models/dados-empresa.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
+import { PERFIL_SELECT_PT } from '../../../configuracoes/models/perfil-social.model';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 
 @Component({
   selector: 'app-dados-empresa',
   standalone: true,
-  imports: [CampoMascaraComponent, FormsModule, PageHeaderComponent, BreadcrumbComponent],
+  imports: [BtnIconeComponent, CampoMascaraComponent, FormsModule, RouterLink, SelectModule, ToggleSwitchModule, PageHeaderComponent, BreadcrumbComponent],
   templateUrl: './dados-empresa.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -19,6 +25,12 @@ export class DadosEmpresaComponent implements OnInit {
     'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE',
     'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
   ];
+
+  readonly togglePt = PT_TOGGLE;
+  readonly selectPt = PERFIL_SELECT_PT;
+  readonly tiposPessoa = [{ valor: 'PJ', rotulo: 'Pessoa Jurídica' }, { valor: 'PF', rotulo: 'Pessoa Física' }];
+  readonly canaisContato = [{ valor: 'email', rotulo: 'E-mail' }, { valor: 'whatsapp', rotulo: 'WhatsApp' }, { valor: 'telefone', rotulo: 'Telefone' }];
+  readonly ufOpcoes: { valor: string | null; rotulo: string }[] = [{ valor: null, rotulo: '-' }, ...this.ufs.map(uf => ({ valor: uf, rotulo: uf }))];
 
   readonly regimes = [
     { id: 'mei', rotulo: 'MEI' },
@@ -31,6 +43,7 @@ export class DadosEmpresaComponent implements OnInit {
   carregando = signal(true);
   salvando = signal(false);
   enviandoLogo = signal(false);
+  cnpjBloqueado = signal(false);
 
   empresa: DadosEmpresa | null = null;
   substitutos: SubstitutoTributario[] = [];
@@ -51,12 +64,6 @@ export class DadosEmpresaComponent implements OnInit {
         this.toast.erroServidor(err, 'Não foi possível carregar os dados da empresa.');
       }
     });
-  }
-
-  cnpjFormatado(): string {
-    const cnpj = this.empresa?.cnpj;
-    if (!cnpj || cnpj.length !== 14) return cnpj ?? '';
-    return `${cnpj.slice(0, 2)}.${cnpj.slice(2, 5)}.${cnpj.slice(5, 8)}/${cnpj.slice(8, 12)}-${cnpj.slice(12)}`;
   }
 
   marcadoIsento(): boolean {
@@ -128,6 +135,7 @@ export class DadosEmpresaComponent implements OnInit {
 
   private aplicar(dados: DadosEmpresa) {
     this.empresa = dados;
+    this.cnpjBloqueado.set(!!dados.cnpj);
     this.substitutos = (dados.substitutos ?? []).map(s => ({ ...s }));
   }
 }

@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -13,13 +13,15 @@ import { PageHeaderComponent } from '../../../../../shared/components/page-heade
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ConexaoMetaComponent } from './conexao-meta.component';
+import { CLASSE_BADGE } from './badge-estado';
 import { AbasMetaComponent } from './abas-meta.component';
 import { PerfilSocial, PLATAFORMAS_SOCIAIS, PERFIL_SELECT_PT } from '../../models/perfil-social.model';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PerfisSociaisService } from '../../services/perfis-sociais.service';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
-@Component({ selector: 'app-perfis-sociais', standalone: true, imports: [BtnIconeComponent, ToggleSwitchModule, DatePipe, ReactiveFormsModule, SelectModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ListagemPaginadaComponent, ConexaoMetaComponent, AbasMetaComponent], templateUrl: './perfis-sociais.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-perfis-sociais', standalone: true, imports: [BtnIconeComponent, ToggleSwitchModule, DatePipe, FormsModule, ReactiveFormsModule, RouterLink, SelectModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ListagemPaginadaComponent, ConexaoMetaComponent, AbasMetaComponent], templateUrl: './perfis-sociais.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class PerfisSociaisComponent {
+  readonly classeBadge = CLASSE_BADGE;
   readonly selectPt = PERFIL_SELECT_PT;
   readonly togglePt = PT_TOGGLE;
   private readonly service = inject(PerfisSociaisService);
@@ -41,6 +43,16 @@ export class PerfisSociaisComponent {
   readonly modal = signal(false);
   readonly edicao = signal<PerfilSocial | null>(null);
   readonly plataformas = PLATAFORMAS_SOCIAIS;
+  filtro = { texto: '', plataforma: 0, situacao: 0 };
+  readonly filtroAplicado = signal({ texto: '', plataforma: 0, situacao: 0 });
+  readonly itensFiltrados = computed(() => {
+    const aplicado = this.filtroAplicado();
+    const texto = aplicado.texto.trim().toLowerCase();
+    return this.itens().filter(item =>
+      (!texto || item.nome.toLowerCase().includes(texto) || item.identificador.toLowerCase().includes(texto)) &&
+      (!aplicado.plataforma || item.plataforma === aplicado.plataforma) &&
+      (!aplicado.situacao || (aplicado.situacao === 1) === !!item.ativo));
+  });
   readonly podeSalvar = computed(() => this.habilitado() && (this.edicao() ? this.podeEditar() : this.podeCriar()));
   readonly form = inject(FormBuilder).nonNullable.group({ plataforma: [2, [Validators.required, Validators.min(1), Validators.max(4)]], nome: ['', [Validators.required, Validators.maxLength(120)]], identificador: ['', [Validators.required, Validators.maxLength(160), Validators.pattern(/^[A-Za-z0-9@._+-]+$/)]], ativo: true });
   constructor() {
@@ -62,6 +74,8 @@ export class PerfisSociaisComponent {
     if (!this.habilitado() || (perfil ? !this.podeEditar() : !this.podeCriar())) return;
     this.edicao.set(perfil); this.form.reset(perfil ?? { plataforma: 2, nome: '', identificador: '', ativo: true }); this.modal.set(true);
   }
+  aplicarFiltros(): void { this.filtroAplicado.set({ ...this.filtro }); }
+  limparFiltros(): void { this.filtro = { texto: '', plataforma: 0, situacao: 0 }; this.filtroAplicado.set({ ...this.filtro }); }
   fechar(): void { if (!this.salvando()) this.modal.set(false); }
   salvar(): void {
     this.form.markAllAsTouched(); if (!this.podeSalvar() || this.form.invalid || this.salvando()) return;

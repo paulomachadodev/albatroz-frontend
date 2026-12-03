@@ -1,6 +1,8 @@
 import { takeUntil } from 'rxjs';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { ProdutosService } from '../../../../produtos/services/produtos.service';
@@ -11,10 +13,19 @@ import { CampoHintComponent } from '../../../../../shared/components/campo-hint/
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
+import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
+import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-venda', standalone: true, imports: [FormsModule, RouterLink, ModalComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './venda-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-venda', standalone: true, imports: [FormsModule, RouterLink, SelectModule, ToggleSwitchModule, BtnIconeComponent, ListagemPaginadaComponent, ModalComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './venda-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class VendaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     protected override permissaoEdicao = 'produtos:editar';
+    readonly togglePt = PT_TOGGLE;
+    readonly selectPt = PERFIL_SELECT_PT;
+    readonly tiposLista = [{ valor: 'empresa', rotulo: 'Empresa' }, { valor: 'escola', rotulo: 'Escola' }, { valor: 'site', rotulo: 'Site' }, { valor: 'marketplace', rotulo: 'Marketplace' }, { valor: 'outro', rotulo: 'Outro' }];
+    readonly modosCalculo = [{ valor: 'percentual_venda', rotulo: 'Sobre preço de venda' }, { valor: 'percentual_custo', rotulo: 'Sobre preço de custo' }];
+    readonly operacoesLista = [{ valor: 'soma', rotulo: '+ Soma' }, { valor: 'diminui', rotulo: '− Diminui' }];
     private readonly produtosService = inject(ProdutosService);
     private readonly toast = inject(ToastService);
     carregando = signal(true);

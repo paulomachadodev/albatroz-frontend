@@ -1,51 +1,80 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
+
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Inteligência artificial'}]" />
-    <app-page-header titulo="Inteligência artificial" subtitulo="Gerencie a chave Google e o modelo da empresa atual." />
-    <div class="flex flex-wrap gap-4">
-      <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
-      <a routerLink="/configuracoes/ia/validacoes" class="inline-block text-sm font-semibold text-primary hover:underline">Histórico de validações</a>
-    </div>
+
+    <app-page-header titulo="Inteligência artificial" subtitulo="Gerencie a chave Google e o modelo da empresa atual.">
+      <div acoes class="flex flex-wrap items-center gap-4">
+        <a routerLink="/configuracoes/ia/validacoes" class="text-sm font-semibold text-primary hover:underline">Histórico de validações</a>
+        <a routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+      </div>
+    </app-page-header>
+
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configuração de IA"></div>
     } @else {
       <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
-        <div class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-          <h2 class="font-bold text-slate-900 dark:text-white">Google Gemini · chave própria</h2>
-          <p>O uso é pago diretamente ao Google pela empresa.</p>
+        <div class="space-y-3">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Google Gemini · chave própria</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">O uso é pago diretamente ao Google pela empresa.</p>
           @if (!disponivel()) {
-            <p class="font-semibold">Cadastro temporariamente indisponível.</p>
+            <p role="status" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Cadastro temporariamente indisponível.</p>
           }
-          <p>Estado: <strong>{{ configuracao()?.configurada ? 'Chave configurada' : 'Sem chave cadastrada' }}</strong></p>
-          @if (configuracao()?.marcador) { <p class="break-all">Identificação: {{ configuracao()?.marcador }}</p> }
-          @if (configuracao()?.modelo) { <p class="break-all">Modelo cadastrado: {{ configuracao()?.modelo }}</p> }
-          @if (configuracao()?.validadoEm) { <p>Última validação: {{ configuracao()?.validadoEm | date:'dd/MM/yyyy HH:mm' }}</p> }
+          <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+            <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold"
+                  [class]="configuracao()?.configurada ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'">
+              {{ configuracao()?.configurada ? 'Chave configurada' : 'Sem chave cadastrada' }}
+            </span>
+            @if (configuracao()?.marcador) { <span class="break-all">Identificação: {{ configuracao()?.marcador }}</span> }
+            @if (configuracao()?.modelo) { <span class="break-all">Modelo cadastrado: {{ configuracao()?.modelo }}</span> }
+            @if (configuracao()?.validadoEm) { <span>Última validação: {{ configuracao()?.validadoEm | date:'dd/MM/yyyy HH:mm' }}</span> }
+          </div>
         </div>
-        <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-4">
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
           <fieldset [disabled]="!podeEditar() || !disponivel() || processando()" class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
             <div class="min-w-0">
-              <label for="ia-chave" class="text-xs font-semibold text-slate-500">{{ configuracao()?.configurada ? 'Nova chave Google' : 'Chave Google' }}</label>
-              <input pInputText id="ia-chave" type="password" formControlName="chave" [placeholder]="configuracao()?.configurada ? '••••••••' : ''" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" aria-describedby="ia-chave-ajuda" />
-              <p id="ia-chave-ajuda" class="mt-1 text-xs text-slate-500">A chave existente nunca é exibida. Informe uma chave apenas para cadastrar ou substituir.</p>
-              @if (form.controls.chave.touched && form.controls.chave.invalid) { <p class="text-xs text-red-600">Informe uma chave válida, sem espaços.</p> }
+              <label for="ia-chave" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+                {{ configuracao()?.configurada ? 'Nova chave Google' : 'Chave Google' }}
+                <app-campo-hint texto="A chave existente nunca é exibida. Informe uma chave apenas para cadastrar ou substituir."></app-campo-hint>
+              </label>
+              <input pInputText id="ia-chave" type="password" formControlName="chave"
+                     [placeholder]="configuracao()?.configurada ? '••••••••' : ''"
+                     autocomplete="new-password" spellcheck="false"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              @if (form.controls.chave.touched && form.controls.chave.invalid) {
+                <p role="alert" class="mt-1 text-xs text-red-600">Informe uma chave válida, sem espaços.</p>
+              }
             </div>
             <div class="min-w-0">
               <label for="ia-modelo" class="text-xs font-semibold text-slate-500">Modelo Google</label>
-              <input pInputText id="ia-modelo" type="text" formControlName="modelo" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
-              @if (form.controls.modelo.touched && form.controls.modelo.invalid) { <p class="text-xs text-red-600">Informe um identificador de modelo Gemini válido.</p> }
+              <input pInputText id="ia-modelo" type="text" formControlName="modelo"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              @if (form.controls.modelo.touched && form.controls.modelo.invalid) {
+                <p role="alert" class="mt-1 text-xs text-red-600">Informe um identificador de modelo Gemini válido.</p>
+              }
             </div>
           </fieldset>
-          <p class="text-sm text-slate-500">Validar e salvar realiza uma chamada mínima ao Google e pode gerar cobrança. A validação não ocorre ao abrir esta página.</p>
-          <div class="flex flex-wrap gap-3">
+
+          <p class="text-sm text-slate-500 dark:text-slate-400">Validar e salvar realiza uma chamada mínima ao Google e pode gerar cobrança. A validação não ocorre ao abrir esta página.</p>
+
+          <div class="flex flex-wrap items-center gap-4">
             @if (podeEditar()) {
-              <button type="submit" [disabled]="!disponivel() || processando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Processando...' : 'Validar e salvar' }}</button>
+              <button type="submit" [disabled]="!disponivel() || processando() || form.invalid"
+                      class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+                {{ processando() ? 'Processando...' : 'Validar e salvar' }}
+              </button>
             }
             @if (podeRemover()) {
-              <button type="button" (click)="remover()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-red-600 font-bold text-sm disabled:opacity-50">Remover chave</button>
+              <button type="button" (click)="remover()" [disabled]="processando()"
+                      class="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50">
+                Remover chave
+              </button>
             }
           </div>
         </form>
       </section>
     }
+
   </div>
 </div>

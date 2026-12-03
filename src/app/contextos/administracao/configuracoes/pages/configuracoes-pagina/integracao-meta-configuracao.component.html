@@ -1,5 +1,5 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
-  <div class="w-full space-y-6">
+  <div class="w-full space-y-8">
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta'}]" />
     <app-page-header titulo="Integração Meta" subtitulo="Cadastre o aplicativo Meta uma vez. Facebook, Instagram e WhatsApp usam o mesmo." />
     <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
@@ -8,54 +8,59 @@
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-64 animate-pulse" aria-label="Carregando a integração com a Meta"></div>
     } @else if (!habilitado()) {
-      <p role="status" class="text-sm text-slate-500">Conexão com a Meta indisponível no momento.</p>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+        <p role="status" class="text-sm text-slate-500">Conexão com a Meta indisponível no momento.</p>
+      </section>
     } @else {
       <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-live="polite">
-        <div class="flex items-center gap-4 min-w-0">
-          <span class="size-12 shrink-0 flex items-center justify-center rounded-full" [class.bg-emerald-100]="configurado()" [class.text-emerald-600]="configurado()" [class.bg-slate-100]="!configurado()" [class.text-slate-500]="!configurado()">
-            <span class="material-symbols-outlined">{{ configurado() ? 'check_circle' : 'link_off' }}</span>
-          </span>
-          <div class="min-w-0">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ configurado() ? 'Aplicativo cadastrado' : 'Aplicativo ainda não cadastrado' }}</h2>
-            @if (configurado()) { <p class="text-sm text-slate-500 dark:text-slate-400">App ID {{ aplicativo()?.appId }}</p> }
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Dados do aplicativo</h2>
+            <span [class]="classeBadge[configurado() ? 'verde' : 'amarelo']">{{ configurado() ? 'Cadastrado' : 'Pendente' }}</span>
           </div>
+          @if (configurado()) { <p class="text-sm text-slate-500 dark:text-slate-400">App ID {{ aplicativo()?.appId }}</p> }
         </div>
 
         <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
           <fieldset [disabled]="!podeEditar() || processando()" class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
             <div class="min-w-0">
               <label for="meta-app-id" class="text-xs font-semibold text-slate-500">App ID</label>
-              <input pInputText id="meta-app-id" type="text" inputmode="numeric" formControlName="appId" autocomplete="off" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-              @if (form.controls.appId.touched && form.controls.appId.invalid) { <p class="text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
+              <input pInputText id="meta-app-id" type="text" inputmode="numeric" formControlName="appId" autocomplete="off" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+              @if (form.controls.appId.touched && form.controls.appId.invalid) { <p class="mt-1 text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
             </div>
             <div class="min-w-0">
-              <label for="meta-app-secret" class="text-xs font-semibold text-slate-500">{{ configurado() ? 'App Secret (deixe em branco para manter)' : 'App Secret' }}</label>
-              <input pInputText id="meta-app-secret" type="password" formControlName="appSecret" [placeholder]="configurado() ? '••••••••' : ''" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-              @if (form.controls.appSecret.touched && form.controls.appSecret.invalid) { <p class="text-xs text-red-600">De 16 a 128 caracteres, sem espaços.</p> }
+              <label for="meta-app-secret" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+                App Secret
+                @if (configurado()) { <app-campo-hint texto="Deixe em branco para manter o App Secret atual." /> }
+              </label>
+              <input pInputText id="meta-app-secret" type="password" formControlName="appSecret" [placeholder]="configurado() ? '••••••••' : ''" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+              @if (form.controls.appSecret.touched && form.controls.appSecret.invalid) { <p class="mt-1 text-xs text-red-600">De 16 a 128 caracteres, sem espaços.</p> }
             </div>
           </fieldset>
           @if (podeEditar()) {
-            <button type="submit" [disabled]="processando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Salvando...' : 'Salvar aplicativo' }}</button>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" [disabled]="processando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Salvando...' : 'Salvar aplicativo' }}</button>
+            </div>
           }
         </form>
 
         <details class="text-sm text-slate-600 dark:text-slate-300">
-          <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-200">Onde encontrar estes dados</summary>
+          <summary class="cursor-pointer font-semibold text-primary">Onde encontrar estes dados</summary>
           <p class="mt-2">No painel da Meta (developers.facebook.com), em Configurações do app, Básico. O App Secret fica cifrado e nunca aparece de novo.</p>
         </details>
       </section>
 
       @if (configurado() && conexoes().length > 0) {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <h2 class="font-bold text-slate-900 dark:text-white">Conexões</h2>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Conexões</h2>
           <ul class="divide-y divide-slate-200 dark:divide-slate-800">
             @for (conexao of conexoes(); track conexao.rota) {
               <li class="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ conexao.nome }}</p>
-                  <p class="text-xs text-slate-500">{{ conexao.estado }}</p>
+                <p class="min-w-0 text-sm font-semibold text-slate-900 dark:text-white">{{ conexao.nome }}</p>
+                <div class="flex items-center gap-3">
+                  <span [class]="classeBadge[conexao.tom]">{{ conexao.estado }}</span>
+                  <app-btn-icone [link]="conexao.rota" [icone]="conexao.conectado ? 'visibility' : 'link'" [titulo]="(conexao.conectado ? 'Abrir ' : 'Conectar ') + conexao.nome" variante="primario"></app-btn-icone>
                 </div>
-                <a [routerLink]="conexao.rota" class="text-sm font-bold text-primary hover:underline">{{ conexao.conectado ? 'Abrir' : 'Conectar' }}</a>
               </li>
             }
           </ul>

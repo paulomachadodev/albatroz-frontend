@@ -9,6 +9,7 @@ import { AuthService } from '../../../../../core/auth/auth.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { BancoImagensConfiguracao } from '../../models/banco-imagens.model';
 import { BancoImagensService } from '../../services/banco-imagens.service';
@@ -18,7 +19,7 @@ const PADRAO_CHAVE = /^[A-Za-z0-9_-]+$/;
 
 @Component({
   selector: 'app-configuracao-banco-imagens', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './banco-imagens-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class BancoImagensConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

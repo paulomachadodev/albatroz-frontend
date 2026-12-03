@@ -1,161 +1,157 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
-  <div class="w-full max-w-5xl space-y-6">
+  <div class="w-full space-y-8">
 
-    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Administração'},{label:'Dados da empresa'}]"></app-breadcrumb>
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Dados da empresa'}]" />
 
-    <app-page-header titulo="Dados da empresa" subtitulo="Informações cadastrais usadas nas notas fiscais, pedidos e propostas.">
-      <button acoes type="button" (click)="salvar()" [disabled]="salvando() || carregando()"
-              class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 shadow-lg shadow-primary/20 transition-all">
-        {{ salvando() ? 'Salvando...' : 'Salvar' }}
-      </button>
-    </app-page-header>
+    <app-page-header titulo="Dados da empresa" subtitulo="Informações cadastrais usadas nas notas fiscais, pedidos e propostas." />
+
+    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
 
     @if (carregando() || !empresa) {
-      <p class="text-sm text-slate-500">Carregando...</p>
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando dados da empresa"></div>
     } @else {
 
-      <div class="card p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-        <h3 class="md:col-span-2 font-semibold">Identificação</h3>
-
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Razão social</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.razaoSocial" maxlength="200"/>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Fantasia</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.nome" maxlength="200"/>
-          <p class="text-xs text-slate-400 mt-1">Exibido no topo das telas do sistema.</p>
-        </div>
-
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Segmento de atuação</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.segmento" maxlength="60" placeholder="Ex.: Papelaria"/>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Tipo da pessoa</label>
-          <select class="input-modern mt-1" [(ngModel)]="empresa.tipoPessoa">
-            <option value="PJ">Pessoa Jurídica</option>
-            <option value="PF">Pessoa Física</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="text-xs font-semibold text-slate-500">CNPJ</label>
-          @if (empresa.cnpj) {
-            <input type="text" class="input-modern mt-1 opacity-70" [value]="cnpjFormatado()" disabled/>
-            <p class="text-xs text-slate-400 mt-1">O CNPJ identifica a empresa no sistema e na integração com o Tiny, por isso não pode ser alterado aqui.</p>
-          } @else {
-            <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.cnpj" maxlength="18" placeholder="00.000.000/0000-00"/>
-          }
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Código de regime tributário</label>
-          <select class="input-modern mt-1" [(ngModel)]="empresa.regimeTributario">
-            @for (regime of regimes; track regime.id) {
-              <option [value]="regime.id">{{ regime.rotulo }}</option>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Identificação</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="min-w-0">
+            <label for="empresa-razao" class="text-xs font-semibold text-slate-500">Razão social</label>
+            <input id="empresa-razao" type="text" [(ngModel)]="empresa.razaoSocial" maxlength="200"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-fantasia" class="text-xs font-semibold text-slate-500">Fantasia</label>
+            <input id="empresa-fantasia" type="text" [(ngModel)]="empresa.nome" maxlength="200"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            <p class="mt-1 text-xs text-slate-500">Exibido no topo das telas do sistema.</p>
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-segmento" class="text-xs font-semibold text-slate-500">Segmento de atuação</label>
+            <input id="empresa-segmento" type="text" [(ngModel)]="empresa.segmento" maxlength="60" placeholder="Ex.: Papelaria"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-tipo-pessoa" class="text-xs font-semibold text-slate-500">Tipo da pessoa</label>
+            <p-select class="block mt-1" inputId="empresa-tipo-pessoa" [options]="tiposPessoa" optionLabel="rotulo" optionValue="valor" [(ngModel)]="empresa.tipoPessoa" appendTo="body" [unstyled]="true" [pt]="selectPt" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-cnpj" class="text-xs font-semibold text-slate-500">CNPJ</label>
+            @if (cnpjBloqueado()) {
+              <app-campo-mascara class="mt-1" inputId="empresa-cnpj" tipo="cnpj" [ngModel]="empresa.cnpj" [disabled]="true" />
+              <p class="mt-1 text-xs text-slate-500">O CNPJ identifica a empresa no sistema e na integração com o Tiny, por isso não pode ser alterado aqui.</p>
+            } @else {
+              <app-campo-mascara class="mt-1" inputId="empresa-cnpj" tipo="cnpj" [(ngModel)]="empresa.cnpj" placeholder="00.000.000/0000-00" />
             }
-          </select>
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-regime" class="text-xs font-semibold text-slate-500">Código de regime tributário</label>
+            <p-select class="block mt-1" inputId="empresa-regime" [options]="regimes" optionLabel="rotulo" optionValue="id" [(ngModel)]="empresa.regimeTributario" appendTo="body" [unstyled]="true" [pt]="selectPt" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-ie" class="text-xs font-semibold text-slate-500">Inscrição estadual</label>
+            <input id="empresa-ie" type="text" [(ngModel)]="empresa.inscricaoEstadual" maxlength="20"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            <label class="mt-3 flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+              <p-toggleswitch [ngModel]="marcadoIsento()" (onChange)="alternarIsento()" ariaLabel="IE isento" [unstyled]="true" [pt]="togglePt" />
+              IE isento
+            </label>
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-im" class="text-xs font-semibold text-slate-500">Inscrição municipal</label>
+            <input id="empresa-im" type="text" [(ngModel)]="empresa.inscricaoMunicipal" maxlength="20"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-suframa" class="text-xs font-semibold text-slate-500">Inscrição Suframa</label>
+            <input id="empresa-suframa" type="text" [(ngModel)]="empresa.inscricaoSuframa" maxlength="15"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-cnae" class="text-xs font-semibold text-slate-500">CNAE</label>
+            <input id="empresa-cnae" type="text" [(ngModel)]="empresa.cnae" maxlength="12" placeholder="47.61-0-03"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
         </div>
+      </section>
 
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Inscrição estadual</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.inscricaoEstadual" maxlength="20"/>
-          <label class="mt-2 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <input type="checkbox" [checked]="marcadoIsento()" (change)="alternarIsento()" class="rounded border-slate-300 text-primary"/>
-            IE isento
-          </label>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Endereço</h2>
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+          <div class="min-w-0 md:col-span-4">
+            <label for="empresa-logradouro" class="text-xs font-semibold text-slate-500">Endereço</label>
+            <input id="empresa-logradouro" type="text" [(ngModel)]="empresa.logradouro" maxlength="200" placeholder="Ex.: Rua Assis Brasil"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0 md:col-span-2">
+            <label for="empresa-numero" class="text-xs font-semibold text-slate-500">Número</label>
+            <input id="empresa-numero" type="text" [(ngModel)]="empresa.numero" maxlength="20"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0 md:col-span-3">
+            <label for="empresa-bairro" class="text-xs font-semibold text-slate-500">Bairro</label>
+            <input id="empresa-bairro" type="text" [(ngModel)]="empresa.bairro" maxlength="100"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0 md:col-span-3">
+            <label for="empresa-complemento" class="text-xs font-semibold text-slate-500">Complemento</label>
+            <input id="empresa-complemento" type="text" [(ngModel)]="empresa.complemento" maxlength="100"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0 md:col-span-3">
+            <label for="empresa-cidade" class="text-xs font-semibold text-slate-500">Cidade</label>
+            <input id="empresa-cidade" type="text" [(ngModel)]="empresa.cidade" maxlength="100"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0 md:col-span-1">
+            <label for="empresa-uf" class="text-xs font-semibold text-slate-500">UF</label>
+            <p-select class="block mt-1" inputId="empresa-uf" [options]="ufOpcoes" optionLabel="rotulo" optionValue="valor" [(ngModel)]="empresa.uf" placeholder="-" appendTo="body" [unstyled]="true" [pt]="selectPt" />
+          </div>
+          <div class="min-w-0 md:col-span-1">
+            <label for="empresa-cep" class="text-xs font-semibold text-slate-500">CEP</label>
+            <app-campo-mascara class="mt-1" inputId="empresa-cep" tipo="cep" [(ngModel)]="empresa.cep" placeholder="00000-000" />
+          </div>
+          <div class="min-w-0 md:col-span-1">
+            <label for="empresa-ibge" class="text-xs font-semibold text-slate-500">Cód. IBGE</label>
+            <input id="empresa-ibge" type="text" [(ngModel)]="empresa.codigoMunicipioIbge" maxlength="7"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Inscrição municipal</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.inscricaoMunicipal" maxlength="20"/>
-        </div>
+      </section>
 
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Inscrição Suframa</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.inscricaoSuframa" maxlength="15"/>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Contato da empresa</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="min-w-0">
+            <label for="empresa-telefone" class="text-xs font-semibold text-slate-500">Fone</label>
+            <app-campo-mascara class="mt-1" inputId="empresa-telefone" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.telefone" placeholder="(00) 00000-0000" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-fax" class="text-xs font-semibold text-slate-500">Fax</label>
+            <app-campo-mascara class="mt-1" inputId="empresa-fax" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.fax" placeholder="(00) 00000-0000" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-celular" class="text-xs font-semibold text-slate-500">Celular</label>
+            <app-campo-mascara class="mt-1" inputId="empresa-celular" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.celular" placeholder="(00) 00000-0000" />
+          </div>
+          <div class="min-w-0 md:col-span-2">
+            <label for="empresa-email" class="text-xs font-semibold text-slate-500">E-mail</label>
+            <input id="empresa-email" type="email" [(ngModel)]="empresa.email" maxlength="150"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-website" class="text-xs font-semibold text-slate-500">Website</label>
+            <input id="empresa-website" type="text" [(ngModel)]="empresa.website" maxlength="200" placeholder="www.suaempresa.com.br"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">CNAE</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.cnae" maxlength="12" placeholder="47.61-0-03"/>
-        </div>
-      </div>
+      </section>
 
-      <div class="card p-6 grid grid-cols-1 md:grid-cols-6 gap-5">
-        <h3 class="md:col-span-6 font-semibold">Endereço</h3>
-
-        <div class="md:col-span-4">
-          <label class="text-xs font-semibold text-slate-500">Endereço</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.logradouro" maxlength="200" placeholder="Ex.: Rua Assis Brasil"/>
-        </div>
-        <div class="md:col-span-2">
-          <label class="text-xs font-semibold text-slate-500">Número</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.numero" maxlength="20"/>
-        </div>
-
-        <div class="md:col-span-3">
-          <label class="text-xs font-semibold text-slate-500">Bairro</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.bairro" maxlength="100"/>
-        </div>
-        <div class="md:col-span-3">
-          <label class="text-xs font-semibold text-slate-500">Complemento</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.complemento" maxlength="100"/>
-        </div>
-
-        <div class="md:col-span-3">
-          <label class="text-xs font-semibold text-slate-500">Cidade</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.cidade" maxlength="100"/>
-        </div>
-        <div class="md:col-span-1">
-          <label class="text-xs font-semibold text-slate-500">UF</label>
-          <select class="input-modern mt-1" [(ngModel)]="empresa.uf">
-            <option [ngValue]="null">-</option>
-            @for (uf of ufs; track uf) {
-              <option [value]="uf">{{ uf }}</option>
-            }
-          </select>
-        </div>
-        <div class="md:col-span-1">
-          <label class="text-xs font-semibold text-slate-500">CEP</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.cep" maxlength="9" placeholder="00000-000"/>
-        </div>
-        <div class="md:col-span-1">
-          <label class="text-xs font-semibold text-slate-500">Cód. IBGE</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.codigoMunicipioIbge" maxlength="7"/>
-        </div>
-      </div>
-
-      <div class="card p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-        <h3 class="md:col-span-3 font-semibold">Contato da empresa</h3>
-
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Fone</label>
-          <app-campo-mascara inputId="empresa-telefone" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.telefone" placeholder="(00) 00000-0000" class="mt-1" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Fax</label>
-          <app-campo-mascara inputId="empresa-fax" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.fax" placeholder="(00) 00000-0000" class="mt-1" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Celular</label>
-          <app-campo-mascara inputId="empresa-celular" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.celular" placeholder="(00) 00000-0000" class="mt-1" />
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="text-xs font-semibold text-slate-500">E-mail</label>
-          <input type="email" class="input-modern mt-1" [(ngModel)]="empresa.email" maxlength="150"/>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Website</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.website" maxlength="200" placeholder="www.suaempresa.com.br"/>
-        </div>
-      </div>
-
-      <div class="card p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="font-semibold">Inscrições estaduais dos substitutos tributários</h3>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Inscrições estaduais dos substitutos tributários</h2>
           <button type="button" (click)="adicionarSubstituto()"
-                  class="flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
-            <span class="material-symbols-outlined text-sm">add</span>
+                  class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
             Adicionar
           </button>
         </div>
@@ -165,93 +161,90 @@
         }
 
         @for (substituto of substitutos; track $index) {
-          <div class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
-            <div class="md:col-span-1">
-              <label class="text-xs font-semibold text-slate-500">Estado</label>
-              <select class="input-modern mt-1" [(ngModel)]="substituto.uf">
-                <option value="">Selecione</option>
-                @for (uf of ufs; track uf) {
-                  <option [value]="uf">{{ uf }}</option>
-                }
-              </select>
+          <div class="grid grid-cols-1 md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-4 md:items-end">
+            <div class="min-w-0">
+              <label [for]="'substituto-uf-' + $index" class="text-xs font-semibold text-slate-500">Estado</label>
+              <p-select class="block mt-1" [inputId]="'substituto-uf-' + $index" [options]="ufs" [(ngModel)]="substituto.uf" placeholder="Selecione" appendTo="body" [unstyled]="true" [pt]="selectPt" />
             </div>
-            <div class="md:col-span-4">
-              <label class="text-xs font-semibold text-slate-500">Inscrição estadual</label>
-              <input type="text" class="input-modern mt-1" [(ngModel)]="substituto.inscricaoEstadual" maxlength="20"/>
+            <div class="min-w-0">
+              <label [for]="'substituto-ie-' + $index" class="text-xs font-semibold text-slate-500">Inscrição estadual</label>
+              <input [id]="'substituto-ie-' + $index" type="text" [(ngModel)]="substituto.inscricaoEstadual" maxlength="20"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
-            <div class="md:col-span-1">
-              <button type="button" (click)="removerSubstituto($index)"
-                      class="w-full px-3 py-2.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 font-bold text-xs hover:bg-red-100 transition-all">
-                Remover
-              </button>
+            <div class="md:pb-0.5">
+              <app-btn-icone icone="delete" titulo="Remover inscrição" variante="perigo" (clicar)="removerSubstituto($index)"></app-btn-icone>
             </div>
           </div>
         }
-      </div>
+      </section>
 
-      <div class="card p-6 space-y-4">
-        <h3 class="font-semibold">Logo da empresa</h3>
-        <p class="text-sm text-slate-500">O logo é exibido nas notas fiscais, pedidos, propostas e outros documentos. O arquivo não deve ultrapassar 2 MB.</p>
-
-        <div class="flex items-center gap-5">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Logo da empresa</h2>
+          <p class="text-sm text-slate-500">O logo é exibido nas notas fiscais, pedidos, propostas e outros documentos. O arquivo não deve ultrapassar 2 MB.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
           <div class="size-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
             @if (empresa.logoUrl) {
-              <img [src]="empresa.logoUrl" alt="Logo da empresa" class="max-w-full max-h-full object-contain"/>
+              <img [src]="empresa.logoUrl" alt="Logo da empresa" class="max-w-full max-h-full object-contain" />
             } @else {
-              <span class="material-symbols-outlined text-slate-400 text-3xl">image</span>
+              <span class="material-symbols-outlined text-slate-400 text-3xl" aria-hidden="true">image</span>
             }
           </div>
-
-          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
+          <label class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer inline-flex items-center gap-1.5"
                  [class.opacity-50]="enviandoLogo()">
-            <span class="material-symbols-outlined text-sm">upload</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">upload</span>
             {{ enviandoLogo() ? 'Enviando...' : (empresa.logoUrl ? 'Trocar logo' : 'Enviar logo') }}
-            <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" [disabled]="enviandoLogo()" (change)="aoEscolherLogo($event)"/>
+            <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" [disabled]="enviandoLogo()" (change)="aoEscolherLogo($event)" />
           </label>
         </div>
-      </div>
+      </section>
 
-      <div class="card p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-        <h3 class="md:col-span-2 font-semibold">Preferências de contato</h3>
-        <p class="md:col-span-2 text-sm text-slate-500 -mt-2">Será a forma de contato preferencial para falarmos com você.</p>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Preferências de contato</h2>
+          <p class="text-sm text-slate-500">Será a forma de contato preferencial para falarmos com você.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="min-w-0">
+            <label for="empresa-tratamento" class="text-xs font-semibold text-slate-500">Como deseja ser chamado</label>
+            <input id="empresa-tratamento" type="text" [(ngModel)]="empresa.contatoNomeTratamento" maxlength="100"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-canal" class="text-xs font-semibold text-slate-500">Canal de comunicação</label>
+            <p-select class="block mt-1" inputId="empresa-canal" [options]="canaisContato" optionLabel="rotulo" optionValue="valor" [(ngModel)]="empresa.contatoCanal" appendTo="body" [unstyled]="true" [pt]="selectPt" />
+          </div>
+        </div>
+      </section>
 
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Como deseja ser chamado</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.contatoNomeTratamento" maxlength="100"/>
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Pessoa administradora da empresa</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="min-w-0">
+            <label for="empresa-admin-nome" class="text-xs font-semibold text-slate-500">Nome do sócio administrador</label>
+            <input id="empresa-admin-nome" type="text" [(ngModel)]="empresa.adminNome" maxlength="150"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-admin-email" class="text-xs font-semibold text-slate-500">E-mail</label>
+            <input id="empresa-admin-email" type="email" [(ngModel)]="empresa.adminEmail" maxlength="150"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="empresa-admin-celular" class="text-xs font-semibold text-slate-500">Celular</label>
+            <app-campo-mascara class="mt-1" inputId="empresa-admin-celular" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.adminCelular" placeholder="(00) 00000-0000" />
+          </div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Canal de comunicação</label>
-          <select class="input-modern mt-1" [(ngModel)]="empresa.contatoCanal">
-            <option value="email">E-mail</option>
-            <option value="whatsapp">WhatsApp</option>
-            <option value="telefone">Telefone</option>
-          </select>
-        </div>
-      </div>
+      </section>
 
-      <div class="card p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-        <h3 class="md:col-span-3 font-semibold">Pessoa administradora da empresa</h3>
-
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Nome do sócio administrador</label>
-          <input type="text" class="input-modern mt-1" [(ngModel)]="empresa.adminNome" maxlength="150"/>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">E-mail</label>
-          <input type="email" class="input-modern mt-1" [(ngModel)]="empresa.adminEmail" maxlength="150"/>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Celular</label>
-          <app-campo-mascara inputId="empresa-admin-celular" tipo="telefone" emitir="formatado" [(ngModel)]="empresa.adminCelular" placeholder="(00) 00000-0000" class="mt-1" />
-        </div>
-      </div>
-
-      <div class="flex justify-end pb-6">
+      <div class="flex justify-end">
         <button type="button" (click)="salvar()" [disabled]="salvando()"
-                class="px-6 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 shadow-lg shadow-primary/20 transition-all">
+                class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
           {{ salvando() ? 'Salvando...' : 'Salvar' }}
         </button>
       </div>
     }
+
   </div>
 </div>

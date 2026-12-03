@@ -1,96 +1,123 @@
-<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8"><div class="w-full space-y-8"><app-breadcrumb [itens]="[{label:'Configurações',rota:'/configuracoes'},{label:'Integrações e canais'},{label:'Catálogos e site'}]" /><app-page-header titulo="Catálogos e site" subtitulo="Configurações da empresa da sessão." ><a acoes routerLink="/configuracoes" class="text-sm text-primary hover:underline">Voltar às configurações</a></app-page-header>@if(carregando()){<p class="text-sm text-slate-500">Carregando configurações…</p>}@else{<fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-6">
-      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-8">
-        <div class="space-y-4">
-          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Google Merchant Center</p>
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
+
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Catálogos e site'}]" />
+
+    <app-page-header titulo="Catálogos e site" subtitulo="Configurações da empresa da sessão.">
+      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    </app-page-header>
+
+    @if (carregando()) {
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configurações"></div>
+    } @else {
+      <fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-8">
+
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Google Merchant Center</h2>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Merchant ID</label>
-              <input type="text" [(ngModel)]="googleMerchantId" placeholder="123456789"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
+            <div class="min-w-0">
+              <label for="google-merchant-id" class="text-xs font-semibold text-slate-500">Merchant ID</label>
+              <input id="google-merchant-id" type="text" [(ngModel)]="googleMerchantId" placeholder="123456789"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Modo de envio</label>
-              <select [(ngModel)]="googleFeedModo" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
+            <div class="min-w-0">
+              <label for="google-modo" class="text-xs font-semibold text-slate-500">Modo de envio</label>
+              <select id="google-modo" [(ngModel)]="googleFeedModo"
+                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
                 <option value="url">Feed por URL (mais simples)</option>
                 <option value="api">Content API (Service Account)</option>
               </select>
             </div>
           </div>
+
           @if (googleFeedModo === 'api') {
             <div>
-              <label class="text-xs font-semibold text-slate-500">Service Account (JSON)</label>
-              <textarea rows="4" [(ngModel)]="googleServiceAccountJson" placeholder="Cole aqui o JSON da service account com acesso ao Merchant Center"
-                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-xs font-mono outline-none resize-none"></textarea>
+              <label for="google-service-account" class="text-xs font-semibold text-slate-500">Service Account (JSON)</label>
+              <textarea id="google-service-account" rows="4" [(ngModel)]="googleServiceAccountJson"
+                        placeholder="Cole aqui o JSON da service account com acesso ao Merchant Center"
+                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-xs font-mono focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
             </div>
           } @else {
             <div>
-              <label class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+              <label for="google-feed-token" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
                 Token do feed
                 <app-campo-hint texto="Vai como parte da URL que você cadastra no Merchant Center — invente uma string aleatória, só serve pra impedir que outros vejam seu catálogo."></app-campo-hint>
               </label>
-              <input type="text" [(ngModel)]="googleFeedToken" placeholder="uma-string-secreta-qualquer"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
+              <input id="google-feed-token" type="text" [(ngModel)]="googleFeedToken" placeholder="uma-string-secreta-qualquer"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
               @if (googleFeedToken) {
-                <p class="mt-1 text-xs text-slate-400 break-all">URL do feed: {{ urlFeed('google') }}</p>
+                <p class="mt-1 text-xs text-slate-500 break-all">URL do feed: {{ urlFeed('google') }}</p>
               }
             </div>
           }
-        </div>
+        </section>
 
-        <div class="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
-          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Meta (Instagram/Facebook)</p>
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Meta (Instagram/Facebook)</h2>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Catalog ID</label>
-              <input type="text" [(ngModel)]="metaCatalogId" placeholder="123456789"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
+            <div class="min-w-0">
+              <label for="meta-catalog-id" class="text-xs font-semibold text-slate-500">Catalog ID</label>
+              <input id="meta-catalog-id" type="text" [(ngModel)]="metaCatalogId" placeholder="123456789"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-500">Modo de envio</label>
-              <select [(ngModel)]="metaFeedModo" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
+            <div class="min-w-0">
+              <label for="meta-modo" class="text-xs font-semibold text-slate-500">Modo de envio</label>
+              <select id="meta-modo" [(ngModel)]="metaFeedModo"
+                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
                 <option value="url">Feed por URL (mais simples)</option>
                 <option value="api">Catalog API (Token de sistema)</option>
               </select>
             </div>
           </div>
+
           @if (metaFeedModo === 'api') {
             <div>
-              <label class="text-xs font-semibold text-slate-500">Token de sistema</label>
-              <input type="password" [(ngModel)]="metaTokenSistema" placeholder="Token de usuário de sistema com catalog_management"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
+              <label for="meta-token-sistema" class="text-xs font-semibold text-slate-500">Token de sistema</label>
+              <input id="meta-token-sistema" type="password" [(ngModel)]="metaTokenSistema" autocomplete="new-password"
+                     placeholder="Token de usuário de sistema com catalog_management"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
           } @else {
             <div>
-              <label class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+              <label for="meta-feed-token" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
                 Token do feed
                 <app-campo-hint texto="Vai como parte da URL que você cadastra no Catalog Manager — invente uma string aleatória."></app-campo-hint>
               </label>
-              <input type="text" [(ngModel)]="metaFeedToken" placeholder="uma-string-secreta-qualquer"
-                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
+              <input id="meta-feed-token" type="text" [(ngModel)]="metaFeedToken" placeholder="uma-string-secreta-qualquer"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
               @if (metaFeedToken) {
-                <p class="mt-1 text-xs text-slate-400 break-all">URL do feed: {{ urlFeed('meta') }}</p>
+                <p class="mt-1 text-xs text-slate-500 break-all">URL do feed: {{ urlFeed('meta') }}</p>
               }
             </div>
           }
-        </div>
+        </section>
 
-        <div class="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
-          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Site</p>
-          <div>
-            <label class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
-              URL base do site
-              <app-campo-hint texto="Usada pra montar o link de cada produto no feed (ex: https://loja.albatrozpapelaria.com.br). Deixe em branco até o site/vitrine existir."></app-campo-hint>
-            </label>
-            <input type="text" [(ngModel)]="siteBaseUrl" placeholder="https://loja.exemplo.com.br"
-                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Site</h2>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="site-base-url" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+                URL base do site
+                <app-campo-hint texto="Usada pra montar o link de cada produto no feed (ex: https://loja.albatrozpapelaria.com.br). Deixe em branco até o site/vitrine existir."></app-campo-hint>
+              </label>
+              <input id="site-base-url" type="text" [(ngModel)]="siteBaseUrl" placeholder="https://loja.exemplo.com.br"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="pt-2">
+        <div class="flex flex-wrap items-center gap-4">
           <button type="button" (click)="salvarIntegracoes()" [disabled]="salvandoIntegracoes()"
-                  class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+                  class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
             {{ salvandoIntegracoes() ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
-      </div>
-    </fieldset>}</div></div>
+
+      </fieldset>
+    }
+
+  </div>
+</div>

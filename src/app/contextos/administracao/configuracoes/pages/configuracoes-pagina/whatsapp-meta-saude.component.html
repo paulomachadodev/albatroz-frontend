@@ -1,0 +1,27 @@
+@if (carregando()) {
+  <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando a saúde do número"></div>
+} @else {
+  <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        @if (saude(); as atual) { Consultado em {{ atual.consultadoEm | date:'dd/MM/yyyy HH:mm' }} } @else { Sem consulta ainda. }
+      </p>
+      <button type="button" (click)="consultar()" [disabled]="atualizando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">{{ atualizando() ? 'Atualizando...' : 'Atualizar' }}</button>
+    </div>
+
+    @if (erro(); as mensagem) {
+      <p role="alert" class="text-sm text-red-600 break-words">{{ mensagem }}</p>
+    }
+
+    @if (saude()) {
+      <dl class="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-4" aria-live="polite">
+        @for (item of itens(); track item.rotulo) {
+          <div class="min-w-0">
+            <dt class="text-xs font-semibold text-slate-500">{{ item.rotulo }}</dt>
+            <dd class="mt-1 text-sm text-slate-900 dark:text-white break-words">{{ item.valor }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </section>
+}

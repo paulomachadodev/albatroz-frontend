@@ -6,11 +6,9 @@ import { ChartData, ChartOptions } from 'chart.js';
 import { ThemeService } from '../../../../../core/theme/theme.service';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
-import { SelectModule } from 'primeng/select';
-import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
@@ -22,7 +20,7 @@ import { IaConsumo, IaConsumoFiltro, IaConsumoGrupo } from '../../models/ia-cons
 @Component({
   selector: 'app-ia-consumo',
   standalone: true,
-  imports: [ChartModule, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, SelectModule, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent],
+  imports: [ChartModule, DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent],
   templateUrl: './ia-consumo.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -68,13 +66,6 @@ export class IaConsumoComponent {
     { rotulo: 'Tendência de volta às aulas', valor: 'tendencia_volta_aulas' }, { rotulo: 'Embedding', valor: 'embedding' }, { rotulo: 'Conteúdo de marketing', valor: 'marketing_conteudo' }
   ];
   readonly resultados = [{ rotulo: 'Todos', valor: 0 }, { rotulo: 'Pendente', valor: 1 }, { rotulo: 'Sucesso', valor: 2 }, { rotulo: 'Falha', valor: 3 }, { rotulo: 'Indeterminada', valor: 4 }];
-  readonly selectPt = {
-    root: 'relative block w-full',
-    label: 'block w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap',
-    dropdown: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-400',
-    overlay: 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50',
-    list: 'py-1', option: 'px-3 py-2 text-sm cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700'
-  };
 
   constructor() {
     this.destroyRef.onDestroy(() => this.cancelarExportacao());
@@ -106,6 +97,11 @@ export class IaConsumoComponent {
     this.periodoAplicado = periodo;
     this.pagina.set(1);
     this.carregar();
+  }
+
+  limpar(): void {
+    this.form.reset({ inicio: this.inicioPadrao, fim: this.fimPadrao, finalidade: '', modelo: '', status: 0, modulo: '', provedor: '' });
+    this.aplicar();
   }
 
   mudarPagina(pagina: number): void {

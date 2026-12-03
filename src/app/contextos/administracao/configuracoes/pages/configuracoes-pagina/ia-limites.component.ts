@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, finalize, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
@@ -14,6 +14,7 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
+import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { IaLimites, IaLimiteReserva } from '../../models/ia-limites.model';
 import { IaLimitesService } from '../../services/ia-limites.service';
@@ -30,7 +31,7 @@ function inteiroOpcional(controle: AbstractControl): { inteiro: true } | null {
 
 @Component({
   selector: 'app-ia-limites', standalone: true,
-  imports: [BtnIconeComponent, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, CampoMoedaComponent, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent, ModalComponent],
+  imports: [BtnIconeComponent, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, RouterLink, CampoHintComponent, CampoMoedaComponent, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent, ModalComponent],
   templateUrl: './ia-limites.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IaLimitesComponent extends ConfiguracaoFormularioBase {

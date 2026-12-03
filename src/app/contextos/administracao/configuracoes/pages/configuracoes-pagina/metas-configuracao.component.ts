@@ -1,4 +1,4 @@
-import { takeUntil } from 'rxjs';
+import { forkJoin, takeUntil } from 'rxjs';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfiguracoesService } from '../../services/configuracoes.service';
@@ -6,11 +6,15 @@ import { VendedoresService } from '../../services/vendedores.service';
 import { Configuracao } from '../../models/configuracao.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { SelectModule } from 'primeng/select';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { RouterLink } from '@angular/router';
 import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MoedaPipe } from '../../../../../shared/pipes/formatacao.pipes';
+import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
+import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 type ModoMeta = 'valor' | 'percentual';
 interface RegraMeta {
@@ -28,8 +32,10 @@ interface VendedorMeta {
     vendaRecente: boolean;
     meta: number;
 }
-@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, RouterLink, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, RouterLink, SelectModule, BtnIconeComponent, MoedaPipe, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
+    readonly selectPt = PERFIL_SELECT_PT;
+    readonly modosMeta = [{ valor: 'valor', rotulo: 'Valor fixo' }, { valor: 'percentual', rotulo: 'Percentual sobre ano anterior' }];
     private readonly vendedoresService = inject(VendedoresService);
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly toast = inject(ToastService);
@@ -37,11 +43,9 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
     metaRegraModo: ModoMeta = 'valor';
     metaRegraValor = 0;
     metaRegraPercentual = 20;
-    salvandoMetaRegra = signal(false);
-    metaFallbackValor = '';
+    salvando = signal(false);
+    metaFallbackValor: number | null = null;
     ticketIdeal: number | null = null;
-    salvandoTicketIdeal = signal(false);
-    salvandoMetaFallback = signal(false);
     metaOverrides = signal<OverrideMeta[]>([]);
     novoOverrideMes = '';
     novoOverrideModo: ModoMeta = 'valor';
@@ -51,7 +55,6 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
     removendoOverrideChave: string | null = null;
     vendedoresMetas = signal<VendedorMeta[]>([]);
     carregandoVendedores = signal(false);
-    salvandoMetasVendedores = signal(false);
     private metasVendedoresMapa: Record<string, number> = {};
     private parseRegraJson(valor?: string): RegraMeta {
         if (!valor)
@@ -86,7 +89,8 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
         this.metaRegraModo = regra.modo;
         this.metaRegraValor = regra.valor;
         this.metaRegraPercentual = regra.percentual;
-        this.metaFallbackValor = mapa.get('dashboard.meta_fallback_valor') ?? '';
+        const fallback = mapa.get('dashboard.meta_fallback_valor');
+        this.metaFallbackValor = fallback && Number.isFinite(Number(fallback)) ? Number(fallback) : null;
         this.ticketIdeal = Number(mapa.get('dashboard.ticket_ideal')) || null;
         const prefixoMes = 'dashboard.meta_mes.';
         const overrides = configs
@@ -108,56 +112,34 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
         const indice = Number(m) - 1;
         return `${nomes[indice] ?? m}/${ano}`;
     }
-    salvarMetaRegra() {
-        this.salvandoMetaRegra.set(true);
-        const valorJson = this.metaRegraModo === 'percentual'
+    salvarMetas() {
+        this.salvando.set(true);
+        const regra = this.metaRegraModo === 'percentual'
             ? JSON.stringify({ modo: 'percentual', percentual: this.metaRegraPercentual })
             : JSON.stringify({ modo: 'valor', valor: this.metaRegraValor });
-        this.configuracoesService.atualizar('dashboard.meta_regra_padrao', valorJson).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
-            next: () => {
-                this.salvandoMetaRegra.set(false);
-                this.toast.sucesso('Regra padrão de meta salva.');
-                this.marcarSalvo();
-                this.carregar();
-            },
-            error: err => {
-                this.salvandoMetaRegra.set(false);
-                this.toast.erroServidor(err, 'Não foi possível salvar a regra de meta.');
-            }
-        });
-    }
-    salvarTicketIdeal() {
-        this.salvandoTicketIdeal.set(true);
-        const valor = this.ticketIdeal ? String(this.ticketIdeal) : null;
-        this.configuracoesService.atualizar('dashboard.ticket_ideal', valor).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
-            next: () => {
-                this.salvandoTicketIdeal.set(false);
-                this.toast.sucesso(valor ? 'Ticket médio ideal fixado.' : 'Ticket médio ideal volta a ser automático.');
-                this.marcarSalvo();
-                this.carregar();
-            },
-            error: err => {
-                this.salvandoTicketIdeal.set(false);
-                this.toast.erroServidor(err, 'Não foi possível salvar o ticket médio ideal.');
-            }
-        });
-    }
-    salvarMetaFallback() {
-        if (!this.metaFallbackValor.trim()) {
-            this.toast.erro('Informe o valor da meta alternativa.');
-            return;
+        const mapa: Record<string, number> = {};
+        for (const v of this.vendedoresMetas()) {
+            if (v.meta > 0)
+                mapa[String(v.id)] = v.meta;
         }
-        this.salvandoMetaFallback.set(true);
-        this.configuracoesService.atualizar('dashboard.meta_fallback_valor', this.metaFallbackValor.trim()).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
+        const ticket = this.ticketIdeal ? String(this.ticketIdeal) : null;
+        const requisicoes = [
+            this.configuracoesService.atualizar('dashboard.meta_regra_padrao', regra),
+            this.configuracoesService.atualizar('dashboard.ticket_ideal', ticket),
+            this.configuracoesService.atualizar('dashboard.metas_vendedores', JSON.stringify(mapa))
+        ];
+        if (this.metaFallbackValor !== null)
+            requisicoes.push(this.configuracoesService.atualizar('dashboard.meta_fallback_valor', String(this.metaFallbackValor)));
+        forkJoin(requisicoes).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
             next: () => {
-                this.salvandoMetaFallback.set(false);
-                this.toast.sucesso('Meta alternativa salva.');
+                this.salvando.set(false);
+                this.toast.sucesso('Metas salvas.');
                 this.marcarSalvo();
                 this.carregar();
             },
             error: err => {
-                this.salvandoMetaFallback.set(false);
-                this.toast.erroServidor(err, 'Não foi possível salvar a meta alternativa.');
+                this.salvando.set(false);
+                this.toast.erroServidor(err, 'Não foi possível salvar as metas.');
             }
         });
     }
@@ -200,26 +182,6 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
             error: err => {
                 this.removendoOverrideChave = null;
                 this.toast.erroServidor(err, 'Não foi possível remover o override.');
-            }
-        });
-    }
-    salvarMetasVendedores() {
-        this.salvandoMetasVendedores.set(true);
-        const mapa: Record<string, number> = {};
-        for (const v of this.vendedoresMetas()) {
-            if (v.meta > 0)
-                mapa[String(v.id)] = v.meta;
-        }
-        this.configuracoesService.atualizar('dashboard.metas_vendedores', JSON.stringify(mapa)).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
-            next: () => {
-                this.salvandoMetasVendedores.set(false);
-                this.toast.sucesso('Metas por vendedor salvas.');
-                this.marcarSalvo();
-                this.carregar();
-            },
-            error: err => {
-                this.salvandoMetasVendedores.set(false);
-                this.toast.erroServidor(err, 'Não foi possível salvar as metas por vendedor.');
             }
         });
     }

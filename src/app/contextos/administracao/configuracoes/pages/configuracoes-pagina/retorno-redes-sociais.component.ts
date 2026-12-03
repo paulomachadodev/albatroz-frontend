@@ -2,24 +2,39 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../../../core/feedback/toast.service';
+import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { SpinnerComponent } from '../../../../../shared/components/spinner/spinner.component';
 import { ConexaoMetaService } from '../../services/conexao-meta.service';
 
 @Component({
   selector: 'app-retorno-redes-sociais',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, BreadcrumbComponent, PageHeaderComponent, SpinnerComponent],
   template: `
-    <div class="flex-1 flex items-center justify-center px-4 py-10">
-      <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-center">
-        @if (erro()) {
-          <h1 class="text-lg font-bold">Conexão não concluída</h1>
-          <p role="alert" class="text-sm text-slate-600 dark:text-slate-300">{{ erro() }}</p>
-          <a routerLink="/configuracoes/redes-sociais" class="inline-block px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold">Voltar para Redes sociais</a>
-        } @else {
-          <h1 class="text-lg font-bold">Concluindo a conexão</h1>
-          <p role="status" class="text-sm text-slate-500">Validando a autorização com a Meta. Não feche esta página.</p>
-          <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse"></div>
-        }
+    <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+      <div class="w-full space-y-8">
+        <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta',rota:'/configuracoes/meta'},{label:'Facebook e Instagram',rota:'/configuracoes/redes-sociais'},{label:'Retorno da Meta'}]" />
+        <app-page-header titulo="Conexão com a Meta" subtitulo="Retorno da autorização do Facebook e do Instagram." />
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-live="polite">
+          @if (erro()) {
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Conexão não concluída</h2>
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400">Com erro</span>
+            </div>
+            <p role="alert" class="text-sm text-red-600">{{ erro() }}</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <a routerLink="/configuracoes/redes-sociais" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all">Voltar para Redes sociais</a>
+            </div>
+          } @else {
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Concluindo a conexão</h2>
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400">Em andamento</span>
+            </div>
+            <p role="status" class="text-sm text-slate-500 dark:text-slate-400">Validando a autorização com a Meta. Não feche esta página.</p>
+            <app-spinner tamanho="md" class="block" />
+          }
+        </section>
       </div>
     </div>
   `,

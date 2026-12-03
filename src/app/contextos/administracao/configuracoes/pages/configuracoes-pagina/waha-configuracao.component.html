@@ -1,5 +1,5 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
-  <div class="w-full space-y-6">
+  <div class="w-full space-y-8">
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração WAHA (WhatsApp)'}]" />
     <app-page-header titulo="Integração WAHA (WhatsApp)" subtitulo="Conecte o número da loja ao WhatsApp e escolha para onde as mensagens vão." />
     <div class="flex flex-wrap gap-4">
@@ -10,66 +10,55 @@
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando a integração com o WhatsApp"></div>
     } @else {
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
-        <div class="flex items-center gap-4 min-w-0">
-          <span class="size-12 shrink-0 flex items-center justify-center rounded-full"
-                [class.bg-emerald-100]="apresentacao().cor === 'verde'" [class.text-emerald-600]="apresentacao().cor === 'verde'"
-                [class.bg-amber-100]="apresentacao().cor === 'amarelo'" [class.text-amber-600]="apresentacao().cor === 'amarelo'"
-                [class.bg-sky-100]="apresentacao().cor === 'azul'" [class.text-sky-600]="apresentacao().cor === 'azul'"
-                [class.bg-slate-100]="apresentacao().cor === 'cinza'" [class.text-slate-500]="apresentacao().cor === 'cinza'"
-                [class.bg-red-100]="apresentacao().cor === 'vermelho'" [class.text-red-600]="apresentacao().cor === 'vermelho'">
-            <span class="material-symbols-outlined">{{ apresentacao().icone }}</span>
-          </span>
-          <div class="min-w-0">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ apresentacao().titulo }}</h2>
-            @if (apresentacao().detalhe) { <p class="text-sm text-slate-500 dark:text-slate-400 break-words">{{ apresentacao().detalhe }}</p> }
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          @if (podeEditar() && configurada()) {
-            @if (!conectado()) {
-              <button type="button" (click)="conectar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">Conectar WhatsApp</button>
-            } @else {
-              <button type="button" (click)="reiniciar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Reiniciar conexão</button>
-            }
-          }
-        </div>
-      </section>
-
-      <div class="border-b border-slate-200 dark:border-slate-800">
-        <nav class="flex gap-6 overflow-x-auto" role="tablist">
-          <button type="button" role="tab" [attr.aria-selected]="aba() === 'conexao'" (click)="trocarAba('conexao')"
+      <nav class="flex items-center gap-6 border-b border-slate-200 dark:border-slate-700 overflow-x-auto" role="tablist">
+        <button type="button" role="tab" [attr.aria-selected]="aba() === 'conexao'" (click)="trocarAba('conexao')"
+                class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+                [class.border-primary]="aba() === 'conexao'" [class.text-primary]="aba() === 'conexao'"
+                [class.border-transparent]="aba() !== 'conexao'" [class.text-slate-500]="aba() !== 'conexao'">Conexão</button>
+        <button type="button" role="tab" [attr.aria-selected]="aba() === 'recebimento'" (click)="trocarAba('recebimento')"
+                class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+                [class.border-primary]="aba() === 'recebimento'" [class.text-primary]="aba() === 'recebimento'"
+                [class.border-transparent]="aba() !== 'recebimento'" [class.text-slate-500]="aba() !== 'recebimento'">Recebimento</button>
+        @if (podeEditar()) {
+          <button type="button" role="tab" [attr.aria-selected]="aba() === 'avancado'" (click)="trocarAba('avancado')"
                   class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="aba() === 'conexao'" [class.text-primary]="aba() === 'conexao'"
-                  [class.border-transparent]="aba() !== 'conexao'" [class.text-slate-500]="aba() !== 'conexao'">Conexão</button>
-          <button type="button" role="tab" [attr.aria-selected]="aba() === 'recebimento'" (click)="trocarAba('recebimento')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="aba() === 'recebimento'" [class.text-primary]="aba() === 'recebimento'"
-                  [class.border-transparent]="aba() !== 'recebimento'" [class.text-slate-500]="aba() !== 'recebimento'">Recebimento</button>
-          @if (podeEditar()) {
-            <button type="button" role="tab" [attr.aria-selected]="aba() === 'avancado'" (click)="trocarAba('avancado')"
-                    class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                    [class.border-primary]="aba() === 'avancado'" [class.text-primary]="aba() === 'avancado'"
-                    [class.border-transparent]="aba() !== 'avancado'" [class.text-slate-500]="aba() !== 'avancado'">Avançado</button>
-          }
-        </nav>
-      </div>
+                  [class.border-primary]="aba() === 'avancado'" [class.text-primary]="aba() === 'avancado'"
+                  [class.border-transparent]="aba() !== 'avancado'" [class.text-slate-500]="aba() !== 'avancado'">Avançado</button>
+        }
+      </nav>
 
       @if (aba() === 'conexao') {
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <h2 class="font-bold text-slate-900 dark:text-white">Número conectado</h2>
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-live="polite">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Número conectado</h2>
+              <span [class]="classeBadge[apresentacao().cor]">{{ apresentacao().titulo }}</span>
+            </div>
+            @if (!conectado() && apresentacao().detalhe) { <p class="text-sm text-slate-500 dark:text-slate-400 break-words">{{ apresentacao().detalhe }}</p> }
+          </div>
           @if (conectado()) {
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div><dt class="text-xs font-semibold text-slate-500">Telefone</dt><dd class="text-slate-900 dark:text-slate-100">{{ numeroFormatado(status()?.numero ?? null) }}</dd></div>
-              <div><dt class="text-xs font-semibold text-slate-500">Nome no WhatsApp</dt><dd class="text-slate-900 dark:text-slate-100">{{ status()?.nomePerfil ?? 'Não informado' }}</dd></div>
+              <div><dt class="text-xs font-semibold text-slate-500">Telefone</dt><dd class="mt-1 text-slate-900 dark:text-slate-100">{{ numeroFormatado(status()?.numero ?? null) }}</dd></div>
+              <div><dt class="text-xs font-semibold text-slate-500">Nome no WhatsApp</dt><dd class="mt-1 text-slate-900 dark:text-slate-100">{{ status()?.nomePerfil ?? 'Não informado' }}</dd></div>
             </dl>
-            @if (podeExcluir()) {
-              <button type="button" (click)="desconectar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-red-600 font-bold text-sm disabled:opacity-50">Desconectar</button>
-            }
           } @else if (!configurada()) {
             <p class="text-sm text-slate-600 dark:text-slate-300">O servidor do WhatsApp ainda não foi cadastrado. Peça a quem administra para preencher a aba Avançado.</p>
           } @else {
-            <p class="text-sm text-slate-600 dark:text-slate-300">Nenhum número conectado agora. Use o botão <strong>Conectar WhatsApp</strong> no topo da página e leia o código com o celular da loja.</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Nenhum número conectado agora. Use o botão <strong>Conectar WhatsApp</strong> abaixo e leia o código com o celular da loja.</p>
+          }
+          @if (configurada() && (podeEditar() || (conectado() && podeExcluir()))) {
+            <div class="flex flex-wrap items-center gap-4">
+              @if (podeEditar()) {
+                @if (!conectado()) {
+                  <button type="button" (click)="conectar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">Conectar WhatsApp</button>
+                } @else {
+                  <button type="button" (click)="reiniciar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Reiniciar conexão</button>
+                }
+              }
+              @if (conectado() && podeExcluir()) {
+                <button type="button" (click)="desconectar()" [disabled]="processando()" class="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50">Desconectar</button>
+              }
+            </div>
           }
         </section>
       }
@@ -77,7 +66,7 @@
       @if (aba() === 'recebimento') {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-1">
-            <h2 class="font-bold text-slate-900 dark:text-white">Para onde o WhatsApp envia as mensagens</h2>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Para onde o WhatsApp envia as mensagens</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">Cada mensagem que chega (ou sai) é entregue neste endereço. Hoje é o fluxo da Albia no n8n.</p>
           </div>
           @if (!configurada()) {
@@ -85,9 +74,11 @@
           } @else if (carregandoRecebimento() && !recebimento()) {
             <div class="h-48 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" aria-label="Lendo as configurações do WhatsApp"></div>
           } @else if (!recebimento()) {
-            <div class="space-y-3">
+            <div class="space-y-4">
               <p class="text-sm text-slate-600 dark:text-slate-300">Não consegui ler as configurações do WhatsApp agora.</p>
-              <button type="button" (click)="carregarRecebimento()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Tentar de novo</button>
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" (click)="carregarRecebimento()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Tentar de novo</button>
+              </div>
             </div>
           } @else {
             <form [formGroup]="formRecebimento" (ngSubmit)="salvarRecebimento()" class="space-y-6">
@@ -97,47 +88,51 @@
                 }
                 <div class="min-w-0">
                   <label for="rec-url" class="text-xs font-semibold text-slate-500">Endereço de destino</label>
-                  <input pInputText id="rec-url" type="text" formControlName="urlDestino" placeholder="https://n8n.albatrozpapelaria.com.br/webhook/albatroz-bot" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-                  @if (formRecebimento.controls.urlDestino.touched && formRecebimento.controls.urlDestino.invalid) { <p class="text-xs text-red-600">Informe o endereço começando com http:// ou https://.</p> }
-                  @if (recebimento()?.outrosDestinos; as outros) { <p class="text-xs text-slate-500 mt-1">Há mais {{ outros }} destino(s) configurado(s) no servidor, que esta tela não altera.</p> }
+                  <input pInputText id="rec-url" type="text" formControlName="urlDestino" placeholder="https://n8n.albatrozpapelaria.com.br/webhook/albatroz-bot" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+                  @if (formRecebimento.controls.urlDestino.touched && formRecebimento.controls.urlDestino.invalid) { <p class="mt-1 text-xs text-red-600">Informe o endereço começando com http:// ou https://.</p> }
+                  @if (recebimento()?.outrosDestinos; as outros) { <p class="mt-1 text-xs text-slate-500">Há mais {{ outros }} destino(s) configurado(s) no servidor, que esta tela não altera.</p> }
                 </div>
 
                 <div class="space-y-3">
-                  <h3 class="text-xs font-semibold text-slate-500">O que enviar</h3>
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">O que enviar</h3>
                   @for (evento of eventosDisponiveis; track evento.valor) {
                     <label class="flex items-start gap-3 text-sm cursor-pointer">
-                      <input type="checkbox" class="mt-1 size-4 rounded border-slate-300 text-primary focus:ring-primary/30" [checked]="eventosEscolhidos().includes(evento.valor)" [disabled]="destinoDoServidor()" (change)="alternarEvento(evento.valor, $any($event.target).checked)" />
+                      <input type="checkbox" class="mt-0.5 size-4 rounded border-slate-300 text-primary focus:ring-primary/30" [checked]="eventosEscolhidos().includes(evento.valor)" [disabled]="destinoDoServidor()" (change)="alternarEvento(evento.valor, $any($event.target).checked)" />
                       <span><span class="font-semibold text-slate-900 dark:text-slate-100">{{ evento.nome }}</span><span class="block text-xs text-slate-500">{{ evento.ajuda }}</span></span>
                     </label>
                   }
                 </div>
 
                 <div class="space-y-3">
-                  <h3 class="text-xs font-semibold text-slate-500">O que ignorar</h3>
-                  <app-toggle [valor]="ignorarGrupos()" label="Conversas em grupo" (valorMudou)="alterarIgnorar(ignorarGrupos, $event)" [desabilitado]="!podeEditar() || processando()" />
-                  <app-toggle [valor]="ignorarStatus()" label="Status (stories)" (valorMudou)="alterarIgnorar(ignorarStatus, $event)" [desabilitado]="!podeEditar() || processando()" />
-                  <app-toggle [valor]="ignorarCanais()" label="Canais" (valorMudou)="alterarIgnorar(ignorarCanais, $event)" [desabilitado]="!podeEditar() || processando()" />
-                  <app-toggle [valor]="ignorarBroadcast()" label="Listas de transmissão" (valorMudou)="alterarIgnorar(ignorarBroadcast, $event)" [desabilitado]="!podeEditar() || processando()" />
-                  <p class="text-xs text-slate-500">Ligado significa que o WhatsApp não envia esse tipo de mensagem para o destino.</p>
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white inline-flex items-center gap-1">
+                    O que ignorar
+                    <app-campo-hint texto="Ligado significa que o WhatsApp não envia esse tipo de mensagem para o destino." />
+                  </h3>
+                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarGrupos()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarGrupos, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Conversas em grupo</label>
+                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarStatus()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarStatus, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Status (stories)</label>
+                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarCanais()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarCanais, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Canais</label>
+                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarBroadcast()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarBroadcast, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Listas de transmissão</label>
                 </div>
 
                 <div class="space-y-3">
-                  <h3 class="text-xs font-semibold text-slate-500">Se o destino estiver fora do ar</h3>
-                  <p class="text-xs text-slate-500">O WhatsApp tenta entregar de novo sozinho, para nenhuma mensagem se perder.</p>
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white inline-flex items-center gap-1">
+                    Se o destino estiver fora do ar
+                    <app-campo-hint texto="O WhatsApp tenta entregar de novo sozinho, para nenhuma mensagem se perder." />
+                  </h3>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="min-w-0">
                       <label for="rec-tentativas" class="text-xs font-semibold text-slate-500">Tentativas</label>
-                      <input pInputText id="rec-tentativas" type="number" min="1" max="30" formControlName="tentativas" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-                      @if (formRecebimento.controls.tentativas.touched && formRecebimento.controls.tentativas.invalid) { <p class="text-xs text-red-600">De 1 a 30.</p> }
+                      <input pInputText id="rec-tentativas" type="number" min="1" max="30" formControlName="tentativas" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+                      @if (formRecebimento.controls.tentativas.touched && formRecebimento.controls.tentativas.invalid) { <p class="mt-1 text-xs text-red-600">De 1 a 30.</p> }
                     </div>
                     <div class="min-w-0">
                       <label for="rec-intervalo" class="text-xs font-semibold text-slate-500">Espera inicial (segundos)</label>
-                      <input pInputText id="rec-intervalo" type="number" min="1" max="300" formControlName="intervaloSegundos" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-                      @if (formRecebimento.controls.intervaloSegundos.touched && formRecebimento.controls.intervaloSegundos.invalid) { <p class="text-xs text-red-600">De 1 a 300.</p> }
+                      <input pInputText id="rec-intervalo" type="number" min="1" max="300" formControlName="intervaloSegundos" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+                      @if (formRecebimento.controls.intervaloSegundos.touched && formRecebimento.controls.intervaloSegundos.invalid) { <p class="mt-1 text-xs text-red-600">De 1 a 300.</p> }
                     </div>
                     <div class="min-w-0">
                       <label for="rec-politica" class="text-xs font-semibold text-slate-500">Intervalo entre tentativas</label>
-                      <select id="rec-politica" formControlName="politica" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                      <select id="rec-politica" formControlName="politica" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60">
                         @for (politica of politicas; track politica.valor) { <option [value]="politica.valor">{{ politica.nome }}</option> }
                       </select>
                     </div>
@@ -147,7 +142,7 @@
               @if (podeEditar()) {
                 <div class="flex flex-wrap items-center gap-3">
                   <button type="submit" [disabled]="processando() || formRecebimento.invalid || eventosEscolhidos().length === 0" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Aplicando...' : 'Aplicar no WhatsApp' }}</button>
-                  <button type="button" (click)="carregarRecebimento()" [disabled]="processando() || carregandoRecebimento()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Descartar mudanças</button>
+                  <button type="button" (click)="carregarRecebimento()" [disabled]="processando() || carregandoRecebimento()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Descartar mudanças</button>
                   <p class="text-xs text-slate-500">A conexão reinicia por alguns segundos ao aplicar.</p>
                 </div>
               }
@@ -159,35 +154,37 @@
       @if (aba() === 'avancado' && podeEditar()) {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-1">
-            <h2 class="font-bold text-slate-900 dark:text-white">Servidor do WhatsApp (WAHA)</h2>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Servidor do WhatsApp (WAHA)</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">Preencha uma vez. A chave nunca é exibida de novo e o ERP testa a conexão ao salvar.</p>
             @if (conexao()?.chaveFinal) { <p class="text-sm text-slate-600 dark:text-slate-300">Chave salva: ••••{{ conexao()?.chaveFinal }}@if (conexao()?.validadaEm) { · validada em {{ conexao()?.validadaEm | date:'dd/MM/yyyy HH:mm' }} }</p> }
           </div>
-          <form [formGroup]="formAvancado" (ngSubmit)="salvarAvancado()" class="space-y-4">
+          <form [formGroup]="formAvancado" (ngSubmit)="salvarAvancado()" class="space-y-6">
             <fieldset [disabled]="processando()" class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
               <div class="min-w-0 lg:col-span-2">
                 <label for="waha-url" class="text-xs font-semibold text-slate-500">Endereço do servidor</label>
-                <input pInputText id="waha-url" type="text" formControlName="urlBase" placeholder="http://192.168.0.180:3000" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-                @if (formAvancado.controls.urlBase.touched && formAvancado.controls.urlBase.invalid) { <p class="text-xs text-red-600">Informe o endereço começando com http:// ou https://.</p> }
+                <input pInputText id="waha-url" type="text" formControlName="urlBase" placeholder="http://192.168.0.180:3000" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+                @if (formAvancado.controls.urlBase.touched && formAvancado.controls.urlBase.invalid) { <p class="mt-1 text-xs text-red-600">Informe o endereço começando com http:// ou https://.</p> }
               </div>
               <div class="min-w-0">
                 <label for="waha-sessao" class="text-xs font-semibold text-slate-500">Nome da sessão</label>
-                <input pInputText id="waha-sessao" type="text" formControlName="sessao" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-                @if (formAvancado.controls.sessao.touched && formAvancado.controls.sessao.invalid) { <p class="text-xs text-red-600">Use letras, números, hífen ou sublinhado.</p> }
+                <input pInputText id="waha-sessao" type="text" formControlName="sessao" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+                @if (formAvancado.controls.sessao.touched && formAvancado.controls.sessao.invalid) { <p class="mt-1 text-xs text-red-600">Use letras, números, hífen ou sublinhado.</p> }
               </div>
               <div class="min-w-0">
                 <label for="waha-motor" class="text-xs font-semibold text-slate-500">Motor de conexão</label>
-                <select id="waha-motor" formControlName="motor" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20">
+                <select id="waha-motor" formControlName="motor" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60">
                   @for (motor of motores; track motor.valor) { <option [ngValue]="motor.valor">{{ motor.nome }}</option> }
                 </select>
               </div>
               <div class="min-w-0 lg:col-span-2">
                 <label for="waha-chave" class="text-xs font-semibold text-slate-500">{{ configurada() ? 'Nova chave da API (deixe em branco para manter)' : 'Chave da API' }}</label>
-                <input pInputText id="waha-chave" type="password" formControlName="chaveApi" [placeholder]="configurada() ? '••••••••' : ''" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
-                @if (formAvancado.controls.chaveApi.touched && formAvancado.controls.chaveApi.invalid) { <p class="text-xs text-red-600">A chave deve ter de 8 a 128 caracteres, sem espaços.</p> }
+                <input pInputText id="waha-chave" type="password" formControlName="chaveApi" [placeholder]="configurada() ? '••••••••' : ''" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+                @if (formAvancado.controls.chaveApi.touched && formAvancado.controls.chaveApi.invalid) { <p class="mt-1 text-xs text-red-600">A chave deve ter de 8 a 128 caracteres, sem espaços.</p> }
               </div>
             </fieldset>
-            <button type="submit" [disabled]="processando() || formAvancado.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Testar e salvar' }}</button>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" [disabled]="processando() || formAvancado.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Testar e salvar' }}</button>
+            </div>
           </form>
         </section>
       }
@@ -196,13 +193,17 @@
 </div>
 
 <app-modal [aberto]="modalConectar()" titulo="Conectar o WhatsApp" subtitulo="Leia o código com o celular da loja." tamanho="md" (fechar)="fecharConectar()">
-  <div class="space-y-5">
-    <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-      <button type="button" (click)="trocarModo('qr')" class="px-3 py-2 rounded-md text-sm font-bold transition-colors"
-              [class.bg-white]="modoConexao() === 'qr'" [class.dark:bg-slate-900]="modoConexao() === 'qr'" [class.text-primary]="modoConexao() === 'qr'" [class.text-slate-500]="modoConexao() !== 'qr'">Ler o QR code</button>
-      <button type="button" (click)="trocarModo('codigo')" class="px-3 py-2 rounded-md text-sm font-bold transition-colors"
-              [class.bg-white]="modoConexao() === 'codigo'" [class.dark:bg-slate-900]="modoConexao() === 'codigo'" [class.text-primary]="modoConexao() === 'codigo'" [class.text-slate-500]="modoConexao() !== 'codigo'">Usar o telefone</button>
-    </div>
+  <div class="space-y-6">
+    <nav class="flex items-center gap-6 border-b border-slate-200 dark:border-slate-700 overflow-x-auto" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="modoConexao() === 'qr'" (click)="trocarModo('qr')"
+              class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+              [class.border-primary]="modoConexao() === 'qr'" [class.text-primary]="modoConexao() === 'qr'"
+              [class.border-transparent]="modoConexao() !== 'qr'" [class.text-slate-500]="modoConexao() !== 'qr'">Ler o QR code</button>
+      <button type="button" role="tab" [attr.aria-selected]="modoConexao() === 'codigo'" (click)="trocarModo('codigo')"
+              class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+              [class.border-primary]="modoConexao() === 'codigo'" [class.text-primary]="modoConexao() === 'codigo'"
+              [class.border-transparent]="modoConexao() !== 'codigo'" [class.text-slate-500]="modoConexao() !== 'codigo'">Usar o telefone</button>
+    </nav>
 
     @if (modoConexao() === 'qr') {
       <div class="flex flex-col items-center gap-4">
@@ -219,12 +220,11 @@
         <p class="text-xs text-slate-500 self-start">O código se renova sozinho. Leia em até 2 minutos.</p>
       </div>
     } @else {
-      <form [formGroup]="formTelefone" (ngSubmit)="gerarCodigo()" class="space-y-4">
+      <form id="form-telefone" [formGroup]="formTelefone" (ngSubmit)="gerarCodigo()" class="space-y-4">
         <div>
           <label for="waha-telefone" class="text-xs font-semibold text-slate-500">Telefone do WhatsApp da loja</label>
           <app-campo-mascara inputId="waha-telefone" tipo="telefone" formControlName="telefone" placeholder="(22) 99999-8888" class="mt-1" />
         </div>
-        <button type="submit" [disabled]="processando() || formTelefone.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ codigo() ? 'Gerar outro código' : 'Gerar código' }}</button>
       </form>
       @if (codigo(); as c) {
         <div class="rounded-lg bg-slate-100 dark:bg-slate-800 p-4 text-center space-y-2">
@@ -235,6 +235,9 @@
     }
   </div>
   <div modalRodape>
-    <button type="button" (click)="fecharConectar()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Fechar</button>
+    <button type="button" (click)="fecharConectar()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Fechar</button>
+    @if (modoConexao() === 'codigo') {
+      <button type="submit" form="form-telefone" [disabled]="processando() || formTelefone.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ codigo() ? 'Gerar outro código' : 'Gerar código' }}</button>
+    }
   </div>
 </app-modal>

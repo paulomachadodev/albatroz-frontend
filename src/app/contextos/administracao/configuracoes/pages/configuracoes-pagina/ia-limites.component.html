@@ -1,65 +1,228 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
+
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Limites de IA'}]" />
+
     <app-page-header titulo="Limites de IA" subtitulo="Orçamento, reservas e alertas da empresa atual.">
-      <button acoes type="button" (click)="carregar()" [disabled]="carregando() || processando() || alterado()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold disabled:opacity-50">Atualizar</button>
+      <div acoes class="flex flex-wrap items-center gap-4">
+        <a routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+        <button type="button" (click)="carregar()" [disabled]="carregando() || processando() || alterado()"
+                class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
+          Atualizar
+        </button>
+      </div>
     </app-page-header>
+
     @if (carregando()) {
-      <div class="h-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" aria-label="Carregando limites"></div>
+      <div class="h-96 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" aria-label="Carregando limites"></div>
     } @else if (dados(); as limites) {
       @if (!limites.habilitado) {
-        <p role="status" class="text-sm text-slate-500">Configuração de limites indisponível.</p>
+        <p role="status" class="text-sm text-slate-500 dark:text-slate-400">Configuração de limites indisponível.</p>
       } @else {
-        <p class="text-sm text-slate-500">Cobertura: validações Google e geração de textos de marketing. Reservas são estimativas de proteção; o custo real pode excedê-las. Os valores em USD não representam a fatura do provedor.</p>
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Saldo da competência">
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><p class="text-sm text-slate-500">Comprometido conhecido</p><p class="text-lg font-bold break-words">{{ moeda(limites.saldo.comprometidoUsd) }}</p><p class="text-xs text-slate-500">Competência {{ limites.saldo.competencia }} · {{ limites.configuracao.fusoHorario }}</p></div>
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><p class="text-sm text-slate-500">Apurado conhecido</p><p class="text-lg font-bold break-words">{{ moeda(limites.saldo.custoApuradoUsd) }}</p></div>
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><p class="text-sm text-slate-500">Reservado / incerto</p><p class="text-sm break-words">{{ moeda(limites.saldo.reservadoUsd) }} / {{ temValorDesconhecido() ? 'Valor desconhecido' : moeda(limites.saldo.incertoUsd) }}</p><p class="text-xs text-slate-500">{{ limites.saldo.emExecucao | number }} em execução · {{ limites.saldo.incertas | number }} incertas</p></div>
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><p class="text-sm text-slate-500">Disponível</p><p class="text-lg font-bold break-words">{{ temValorDesconhecido() ? 'Valor desconhecido' : moeda(limites.saldo.disponivelUsd) }}</p></div>
-        </section>
-        <p class="text-xs text-slate-500">Período da competência: {{ limites.saldo.inicioUtc | date:'dd/MM/yyyy HH:mm' }} a {{ limites.saldo.fimUtc | date:'dd/MM/yyyy HH:mm' }} (fim exclusivo), no horário local. @if (temValorDesconhecido()) { Há custos desconhecidos que não compõem a soma apurada. } Política {{ limites.configuracao.ativo ? 'ativa' : 'desligada' }}. Desligar a política não remove os valores já comprometidos.</p>
-        <form [formGroup]="form" (ngSubmit)="salvar()" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-          <h2 class="font-bold">Política da empresa atual</h2>
-          <p class="text-xs text-slate-500">Deixe orçamento, limite por execução ou concorrência vazios para não limitar. Zero é um limite de zero. O fuso da competência não pode mudar após existirem reservas.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div><span id="limite-ativo-rotulo" class="text-xs font-semibold text-slate-500">Proteção financeira de IA</span><label class="mt-2 flex items-center gap-3 text-sm"><p-toggleswitch inputId="limite-ativo" formControlName="ativo" ariaLabelledBy="limite-ativo-rotulo" [unstyled]="true" [pt]="togglePt" /><span>{{ form.controls.ativo.value ? "Ligada" : "Desligada" }}</span></label><p class="mt-1 text-xs text-slate-500">Sem a proteção ligada, a geração de textos é recusada.</p></div>
-            <div><label for="limite-orcamento" class="text-xs font-semibold text-slate-500">Orçamento mensal (USD)</label><app-campo-moeda inputId="limite-orcamento" formControlName="orcamentoMensalUsd" moeda="USD" placeholder="Sem limite" class="mt-1" /></div>
-            <div><label for="limite-execucao" class="text-xs font-semibold text-slate-500">Limite por execução (USD)</label><app-campo-moeda inputId="limite-execucao" formControlName="limiteExecucaoUsd" moeda="USD" placeholder="Sem limite" class="mt-1" /></div>
-            <div><label for="limite-reserva" class="text-xs font-semibold text-slate-500">Reserva por tentativa (USD)</label><app-campo-moeda inputId="limite-reserva" formControlName="reservaTentativaUsd" moeda="USD" [casas]="4" class="mt-1" /></div>
-            <div><label for="limite-concorrencia" class="text-xs font-semibold text-slate-500">Execuções simultâneas</label><input pInputText id="limite-concorrencia" type="number" step="1" min="1" formControlName="concorrenciaMaxima" placeholder="Sem limite" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label for="limite-alerta" class="text-xs font-semibold text-slate-500">Alertar ao atingir (%)</label><input pInputText id="limite-alerta" type="number" min="1" max="100" formControlName="alertaPercentual" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div class="xl:col-span-2"><label for="limite-fuso" class="text-xs font-semibold text-slate-500">Fuso da competência</label><input pInputText id="limite-fuso" formControlName="fusoHorario" placeholder="America/Sao_Paulo" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div class="sm:col-span-2 xl:col-span-4"><label for="limite-destinatarios" class="text-xs font-semibold text-slate-500">E-mails para alertas (separados por ponto e vírgula)</label><input pInputText id="limite-destinatarios" formControlName="destinatarios" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm" /><p class="mt-1 text-xs text-slate-500">Sem destinatários, os alertas ficam somente no ERP. O envio utiliza o SMTP da empresa atual.</p></div>
+        <div class="space-y-3">
+          <p class="text-sm text-slate-500 dark:text-slate-400">Cobertura: validações Google e geração de textos de marketing.</p>
+          <details class="text-sm text-slate-600 dark:text-slate-300">
+            <summary class="font-semibold text-primary cursor-pointer">Como ler estes valores</summary>
+            <p class="mt-3">Reservas são estimativas de proteção; o custo real pode excedê-las. Os valores em USD não representam a fatura do provedor.</p>
+          </details>
+        </div>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6" aria-label="Saldo da competência">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-2">
+            <p class="text-xs font-semibold text-slate-500">Comprometido conhecido</p>
+            <p class="text-2xl font-bold text-slate-900 dark:text-slate-100 break-words">{{ moeda(limites.saldo.comprometidoUsd) }}</p>
+            <p class="text-xs text-slate-500">Competência {{ limites.saldo.competencia }} · {{ limites.configuracao.fusoHorario }}</p>
           </div>
-          @if (form.invalid && form.touched) { <p role="alert" class="text-sm text-red-600">Revise os valores não negativos, a reserva positiva, a concorrência inteira, o percentual entre 1 e 100 e o fuso válido.</p> }
-          @if (podeEditar()) { <div class="flex justify-end"><button type="submit" [disabled]="processando() || form.invalid || !disponivel()" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold disabled:opacity-50">{{ processando() ? 'Processando...' : 'Salvar limites' }}</button></div> }
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-2">
+            <p class="text-xs font-semibold text-slate-500">Apurado conhecido</p>
+            <p class="text-2xl font-bold text-slate-900 dark:text-slate-100 break-words">{{ moeda(limites.saldo.custoApuradoUsd) }}</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-2">
+            <p class="text-xs font-semibold text-slate-500">Reservado / incerto</p>
+            <p class="text-sm text-slate-900 dark:text-slate-100 break-words">{{ moeda(limites.saldo.reservadoUsd) }} / {{ temValorDesconhecido() ? 'Valor desconhecido' : moeda(limites.saldo.incertoUsd) }}</p>
+            <p class="text-xs text-slate-500">{{ limites.saldo.emExecucao | number }} em execução · {{ limites.saldo.incertas | number }} incertas</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-2">
+            <p class="text-xs font-semibold text-slate-500">Disponível</p>
+            <p class="text-2xl font-bold text-slate-900 dark:text-slate-100 break-words">{{ temValorDesconhecido() ? 'Valor desconhecido' : moeda(limites.saldo.disponivelUsd) }}</p>
+          </div>
+        </section>
+
+        <p class="text-xs text-slate-500">Período da competência: {{ limites.saldo.inicioUtc | date:'dd/MM/yyyy HH:mm' }} a {{ limites.saldo.fimUtc | date:'dd/MM/yyyy HH:mm' }} (fim exclusivo), no horário local. @if (temValorDesconhecido()) { Há custos desconhecidos que não compõem a soma apurada. } Política {{ limites.configuracao.ativo ? 'ativa' : 'desligada' }}. Desligar a política não remove os valores já comprometidos.</p>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <div class="space-y-2">
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Política da empresa atual</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Deixe orçamento, limite por execução ou concorrência vazios para não limitar. Zero é um limite de zero. O fuso da competência não pode mudar após existirem reservas.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="min-w-0">
+              <span id="limite-ativo-rotulo" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+                Proteção financeira de IA
+                <app-campo-hint texto="Sem a proteção ligada, a geração de textos é recusada."></app-campo-hint>
+              </span>
+              <label class="mt-2 flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+                <p-toggleswitch inputId="limite-ativo" formControlName="ativo" ariaLabelledBy="limite-ativo-rotulo" [unstyled]="true" [pt]="togglePt" />
+                <span>{{ form.controls.ativo.value ? "Ligada" : "Desligada" }}</span>
+              </label>
+            </div>
+            <div class="min-w-0">
+              <label for="limite-orcamento" class="text-xs font-semibold text-slate-500">Orçamento mensal (USD)</label>
+              <app-campo-moeda inputId="limite-orcamento" formControlName="orcamentoMensalUsd" moeda="USD" placeholder="Sem limite" class="mt-1" />
+            </div>
+            <div class="min-w-0">
+              <label for="limite-execucao" class="text-xs font-semibold text-slate-500">Limite por execução (USD)</label>
+              <app-campo-moeda inputId="limite-execucao" formControlName="limiteExecucaoUsd" moeda="USD" placeholder="Sem limite" class="mt-1" />
+            </div>
+            <div class="min-w-0">
+              <label for="limite-reserva" class="text-xs font-semibold text-slate-500">Reserva por tentativa (USD)</label>
+              <app-campo-moeda inputId="limite-reserva" formControlName="reservaTentativaUsd" moeda="USD" [casas]="4" class="mt-1" />
+            </div>
+            <div class="min-w-0">
+              <label for="limite-concorrencia" class="text-xs font-semibold text-slate-500">Execuções simultâneas</label>
+              <input pInputText id="limite-concorrencia" type="number" step="1" min="1" formControlName="concorrenciaMaxima" placeholder="Sem limite"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
+          </div>
+
+          <details class="text-sm">
+            <summary class="font-semibold text-primary cursor-pointer">Alertas e fuso</summary>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="min-w-0">
+                <label for="limite-alerta" class="text-xs font-semibold text-slate-500">Alertar ao atingir (%)</label>
+                <input pInputText id="limite-alerta" type="number" min="1" max="100" formControlName="alertaPercentual"
+                       class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div class="min-w-0">
+                <label for="limite-fuso" class="text-xs font-semibold text-slate-500">Fuso da competência</label>
+                <input pInputText id="limite-fuso" type="text" formControlName="fusoHorario" placeholder="America/Sao_Paulo"
+                       class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+              <div class="sm:col-span-2 min-w-0">
+                <label for="limite-destinatarios" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+                  E-mails para alertas (separados por ponto e vírgula)
+                  <app-campo-hint texto="Sem destinatários, os alertas ficam somente no ERP. O envio utiliza o SMTP da empresa atual."></app-campo-hint>
+                </label>
+                <input pInputText id="limite-destinatarios" type="text" formControlName="destinatarios"
+                       class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+              </div>
+            </div>
+          </details>
+
+          @if (form.invalid && form.touched) {
+            <p role="alert" class="text-sm text-red-600">Revise os valores não negativos, a reserva positiva, a concorrência inteira, o percentual entre 1 e 100 e o fuso válido.</p>
+          }
+
+          @if (podeEditar()) {
+            <div class="flex flex-wrap items-center gap-4">
+              <button type="submit" [disabled]="processando() || form.invalid || !disponivel()"
+                      class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+                {{ processando() ? 'Processando...' : 'Salvar limites' }}
+              </button>
+            </div>
+          }
         </form>
-        <section class="space-y-4" aria-labelledby="reservas-titulo">
-          <h2 id="reservas-titulo" class="font-bold">Reservas</h2>
-          <p class="text-xs text-slate-500">Valores incertos permanecem comprometidos até uma conciliação comprovada. O tempo decorrido não libera a reserva.</p>
+
+        <section aria-labelledby="reservas-titulo">
+          <div class="space-y-2">
+            <h2 id="reservas-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Reservas</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Valores incertos permanecem comprometidos até uma conciliação comprovada. O tempo decorrido não libera a reserva.</p>
+          </div>
           <app-listagem-paginada [exibirFiltros]="false" [exibirPaginacao]="false" [itens]="limites.reservas" [totalRegistros]="limites.reservas.length" [totalPaginas]="1" tituloVazio="Nenhuma reserva nesta competência.">
-            <ng-template #cabecalho><tr><th class="px-4 py-4">Data / tentativa</th><th class="px-4 py-4">Situação</th><th class="px-4 py-4">Reservado / comprometido</th><th class="px-4 py-4 text-right">Ações</th></tr></ng-template>
-            <ng-template #linha let-reserva><tr><td class="px-4 py-4">{{ reserva.iniciadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local<span class="block text-xs break-all text-slate-500">{{ reserva.tentativaId }}</span></td><td class="px-4 py-4">{{ statusReserva(reserva.status) }}</td><td class="px-4 py-4">{{ reserva.semReserva ? 'Desconhecido / sem reserva' : (moeda(reserva.valorReservadoUsd) + ' / ' + moeda(reserva.valorComprometidoUsd)) }}</td><td class="px-4 py-4">@if (reserva.status === 3 && podeEditar()) { <div class="flex justify-end gap-2"><app-btn-icone icone="balance" titulo="Conciliar reserva" variante="primario" [desabilitado]="processando()" (clicar)="abrirConciliacao(reserva)"></app-btn-icone></div> }</td></tr></ng-template>
-            <ng-template #linhaMobile let-reserva><div class="p-4 space-y-2 text-sm"><p class="font-semibold">{{ statusReserva(reserva.status) }} · {{ reserva.iniciadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local</p><p class="break-all text-xs">{{ reserva.tentativaId }}</p><p>Reservado: {{ reserva.semReserva ? 'Desconhecido / sem reserva' : moeda(reserva.valorReservadoUsd) }}</p><p>Comprometido: {{ reserva.semReserva ? 'Desconhecido / sem reserva' : moeda(reserva.valorComprometidoUsd) }}</p>@if (reserva.status === 3 && podeEditar()) { <div class="flex justify-end gap-2"><app-btn-icone icone="balance" titulo="Conciliar reserva" variante="primario" [desabilitado]="processando()" (clicar)="abrirConciliacao(reserva)"></app-btn-icone></div> }</div></ng-template>
+            <ng-template #cabecalho>
+              <tr>
+                <th class="px-6 py-4">Data / tentativa</th>
+                <th class="px-6 py-4">Situação</th>
+                <th class="px-6 py-4">Reservado / comprometido</th>
+                <th class="px-6 py-4 text-right">Ações</th>
+              </tr>
+            </ng-template>
+            <ng-template #linha let-reserva>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <td class="px-6 py-4">{{ reserva.iniciadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local<span class="block text-xs break-all text-slate-500">{{ reserva.tentativaId }}</span></td>
+                <td class="px-6 py-4">{{ statusReserva(reserva.status) }}</td>
+                <td class="px-6 py-4">{{ reserva.semReserva ? 'Desconhecido / sem reserva' : (moeda(reserva.valorReservadoUsd) + ' / ' + moeda(reserva.valorComprometidoUsd)) }}</td>
+                <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
+                  @if (reserva.status === 3 && podeEditar()) {
+                    <div class="flex justify-end gap-2">
+                      <app-btn-icone icone="balance" titulo="Conciliar reserva" variante="primario" [desabilitado]="processando()" (clicar)="abrirConciliacao(reserva)"></app-btn-icone>
+                    </div>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #linhaMobile let-reserva>
+              <div class="p-4 space-y-2 text-sm">
+                <p class="font-semibold text-slate-900 dark:text-slate-100">{{ statusReserva(reserva.status) }} · {{ reserva.iniciadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local</p>
+                <p class="break-all text-xs text-slate-500">{{ reserva.tentativaId }}</p>
+                <p>Reservado: {{ reserva.semReserva ? 'Desconhecido / sem reserva' : moeda(reserva.valorReservadoUsd) }}</p>
+                <p>Comprometido: {{ reserva.semReserva ? 'Desconhecido / sem reserva' : moeda(reserva.valorComprometidoUsd) }}</p>
+                @if (reserva.status === 3 && podeEditar()) {
+                  <div class="flex justify-end gap-2">
+                    <app-btn-icone icone="balance" titulo="Conciliar reserva" variante="primario" [desabilitado]="processando()" (clicar)="abrirConciliacao(reserva)"></app-btn-icone>
+                  </div>
+                }
+              </div>
+            </ng-template>
           </app-listagem-paginada>
         </section>
-        <section class="space-y-4" aria-labelledby="alertas-titulo">
-          <h2 id="alertas-titulo" class="font-bold">Alertas</h2>
+
+        <section aria-labelledby="alertas-titulo">
+          <h2 id="alertas-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Alertas</h2>
           <app-listagem-paginada [exibirFiltros]="false" [exibirPaginacao]="false" [itens]="limites.alertas" [totalRegistros]="limites.alertas.length" [totalPaginas]="1" tituloVazio="Nenhum alerta nesta competência.">
-            <ng-template #cabecalho><tr><th class="px-4 py-4">Data / competência</th><th class="px-4 py-4">Comprometimento</th><th class="px-4 py-4">Entrega</th></tr></ng-template>
-            <ng-template #linha let-alerta><tr><td class="px-4 py-4">{{ alerta.criadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local<span class="block text-xs text-slate-500">{{ alerta.competencia }}</span></td><td class="px-4 py-4"><span class="block text-xs font-semibold">{{ tipoAlerta(alerta.tipo) }}</span>{{ moeda(alerta.comprometidoUsd) }}<span class="block text-xs text-slate-500">Limiar {{ alerta.percentual | number }}% · orçamento {{ moeda(alerta.orcamentoUsd) }}</span></td><td class="px-4 py-4">{{ statusAlerta(alerta.status) }} · {{ alerta.tentativasEnvio | number }} tentativas<span class="block text-xs text-slate-500">{{ alerta.ultimoErro }}</span></td></tr></ng-template>
-            <ng-template #linhaMobile let-alerta><div class="p-4 space-y-2 text-sm"><p>{{ alerta.criadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local · {{ alerta.competencia }}</p><p class="font-semibold">{{ tipoAlerta(alerta.tipo) }}</p><p>{{ moeda(alerta.comprometidoUsd) }} · limiar {{ alerta.percentual | number }}%</p><p>{{ statusAlerta(alerta.status) }} · {{ alerta.tentativasEnvio | number }} tentativas</p><p class="break-words text-xs text-slate-500">{{ alerta.ultimoErro }}</p></div></ng-template>
+            <ng-template #cabecalho>
+              <tr>
+                <th class="px-6 py-4">Data / competência</th>
+                <th class="px-6 py-4">Comprometimento</th>
+                <th class="px-6 py-4">Entrega</th>
+              </tr>
+            </ng-template>
+            <ng-template #linha let-alerta>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <td class="px-6 py-4">{{ alerta.criadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local<span class="block text-xs text-slate-500">{{ alerta.competencia }}</span></td>
+                <td class="px-6 py-4"><span class="block text-xs font-semibold">{{ tipoAlerta(alerta.tipo) }}</span>{{ moeda(alerta.comprometidoUsd) }}<span class="block text-xs text-slate-500">Limiar {{ alerta.percentual | number }}% · orçamento {{ moeda(alerta.orcamentoUsd) }}</span></td>
+                <td class="px-6 py-4">{{ statusAlerta(alerta.status) }} · {{ alerta.tentativasEnvio | number }} tentativas<span class="block text-xs text-slate-500">{{ alerta.ultimoErro }}</span></td>
+              </tr>
+            </ng-template>
+            <ng-template #linhaMobile let-alerta>
+              <div class="p-4 space-y-2 text-sm">
+                <p>{{ alerta.criadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local · {{ alerta.competencia }}</p>
+                <p class="font-semibold text-slate-900 dark:text-slate-100">{{ tipoAlerta(alerta.tipo) }}</p>
+                <p>{{ moeda(alerta.comprometidoUsd) }} · limiar {{ alerta.percentual | number }}%</p>
+                <p>{{ statusAlerta(alerta.status) }} · {{ alerta.tentativasEnvio | number }} tentativas</p>
+                <p class="break-words text-xs text-slate-500">{{ alerta.ultimoErro }}</p>
+              </div>
+            </ng-template>
           </app-listagem-paginada>
         </section>
       }
     }
+
   </div>
 </div>
+
 <app-modal [aberto]="reservaSelecionada() !== null" titulo="Conciliar reserva incerta" tamanho="md" [fecharAoClicarFora]="!processando()" (fechar)="fecharConciliacao()">
-  <form [formGroup]="conciliacao" (ngSubmit)="conciliar()" class="px-6 pb-6 space-y-4">
-    <p class="text-sm text-slate-500">Informe o valor comprovado e a justificativa. A ação será auditada. Zero confirma ausência de custo; não use zero por falta de informação.</p>
-    <div><label for="conciliacao-valor" class="text-xs font-semibold text-slate-500">Valor apurado (USD)</label><app-campo-moeda inputId="conciliacao-valor" formControlName="valorApuradoUsd" moeda="USD" [casas]="4" class="mt-1" /></div>
-    <div><label for="conciliacao-justificativa" class="text-xs font-semibold text-slate-500">Justificativa e comprovação (10 a 500 caracteres, sem quebras de linha)</label><textarea id="conciliacao-justificativa" formControlName="justificativa" minlength="10" maxlength="500" rows="4" class="mt-1 w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"></textarea></div>
-    <div class="flex justify-end gap-2"><button type="button" (click)="fecharConciliacao()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold disabled:opacity-50">Cancelar</button><button type="submit" [disabled]="processando() || conciliacao.invalid || !podeEditar() || !disponivel()" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold disabled:opacity-50">Conciliar</button></div>
+  <form id="form-conciliacao" [formGroup]="conciliacao" (ngSubmit)="conciliar()" class="space-y-6">
+    <p class="text-sm text-slate-500 dark:text-slate-400">Informe o valor comprovado e a justificativa. A ação será auditada. Zero confirma ausência de custo; não use zero por falta de informação.</p>
+    <div>
+      <label for="conciliacao-valor" class="text-xs font-semibold text-slate-500">Valor apurado (USD)</label>
+      <app-campo-moeda inputId="conciliacao-valor" formControlName="valorApuradoUsd" moeda="USD" [casas]="4" class="mt-1" />
+    </div>
+    <div>
+      <label for="conciliacao-justificativa" class="text-xs font-semibold text-slate-500">Justificativa e comprovação (10 a 500 caracteres, sem quebras de linha)</label>
+      <textarea id="conciliacao-justificativa" formControlName="justificativa" minlength="10" maxlength="500" rows="4"
+                class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
+    </div>
   </form>
+  <div modalRodape>
+    <button type="button" (click)="fecharConciliacao()" [disabled]="processando()"
+            class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
+      Cancelar
+    </button>
+    <button type="submit" form="form-conciliacao" [disabled]="processando() || conciliacao.invalid || !podeEditar() || !disponivel()"
+            class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+      Conciliar
+    </button>
+  </div>
 </app-modal>

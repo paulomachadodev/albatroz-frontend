@@ -7,24 +7,35 @@ import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
+import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { AplicativoMeta, ConexaoSocial, SITUACOES_CONEXAO } from '../../models/conexao-meta.model';
 import { WhatsappMetaConexao, apresentarWhatsappMeta } from '../../models/whatsapp-meta.model';
 import { ConexaoMetaService } from '../../services/conexao-meta.service';
 import { WhatsappMetaService } from '../../services/whatsapp-meta.service';
 import { AbasMetaComponent } from './abas-meta.component';
+import { CLASSE_BADGE, TomBadge } from './badge-estado';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 export interface ResumoConexaoMeta {
   nome: string;
   estado: string;
   conectado: boolean;
+  tom: TomBadge;
   rota: string;
+}
+
+function tomConexaoSocial(situacao: number | undefined): TomBadge {
+  if (situacao === 1) return 'verde';
+  if (situacao === 2) return 'amarelo';
+  if (situacao === undefined) return 'cinza';
+  return 'vermelho';
 }
 
 @Component({
   selector: 'app-configuracao-integracao-meta', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, PageHeaderComponent, AbasMetaComponent],
+  imports: [ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, PageHeaderComponent, AbasMetaComponent, BtnIconeComponent, CampoHintComponent],
   templateUrl: './integracao-meta-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IntegracaoMetaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
@@ -35,6 +46,7 @@ export class IntegracaoMetaConfiguracaoComponent extends ConfiguracaoFormularioB
   private readonly fb = inject(FormBuilder);
   protected override permissaoEdicao = 'integracoes_sociais:editar';
 
+  readonly classeBadge = CLASSE_BADGE;
   readonly carregando = signal(true);
   readonly processando = signal(false);
   readonly aplicativo = signal<AplicativoMeta | null>(null);
@@ -48,11 +60,11 @@ export class IntegracaoMetaConfiguracaoComponent extends ConfiguracaoFormularioB
     const lista: ResumoConexaoMeta[] = [];
     if (this.verSocial()) {
       const conexao = this.conexaoSocial();
-      lista.push({ nome: 'Facebook e Instagram', estado: conexao ? SITUACOES_CONEXAO[conexao.situacao] : 'Não conectado', conectado: conexao?.situacao === 1, rota: '/configuracoes/redes-sociais' });
+      lista.push({ nome: 'Facebook e Instagram', estado: conexao ? SITUACOES_CONEXAO[conexao.situacao] : 'Não conectado', conectado: conexao?.situacao === 1, tom: tomConexaoSocial(conexao?.situacao), rota: '/configuracoes/redes-sociais' });
     }
     if (this.verWhatsapp()) {
       const apresentacao = apresentarWhatsappMeta(this.conexaoWhatsapp());
-      lista.push({ nome: 'WhatsApp (API oficial)', estado: this.conexaoWhatsapp()?.configurada ? apresentacao.titulo : 'Não conectado', conectado: apresentacao.cor === 'verde', rota: '/configuracoes/whatsapp-meta' });
+      lista.push({ nome: 'WhatsApp (API oficial)', estado: this.conexaoWhatsapp()?.configurada ? apresentacao.titulo : 'Não conectado', conectado: apresentacao.cor === 'verde', tom: this.conexaoWhatsapp()?.configurada ? apresentacao.cor : 'cinza', rota: '/configuracoes/whatsapp-meta' });
     }
     return lista;
   });

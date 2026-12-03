@@ -16,14 +16,18 @@ import { WhatsappMetaConexao, apresentarWhatsappMeta } from '../../models/whatsa
 import { normalizarTelefoneBloqueio } from '../../models/waha.model';
 import { WhatsappMetaService } from '../../services/whatsapp-meta.service';
 import { AbasMetaComponent } from './abas-meta.component';
+import { WhatsappMetaSaudeComponent } from './whatsapp-meta-saude.component';
+import { WhatsappMetaWebhookComponent } from './whatsapp-meta-webhook.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
+
+export type AbaWhatsappMeta = 'conexao' | 'saude' | 'webhook';
 
 const PADRAO_NUMEROS = /^\d{5,30}$/;
 const PADRAO_SEM_ESPACO = /^\S+$/;
 
 @Component({
   selector: 'app-configuracao-whatsapp-meta', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent, AbasMetaComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent, AbasMetaComponent, WhatsappMetaSaudeComponent, WhatsappMetaWebhookComponent],
   templateUrl: './whatsapp-meta-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
@@ -34,6 +38,7 @@ export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBas
   private readonly fb = inject(FormBuilder);
   protected override permissaoEdicao = 'whatsapp_meta:editar';
 
+  readonly aba = signal<AbaWhatsappMeta>('conexao');
   readonly carregando = signal(true);
   readonly processando = signal(false);
   readonly conexao = signal<WhatsappMetaConexao | null>(null);
@@ -69,6 +74,10 @@ export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBas
       },
       error: erro => this.toast.erroServidor(erro, 'Não foi possível carregar a conexão do WhatsApp.')
     });
+  }
+
+  trocarAba(aba: AbaWhatsappMeta): void {
+    this.aba.set(aba);
   }
 
   rotuloSegredo(rotulo: string, final: string | null | undefined): string {

@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, interval, takeUntil } from 'rxjs';
@@ -9,15 +10,17 @@ import { AuthService } from '../../../../../core/auth/auth.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
-import { ToggleComponent } from '../../../../../shared/components/toggle/toggle.component';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import {
   EVENTOS_WAHA, MOTOR_WAHA, MotorWaha, POLITICAS_WAHA, SITUACAO_WAHA, WahaConexao, WahaRecebimento, WahaStatus,
   apresentarStatusWaha, formatarNumeroWaha, normalizarTelefoneBloqueio
 } from '../../models/waha.model';
 import { WahaService } from '../../services/waha.service';
+import { CLASSE_BADGE } from './badge-estado';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 type AbaWaha = 'conexao' | 'recebimento' | 'avancado';
@@ -30,7 +33,7 @@ const TICKS_QR = 3;
 
 @Component({
   selector: 'app-configuracao-waha', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ToggleComponent, CampoMascaraComponent],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, ToggleSwitchModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent, CampoHintComponent],
   templateUrl: './waha-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class WahaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
@@ -42,6 +45,8 @@ export class WahaConfiguracaoComponent extends ConfiguracaoFormularioBase implem
   protected override permissaoEdicao = 'waha:editar';
   private tick = 0;
 
+  readonly togglePt = PT_TOGGLE;
+  readonly classeBadge = CLASSE_BADGE;
   readonly motores = [{ valor: MOTOR_WAHA.Noweb, nome: 'NOWEB (recomendado)' }, { valor: MOTOR_WAHA.Webjs, nome: 'WEBJS (navegador)' }];
   readonly SITUACAO = SITUACAO_WAHA;
   readonly eventosDisponiveis = EVENTOS_WAHA;

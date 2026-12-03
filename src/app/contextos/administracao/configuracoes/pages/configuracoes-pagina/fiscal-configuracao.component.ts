@@ -4,16 +4,27 @@ import { FormsModule } from '@angular/forms';
 import { ConfiguracoesService } from '../../services/configuracoes.service';
 import { EmpresaCertificado, EmpresaConfigCnab, EmpresaIntegracao } from '../../models/configuracao.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
+import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
+import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-fiscal', standalone: true, imports: [FormsModule, RouterLink, ModalComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './fiscal-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-fiscal', standalone: true, imports: [FormsModule, RouterLink, ToggleSwitchModule, BtnIconeComponent, ListagemPaginadaComponent, ModalComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './fiscal-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class FiscalConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly toast = inject(ToastService);
+    readonly togglePt = PT_TOGGLE;
+    readonly abas = [
+        { id: 'certificado', rotulo: 'Certificado digital' },
+        { id: 'regime', rotulo: 'Regime tributário' },
+        { id: 'cnab', rotulo: 'Bancos CNAB' }
+    ] as const;
+    aba = signal<'certificado' | 'regime' | 'cnab'>('certificado');
     carregando = signal(true);
     certificado = signal<EmpresaCertificado | null>(null);
     carregandoCertificado = signal(false);

@@ -9,6 +9,7 @@ import { AuthService } from '../../../../../core/auth/auth.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { IaConfiguracao } from '../../models/ia-configuracao.model';
 import { IaConfiguracaoService } from '../../services/ia-configuracao.service';
@@ -16,7 +17,7 @@ import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 @Component({
   selector: 'app-configuracao-ia', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './ia-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

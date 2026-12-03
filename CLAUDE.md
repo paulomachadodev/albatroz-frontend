@@ -33,6 +33,8 @@ Claude tem **autorização expressa e irrestrita** para usar git e `gh` CLI como
 
 Carregar os standards abaixo antes de criar qualquer HTML novo:
 
+00. **Tela nova ou alterada passa pelo agente `frontend-engineer`** (definido em `albatroz-backend/.claude/agents/frontend-engineer.md`; neste repo, `angular-engineer` e `ds-engineer`). Antes de escrever, abrir `produtos-lista` e copiar o cartão de filtro. Componente usado como bloco leva `host: { class: 'block' }`, senão os cartões colam. Ver a conferência final do agente.
+
 0. **`.claude/standards/angular/reutilizar-componentes.md`** — REGRA DURA: antes de criar ou estilizar qualquer elemento (seletor, toggle, modal, botão), usar o componente e o `[pt]` que o sistema já tem. Já gerou dois erros seguidos (2026-11-18). Inclui os campos de valor e documento: dinheiro com `app-campo-moeda`, CPF/CNPJ/CEP/telefone com `app-campo-mascara`, nunca `input type="number"` solto.
 
 0b. **`.claude/standards/angular/design-limpo.md`** — REGRA DURA (2026-11-19): telas limpas, uma tarefa por tela, um botão primário, até 6 campos visíveis, texto curto, sem cartão dentro de cartão. Referência: tela Inteligência artificial das configurações.

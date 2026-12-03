@@ -87,9 +87,10 @@ export interface WahaRecebimento {
   ignorarCanais: boolean;
   ignorarBroadcast: boolean;
   outrosDestinos: number;
+  destinoDoServidor: boolean;
 }
 
-export type WahaRecebimentoRequisicao = Omit<WahaRecebimento, 'outrosDestinos'> & { urlDestino: string };
+export type WahaRecebimentoRequisicao = Omit<WahaRecebimento, 'outrosDestinos' | 'destinoDoServidor'> & { urlDestino: string };
 
 export const EVENTOS_WAHA = [
   { valor: 'message.any', nome: 'Toda mensagem (recebida e enviada)', ajuda: 'Recomendado: a Albia precisa ver também o que a loja envia.' },

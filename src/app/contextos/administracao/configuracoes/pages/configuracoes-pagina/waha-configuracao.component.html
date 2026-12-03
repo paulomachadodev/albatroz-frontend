@@ -92,6 +92,9 @@
           } @else {
             <form [formGroup]="formRecebimento" (ngSubmit)="salvarRecebimento()" class="space-y-6">
               <fieldset [disabled]="!podeEditar() || processando()" class="space-y-6 min-w-0">
+                @if (destinoDoServidor()) {
+                  <p class="text-sm text-slate-600 dark:text-slate-300">O destino e as tentativas são definidos no servidor do WhatsApp e valem mesmo se a conexão for refeita. Aqui você só escolhe o que ignorar.</p>
+                }
                 <div class="min-w-0">
                   <label for="rec-url" class="text-xs font-semibold text-slate-500">Endereço de destino</label>
                   <input pInputText id="rec-url" type="text" formControlName="urlDestino" placeholder="https://n8n.albatrozpapelaria.com.br/webhook/albatroz-bot" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20" />
@@ -103,7 +106,7 @@
                   <h3 class="text-xs font-semibold text-slate-500">O que enviar</h3>
                   @for (evento of eventosDisponiveis; track evento.valor) {
                     <label class="flex items-start gap-3 text-sm cursor-pointer">
-                      <input type="checkbox" class="mt-1 size-4 rounded border-slate-300 text-primary focus:ring-primary/30" [checked]="eventosEscolhidos().includes(evento.valor)" (change)="alternarEvento(evento.valor, $any($event.target).checked)" />
+                      <input type="checkbox" class="mt-1 size-4 rounded border-slate-300 text-primary focus:ring-primary/30" [checked]="eventosEscolhidos().includes(evento.valor)" [disabled]="destinoDoServidor()" (change)="alternarEvento(evento.valor, $any($event.target).checked)" />
                       <span><span class="font-semibold text-slate-900 dark:text-slate-100">{{ evento.nome }}</span><span class="block text-xs text-slate-500">{{ evento.ajuda }}</span></span>
                     </label>
                   }

@@ -53,6 +53,7 @@ export class WahaConfiguracaoComponent extends ConfiguracaoFormularioBase implem
   readonly status = signal<WahaStatus | null>(null);
   readonly recebimento = signal<WahaRecebimento | null>(null);
   readonly carregandoRecebimento = signal(false);
+  readonly destinoDoServidor = signal(false);
   readonly eventosEscolhidos = signal<string[]>([]);
   readonly ignorarStatus = signal(true);
   readonly ignorarGrupos = signal(true);
@@ -121,11 +122,19 @@ export class WahaConfiguracaoComponent extends ConfiguracaoFormularioBase implem
     this.recebimento.set(dados);
     this.formRecebimento.reset({ urlDestino: dados.urlDestino ?? '', tentativas: dados.tentativas, intervaloSegundos: dados.intervaloSegundos, politica: dados.politica });
     this.eventosEscolhidos.set(dados.eventos);
+    this.destinoDoServidor.set(dados.destinoDoServidor === true);
+    this.alternarCamposDoServidor(dados.destinoDoServidor === true);
     this.ignorarStatus.set(dados.ignorarStatus);
     this.ignorarGrupos.set(dados.ignorarGrupos);
     this.ignorarCanais.set(dados.ignorarCanais);
     this.ignorarBroadcast.set(dados.ignorarBroadcast);
     this.marcarSalvo();
+  }
+
+  private alternarCamposDoServidor(doServidor: boolean): void {
+    const controles = [this.formRecebimento.controls.urlDestino, this.formRecebimento.controls.tentativas,
+      this.formRecebimento.controls.intervaloSegundos, this.formRecebimento.controls.politica];
+    controles.forEach(controle => doServidor ? controle.disable({ emitEvent: false }) : controle.enable({ emitEvent: false }));
   }
 
   alternarEvento(valor: string, marcado: boolean): void {

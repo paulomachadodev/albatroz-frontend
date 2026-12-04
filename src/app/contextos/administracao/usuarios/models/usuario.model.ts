@@ -9,5 +9,6 @@ export interface Usuario {
   ultimoAcesso?: string;
   perfis: string[];
   fotoUrl?: string | null;
+  horarioRestrito?: boolean;
   criadoEm: string;
 }

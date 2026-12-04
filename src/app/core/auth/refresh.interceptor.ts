@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
+import { ehForaDoHorario, extrairAviso, guardarAviso } from './fora-do-horario';
 
 export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
@@ -18,7 +19,16 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => err);
       }
 
-      if (isForbidden && err.error?.erro?.includes('empresa_id')) {
+      if (isForbidden && ehForaDoHorario(err)) {
+        if (auth.usuario()) {
+          guardarAviso(extrairAviso(err));
+          auth.logout();
+          router.navigate(['/login']);
+        }
+        return throwError(() => err);
+      }
+
+      if (isForbidden && typeof err.error?.erro === 'string' && err.error.erro.includes('empresa_id')) {
         console.warn('[RefreshInterceptor] 403 Forbidden — empresa_id missing', {
           url: req.url,
           error: err.error?.erro
@@ -46,6 +56,7 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
           }));
         }),
         catchError(refreshErr => {
+          if (ehForaDoHorario(refreshErr)) guardarAviso(extrairAviso(refreshErr));
           auth.logout();
           router.navigate(['/login']);
           return throwError(() => refreshErr);

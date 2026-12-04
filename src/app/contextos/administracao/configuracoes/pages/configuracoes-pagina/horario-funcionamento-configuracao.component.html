@@ -1,0 +1,47 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
+
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Empresa'},{label:'Horário de funcionamento'}]" />
+
+    <app-cabecalho-configuracao titulo="Horário de funcionamento" subtitulo="Quando a loja abre. É o horário padrão de quem tem o acesso restrito por horário." />
+
+    @if (carregando()) {
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando horário de funcionamento"></div>
+    } @else {
+      <fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-8">
+
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="horario-fuso" class="text-xs font-semibold text-slate-500">Fuso horário</label>
+              <p-select class="block mt-1" inputId="horario-fuso" [options]="fusos" optionLabel="rotulo" optionValue="valor" [ngModel]="fuso()" (ngModelChange)="fuso.set($event)" [disabled]="!podeEditar()" appendTo="body" [unstyled]="true" [pt]="selectPt" />
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-slate-500">Faixas de horário</p>
+            <app-editor-faixas-horario [(faixas)]="faixas" [desabilitado]="!podeEditar()" textoVazio="Nenhuma faixa. Adicione o horário em que a loja funciona." />
+          </div>
+
+          @if (usuariosQueSeguem() > 0) {
+            <p class="text-sm text-slate-500 dark:text-slate-400">{{ textoUsuarios(usuariosQueSeguem()) }} este horário.</p>
+          }
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" (click)="salvar()" [disabled]="salvando()"
+                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+              {{ salvando() ? 'Salvando...' : 'Salvar' }}
+            </button>
+          </div>
+        </section>
+
+        <app-excecoes-horario titulo="Dias especiais" rotuloAdicionar="Adicionar dia especial" tituloModal="Novo dia especial"
+                              tituloVazio="Nenhum dia especial. Cadastre feriados ou dias com horário diferente."
+                              [itens]="diasEspeciais()" [desabilitado]="!podeEditar()" [salvando]="salvandoDiaEspecial()"
+                              (criar)="criarDiaEspecial($event)" (apagar)="apagarDiaEspecial($event)" />
+
+      </fieldset>
+    }
+
+  </div>
+</div>

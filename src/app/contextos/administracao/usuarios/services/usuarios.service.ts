@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
 import { Resultado, Paginacao } from '../../../../core/models';
+import { ExcecaoHorario, ExcecaoHorarioRequisicao } from '../../../../shared/models/horario-acesso.model';
 import { Usuario } from '../models/usuario.model';
+import { HorarioAcessoUsuario, HorarioAcessoUsuarioRequisicao } from '../models/horario-acesso-usuario.model';
 import { UsuarioCriarRequisicao, UsuarioAtualizarRequisicao, AtribuirPerfisRequisicao, VinculoUsuarioVendedor, UsuarioFiltro } from '../dtos/usuario.dto';
 
 @Injectable({ providedIn: 'root' })
@@ -57,5 +59,25 @@ export class UsuariosService {
 
   desbloquear(id: number): Observable<Resultado<void>> {
     return this.api.post<void>(`${this.endpoint}/${id}/desbloquear`, {});
+  }
+
+  obterHorarioAcesso(id: number): Observable<Resultado<HorarioAcessoUsuario>> {
+    return this.api.get<HorarioAcessoUsuario>(`${this.endpoint}/${id}/horario-acesso`);
+  }
+
+  salvarHorarioAcesso(id: number, requisicao: HorarioAcessoUsuarioRequisicao): Observable<Resultado<HorarioAcessoUsuario>> {
+    return this.api.put<HorarioAcessoUsuario>(`${this.endpoint}/${id}/horario-acesso`, requisicao);
+  }
+
+  criarExcecaoHorario(id: number, requisicao: ExcecaoHorarioRequisicao): Observable<Resultado<ExcecaoHorario>> {
+    return this.api.post<ExcecaoHorario>(`${this.endpoint}/${id}/horario-acesso/excecoes`, requisicao);
+  }
+
+  apagarExcecaoHorario(id: number, idExcecao: number): Observable<Resultado<void>> {
+    return this.api.delete<void>(`${this.endpoint}/${id}/horario-acesso/excecoes/${idExcecao}`);
+  }
+
+  liberarHoje(id: number, ate: string): Observable<Resultado<ExcecaoHorario>> {
+    return this.api.post<ExcecaoHorario>(`${this.endpoint}/${id}/horario-acesso/liberar-hoje`, { ate });
   }
 }

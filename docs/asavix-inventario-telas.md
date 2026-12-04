@@ -36,6 +36,7 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/configuracoes/condicoes-comerciais` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/condicoes-comerciais-configuracao.component.ts` | Pendente |
 | `/configuracoes/dados-empresa` | `src/app/contextos/administracao/dados-empresa/pages/dados-empresa/dados-empresa.component.ts` | Pendente |
 | `/configuracoes/email` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/email-configuracao.component.ts` | Pendente |
+| `/configuracoes/horario-funcionamento` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/horario-funcionamento-configuracao.component.ts` | Pendente |
 | `/configuracoes/estoque` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/estoque-configuracao.component.ts` | Pendente |
 | `/configuracoes/fiscal` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/fiscal-configuracao.component.ts` | Pendente |
 | `/configuracoes/ia` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/ia-configuracao.component.ts` | Pendente |

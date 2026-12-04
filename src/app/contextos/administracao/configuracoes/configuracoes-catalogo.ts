@@ -17,7 +17,8 @@ export interface GrupoConfiguracao {
 export const CONFIGURACOES_GRUPOS: GrupoConfiguracao[] = [
   { id: 'empresa', titulo: 'Empresa', destinos: [
     { id: 'identidade-marca', titulo: 'Identidade da marca', descricao: 'Contexto, comunicação e identidade visual da empresa atual.', rota: '/configuracoes/identidade-marca', permissao: 'identidade_marca:ler', termos: 'logo marca cores paleta público segmento fontes tom voz' },
-    { id: 'dados-empresa', titulo: 'Dados da empresa', descricao: 'Cadastro, endereço e contatos.', rota: '/configuracoes/dados-empresa', permissao: 'configuracoes:ler', termos: 'cnpj razão social nome fantasia' }
+    { id: 'dados-empresa', titulo: 'Dados da empresa', descricao: 'Cadastro, endereço e contatos.', rota: '/configuracoes/dados-empresa', permissao: 'configuracoes:ler', termos: 'cnpj razão social nome fantasia' },
+    { id: 'horario-funcionamento', titulo: 'Horário de funcionamento', descricao: 'Dias e horas em que a loja abre, fuso e dias especiais.', rota: '/configuracoes/horario-funcionamento', permissao: 'configuracoes:ler', termos: 'horário atendimento expediente abertura feriado fuso acesso restrito' }
   ] },
   { id: 'pessoas', titulo: 'Administração', destinos: [
     { id: 'usuarios', titulo: 'Usuários', descricao: 'Pessoas que acessam o sistema.', rota: '/usuarios', permissao: 'usuarios:ler', termos: 'equipe login senha' },

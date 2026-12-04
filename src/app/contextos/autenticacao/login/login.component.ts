@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { consumirAviso, ehForaDoHorario, extrairAviso, textoDoAviso } from '../../../core/auth/fora-do-horario';
 import { LogoBadgeComponent } from '../../../shared/components/logo-badge/logo-badge.component';
 
 @Component({
@@ -27,6 +28,11 @@ export class LoginComponent {
     lembrar:   [true]
   });
 
+  constructor() {
+    const aviso = consumirAviso();
+    if (aviso) this.erro.set(textoDoAviso(aviso));
+  }
+
   toggleSenha(): void {
     this.mostrarSenha.update(v => !v);
   }
@@ -49,6 +55,10 @@ export class LoginComponent {
       },
       error: (err) => {
         this.carregando.set(false);
+        if (ehForaDoHorario(err)) {
+          this.erro.set(textoDoAviso(extrairAviso(err)));
+          return;
+        }
         const msg = err?.error?.mensagem ?? err?.error?.erro ?? null;
         this.erro.set(msg ?? 'Usuário/e-mail ou senha incorretos. Tente novamente.');
       }

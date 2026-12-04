@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, viewChild } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
@@ -10,6 +10,8 @@ import { PerfisService } from '../../../perfis/services/perfis.service';
 import { Usuario } from '../../models/usuario.model';
 import { Perfil } from '../../../perfis/models/perfil.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
+import { AuthService } from '../../../../../core/auth/auth.service';
+import { UsuarioHorarioAcessoComponent } from '../../components/usuario-horario-acesso/usuario-horario-acesso.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { AvatarComponent } from '../../../../../shared/components/avatar/avatar.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
@@ -23,7 +25,7 @@ type ModoDrawer = 'criar' | 'editar';
 @Component({
   selector: 'app-usuarios-lista',
   standalone: true,
-  imports: [FormsModule, SelectModule, ListagemPaginadaComponent, AvatarComponent, BtnIconeComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
+  imports: [FormsModule, SelectModule, ListagemPaginadaComponent, AvatarComponent, BtnIconeComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent, UsuarioHorarioAcessoComponent],
   templateUrl: './usuarios-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -69,6 +71,9 @@ export class UsuariosListaComponent implements OnInit {
   vendedores = signal<{ id: number; nome: string }[]>([]);
   vinculos = signal<VinculoUsuarioVendedor[]>([]);
   readonly ptSelectFiltro = PT_SELECT_FILTRO;
+  private readonly auth = inject(AuthService);
+  private readonly blocoHorario = viewChild(UsuarioHorarioAcessoComponent);
+  readonly podeAdministrarHorario = computed(() => this.auth.temPermissao('usuarios:administrar'));
 
   constructor(
     private usuariosService: UsuariosService,
@@ -321,6 +326,12 @@ export class UsuariosListaComponent implements OnInit {
       return;
     }
 
+    const erroHorario = this.podeAdministrarHorario() ? this.blocoHorario()?.validar() : null;
+    if (erroHorario) {
+      this.toast.erro(erroHorario);
+      return;
+    }
+
     this.salvando.set(true);
     const id = this.usuarioEmEdicao()!.id;
     const nomeUsuario = this.usuarioEmEdicao()!.nomeUsuario;
@@ -349,11 +360,27 @@ export class UsuariosListaComponent implements OnInit {
 
   private aplicarPerfisEFinalizar(usuarioId: number, mensagemSucesso: string) {
     this.usuariosService.atribuirPerfis(usuarioId, { perfilIds: Array.from(this.perfilIdsSelecionados) }).subscribe({
-      next: () => this.finalizar(mensagemSucesso),
+      next: () => this.salvarHorarioEFinalizar(mensagemSucesso),
       error: err => {
         this.salvando.set(false);
         this.toast.erroServidor(err, 'Usuário salvo, mas falhou ao atribuir perfis.');
         this.fecharDrawer();
+        this.carregar(this.paginaAtual());
+      }
+    });
+  }
+
+  private salvarHorarioEFinalizar(mensagemSucesso: string) {
+    const bloco = this.blocoHorario();
+    if (!bloco || !this.podeAdministrarHorario()) {
+      this.finalizar(mensagemSucesso);
+      return;
+    }
+    bloco.salvar().subscribe({
+      next: () => this.finalizar(mensagemSucesso),
+      error: err => {
+        this.salvando.set(false);
+        this.toast.erroServidor(err, 'Usuário salvo, mas não foi possível salvar o horário de acesso.');
         this.carregar(this.paginaAtual());
       }
     });

@@ -3,6 +3,7 @@ import { provideRouter, RouterOutlet } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { SessaoInatividadeService } from './core/auth/sessao-inatividade.service';
+import { HorarioAcessoService } from './core/auth/horario-acesso.service';
 import { AtualizacaoAppService } from './core/pwa/atualizacao-app.service';
 import { ThemeService } from './core/theme/theme.service';
 
@@ -19,6 +20,7 @@ describe('AppComponent', () => {
         provideRouter([]),
         { provide: SessaoInatividadeService, useValue: sessao },
         { provide: AtualizacaoAppService, useValue: atualizacao },
+        { provide: HorarioAcessoService, useValue: { iniciar: () => undefined } },
         { provide: ThemeService, useValue: {} }
       ]
     }).compileComponents();

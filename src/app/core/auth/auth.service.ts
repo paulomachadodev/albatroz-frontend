@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, shareReplay, tap, throwError } from 'rxjs';
+import { Observable, Subject, catchError, finalize, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface LoginRequisicao {
@@ -52,6 +52,9 @@ export class AuthService {
   private _usuario = signal<UsuarioAutenticado | null>(this.lerUsuarioPersistido());
   usuario = this._usuario.asReadonly();
   isAuthenticated = computed(() => this._usuario() !== null && this.tokenValido());
+
+  private readonly _sessaoAtualizada = new Subject<void>();
+  readonly sessaoAtualizada$ = this._sessaoAtualizada.asObservable();
 
   private _renovandoToken$: Observable<AutenticacaoResposta> | null = null;
   private readonly canal = new BroadcastChannel('albatroz-auth');
@@ -156,6 +159,7 @@ export class AuthService {
         tap(resp => {
           this.persistirSessao(resp);
           this.canal.postMessage({ tipo: 'token-renovado', resposta: resp });
+          this._sessaoAtualizada.next();
         }),
         catchError(err => {
           this.canal.postMessage({ tipo: 'token-renovacao-falhou' });

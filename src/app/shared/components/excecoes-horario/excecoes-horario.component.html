@@ -1,0 +1,105 @@
+<div class="space-y-4">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ titulo() }}</h2>
+    <button type="button" (click)="abrirModal()" [disabled]="desabilitado()"
+            class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
+      {{ rotuloAdicionar() }}
+    </button>
+  </div>
+
+@if (compacto()) {
+  <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+    @for (item of itens(); track item.id) {
+      <li class="py-3 flex items-start justify-between gap-3">
+        <div class="min-w-0 space-y-0.5">
+          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ resumoPeriodo(item.dataInicio, item.dataFim) }}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">{{ item.fechado ? 'Fechado' : resumoFaixas(item.faixas) }}</p>
+          @if (item.motivo) {
+            <p class="text-xs text-slate-500">{{ item.motivo }}</p>
+          }
+        </div>
+        <app-btn-icone icone="delete" titulo="Apagar" variante="perigo" [desabilitado]="desabilitado()" (clicar)="apagar.emit(item)"></app-btn-icone>
+      </li>
+    } @empty {
+      <li class="py-3 text-sm text-slate-500">{{ tituloVazio() }}</li>
+    }
+  </ul>
+} @else {
+  <app-listagem-paginada
+    [itens]="itens()"
+    [carregando]="carregando()"
+    [totalRegistros]="itens().length"
+    [totalPaginas]="1"
+    [exibirFiltros]="false"
+    [exibirPaginacao]="false"
+    [tituloVazio]="tituloVazio()">
+
+    <ng-template #cabecalho>
+      <tr>
+        <th class="px-6 py-4">Período</th>
+        <th class="px-6 py-4">Horário</th>
+        <th class="px-6 py-4">Motivo</th>
+        <th class="px-6 py-4 text-right">Ações</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #linha let-item>
+      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+        <td class="px-6 py-4 text-sm font-bold text-slate-900 dark:text-slate-100">{{ resumoPeriodo(item.dataInicio, item.dataFim) }}</td>
+        <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+          @if (item.fechado) {
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Fechado</span>
+          } @else {
+            {{ resumoFaixas(item.faixas) }}
+          }
+        </td>
+        <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{{ item.motivo || '-' }}</td>
+        <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
+          <div class="flex justify-end gap-2">
+            <app-btn-icone icone="delete" titulo="Apagar" variante="perigo" [desabilitado]="desabilitado()" (clicar)="apagar.emit(item)"></app-btn-icone>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </app-listagem-paginada>
+}
+</div>
+
+<app-modal [aberto]="modalAberto()" [titulo]="tituloModal()" tamanho="md" (fechar)="fecharModal()">
+  <div class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="excecao-inicio" class="text-xs font-semibold text-slate-500">De</label>
+        <input id="excecao-inicio" type="date" [(ngModel)]="dataInicio"
+               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+      </div>
+      <div>
+        <label for="excecao-fim" class="text-xs font-semibold text-slate-500">Até</label>
+        <input id="excecao-fim" type="date" [(ngModel)]="dataFim"
+               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+      </div>
+    </div>
+
+    <label class="flex items-center gap-3 cursor-pointer">
+      <p-toggleswitch class="shrink-0" [ngModel]="fechado()" (ngModelChange)="fechado.set($event)" ariaLabel="Fechado o dia todo" [unstyled]="true" [pt]="togglePt" />
+      <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Fechado o dia todo</span>
+    </label>
+
+    @if (!fechado()) {
+      <app-editor-faixas-horario [(faixas)]="faixas" [semDias]="true" />
+    }
+
+    <div>
+      <label for="excecao-motivo" class="text-xs font-semibold text-slate-500">Motivo</label>
+      <input id="excecao-motivo" type="text" maxlength="120" [(ngModel)]="motivo" placeholder="Ex: Feriado, inventário"
+             class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+    </div>
+  </div>
+
+  <div modalRodape>
+    <button type="button" (click)="fecharModal()"
+            class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Cancelar</button>
+    <button type="button" (click)="confirmar()" [disabled]="salvando()"
+            class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ salvando() ? 'Salvando...' : 'Salvar' }}</button>
+  </div>
+</app-modal>

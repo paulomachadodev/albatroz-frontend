@@ -3,6 +3,7 @@ import { SelectModule } from 'primeng/select';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CondicoesComerciaisService } from '../../../../cotacao/configuracoes/services/condicoes-comerciais.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
@@ -12,7 +13,7 @@ import { CampoMoedaComponent } from '../../../../../shared/components/campo-moed
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-condicoes-comerciais', standalone: true, imports: [SelectModule, ToggleSwitchModule, CampoMoedaComponent, FormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './condicoes-comerciais-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-condicoes-comerciais', standalone: true, imports: [RouterLink, SelectModule, ToggleSwitchModule, CampoMoedaComponent, FormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './condicoes-comerciais-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     protected override permissaoEdicao = 'cotacoes:editar';
     readonly togglePt = PT_TOGGLE;

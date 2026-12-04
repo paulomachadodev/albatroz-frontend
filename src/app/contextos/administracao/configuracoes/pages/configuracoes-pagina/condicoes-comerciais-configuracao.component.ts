@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
-import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 @Component({ selector: 'app-configuracao-condicoes-comerciais', standalone: true, imports: [SelectModule, ToggleSwitchModule, CampoMoedaComponent, FormsModule, RouterLink, BreadcrumbComponent, PageHeaderComponent], templateUrl: './condicoes-comerciais-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

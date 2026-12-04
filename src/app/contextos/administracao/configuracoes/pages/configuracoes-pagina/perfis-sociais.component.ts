@@ -15,7 +15,8 @@ import { ListagemPaginadaComponent } from '../../../../../shared/components/list
 import { ConexaoMetaComponent } from './conexao-meta.component';
 import { CLASSE_BADGE } from './badge-estado';
 import { AbasMetaComponent } from './abas-meta.component';
-import { PerfilSocial, PLATAFORMAS_SOCIAIS, PERFIL_SELECT_PT } from '../../models/perfil-social.model';
+import { PerfilSocial, PLATAFORMAS_SOCIAIS } from '../../models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PerfisSociaisService } from '../../services/perfis-sociais.service';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';

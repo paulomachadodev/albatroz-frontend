@@ -18,7 +18,7 @@ import { CategoriaArvoreNo } from '../../../../shared/models/categoria-arvore.mo
 import { CategoriaService } from '../../../../shared/services/categoria.service';
 import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
 import { PT_SELECT_FILTRO } from '../../../../shared/utils/pt-select-filtro';
-import { PERFIL_SELECT_PT } from '../../../administracao/configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../shared/utils/pt-select';
 import { ConexaoMetaService } from '../../../administracao/configuracoes/services/conexao-meta.service';
 import { LinhaEditorial } from '../../models/marketing.model';
 import { DIAS_DA_ROTINA, Rotina, RotinaRequisicao, formatarHorario, resumoDias } from '../../models/rotina.model';

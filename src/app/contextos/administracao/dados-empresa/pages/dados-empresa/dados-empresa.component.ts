@@ -10,7 +10,7 @@ import { PageHeaderComponent } from '../../../../../shared/components/page-heade
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
-import { PERFIL_SELECT_PT } from '../../../configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 
 @Component({

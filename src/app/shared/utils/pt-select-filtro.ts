@@ -1,4 +1,4 @@
-import { PERFIL_SELECT_PT } from '../../contextos/administracao/configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from './pt-select';
 
 export const PT_SELECT_FILTRO = {
   ...PERFIL_SELECT_PT,

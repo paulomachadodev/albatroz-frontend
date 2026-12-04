@@ -16,7 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
-import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 @Component({ selector: 'app-configuracao-venda', standalone: true, imports: [FormsModule, RouterLink, SelectModule, ToggleSwitchModule, BtnIconeComponent, ListagemPaginadaComponent, ModalComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './venda-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class VendaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

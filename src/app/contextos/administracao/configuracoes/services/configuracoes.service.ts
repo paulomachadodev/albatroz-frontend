@@ -2,14 +2,13 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
 import { Resultado } from '../../../../core/models';
-import { Configuracao, EmpresaCertificado, EmpresaConfigCnab, EmpresaIntegracao } from '../models/configuracao.model';
+import { Configuracao, EmpresaCertificado, EmpresaIntegracao } from '../models/configuracao.model';
 
 @Injectable({ providedIn: 'root' })
 export class ConfiguracoesService {
   private endpoint = '/v1/configuracoes';
   private endpointCertificado = '/v1/configuracoes/certificado';
   private endpointIntegracao = '/v1/configuracoes/integracao';
-  private endpointCnab = '/v1/configuracoes/cnab';
 
   constructor(private api: ApiService) {}
 
@@ -43,21 +42,5 @@ export class ConfiguracoesService {
 
   atualizarIntegracao(body: { regimeTributario: string; icmsRecuperavel: boolean; pisCofinsRecuperavel: boolean }): Observable<Resultado<EmpresaIntegracao>> {
     return this.api.put<EmpresaIntegracao>(this.endpointIntegracao, body);
-  }
-
-  listarCnab(): Observable<Resultado<EmpresaConfigCnab[]>> {
-    return this.api.get<EmpresaConfigCnab[]>(this.endpointCnab);
-  }
-
-  criarCnab(body: { banco: string; agencia?: string; conta?: string; convenio?: string; descricao?: string }): Observable<Resultado<EmpresaConfigCnab>> {
-    return this.api.post<EmpresaConfigCnab>(this.endpointCnab, body);
-  }
-
-  atualizarCnab(id: number, body: { banco: string; agencia?: string; conta?: string; convenio?: string; descricao?: string; ativo: boolean }): Observable<Resultado<EmpresaConfigCnab>> {
-    return this.api.put<EmpresaConfigCnab>(`${this.endpointCnab}/${id}`, body);
-  }
-
-  removerCnab(id: number): Observable<Resultado<void>> {
-    return this.api.delete<void>(`${this.endpointCnab}/${id}`);
   }
 }

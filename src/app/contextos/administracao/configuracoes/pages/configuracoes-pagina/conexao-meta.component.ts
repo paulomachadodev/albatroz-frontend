@@ -1,6 +1,8 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
@@ -13,7 +15,7 @@ import { CLASSE_BADGE, TomBadge } from './badge-estado';
 @Component({
   selector: 'app-conexao-meta',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, ToggleSwitchModule],
   templateUrl: './conexao-meta.component.html',
   host: { class: 'block' }
 })
@@ -35,6 +37,7 @@ export class ConexaoMetaComponent {
   readonly habilitado = signal(false);
   readonly aplicativo = signal<AplicativoMeta | null>(null);
   readonly conexao = signal<ConexaoSocial | null>(null);
+  readonly togglePt = PT_TOGGLE;
   readonly selecao = signal<Set<number>>(new Set());
   readonly uriCopiada = signal(false);
   readonly editandoApp = signal(false);

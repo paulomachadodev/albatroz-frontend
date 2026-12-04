@@ -97,7 +97,7 @@
                   <h3 class="text-sm font-bold text-slate-900 dark:text-white">O que enviar</h3>
                   @for (evento of eventosDisponiveis; track evento.valor) {
                     <label class="flex items-start gap-3 text-sm cursor-pointer">
-                      <input type="checkbox" class="mt-0.5 size-4 rounded border-slate-300 text-primary focus:ring-primary/30" [checked]="eventosEscolhidos().includes(evento.valor)" [disabled]="destinoDoServidor()" (change)="alternarEvento(evento.valor, $any($event.target).checked)" />
+                      <p-toggleswitch class="shrink-0" [ngModel]="eventosEscolhidos().includes(evento.valor)" [ngModelOptions]="{ standalone: true }" [disabled]="destinoDoServidor()" (onChange)="alternarEvento(evento.valor, $event.checked)" [ariaLabel]="evento.nome" [unstyled]="true" [pt]="togglePt" />
                       <span><span class="font-semibold text-slate-900 dark:text-slate-100">{{ evento.nome }}</span><span class="block text-xs text-slate-500">{{ evento.ajuda }}</span></span>
                     </label>
                   }

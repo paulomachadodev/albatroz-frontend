@@ -40,12 +40,12 @@ Decidida pelo usuário em 2026-11-18, depois de dois erros seguidos na tela Estr
 | Componente PrimeNG | Constante | Onde está |
 |--------------------|-----------|-----------|
 | `p-multiSelect` (lista fixa) | `PT_MULTISELECT` | `shared/utils/pt-multiselect.ts`. Usar com `[showToggleAll]="false"`, `[maxSelectedLabels]`, `selectedItemsLabel`, `placeholder`, `appendTo="body"` |
-| `p-select` (lista fixa) | `PERFIL_SELECT_PT` | `contextos/administracao/configuracoes/models/perfil-social.model.ts` |
+| `p-select` (lista fixa) | `PERFIL_SELECT_PT` | `shared/utils/pt-select.ts` |
 | `p-toggleSwitch` | `PT_TOGGLE` (e `PT_TOGGLE_SELECIONAR`, menor, para seleção em tabela) | `shared/utils/pt-toggle.ts` e `contextos/balanco/utils/pt-toggle-selecionar.util.ts` |
 | `p-select` de categoria | `PT_SELECT_CATEGORIA` | `contextos/balanco/utils/categoria-select.util.ts` |
 | `p-select` com busca (lista longa) | `PT_SELECT_FILTRO` | `shared/utils/pt-select-filtro.ts`. Usar com `[filter]="true"` |
 
-Pendência de organização: mover `PERFIL_SELECT_PT`, `PT_TOGGLE_SELECIONAR` e `PT_SELECT_CATEGORIA` para `shared/utils/` na próxima vez que alguém mexer neles.
+Pendência de organização: mover `PT_TOGGLE_SELECIONAR` e `PT_SELECT_CATEGORIA` para `shared/utils/` na próxima vez que alguém mexer neles.
 
 ## Anti-padrões que já aconteceram
 - `p-multiSelect` com o `[pt]` do `p-select`: campo truncado e "empty" na tela.

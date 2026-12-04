@@ -8,7 +8,7 @@ import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { Resultado } from '../../../../../core/models';
 import { ALVO_WEBHOOK_META, AlvoWebhookMeta, OPCOES_ALVO_WEBHOOK_META, TAMANHO_MAXIMO_ENDERECO_WEBHOOK, WhatsappMetaWebhook, validarEnderecoWebhook } from '../../models/whatsapp-meta.model';
-import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { WhatsappMetaService } from '../../services/whatsapp-meta.service';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 import { mensagemDaFalha } from './whatsapp-meta-saude.component';

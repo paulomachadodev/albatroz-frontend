@@ -15,7 +15,7 @@ import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
 import { PT_SELECT_FILTRO } from '../../../../shared/utils/pt-select-filtro';
 import { CategoriaService } from '../../../../shared/services/categoria.service';
 import { CategoriaArvoreNo } from '../../../../shared/models/categoria-arvore.model';
-import { PERFIL_SELECT_PT } from '../../../administracao/configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../shared/utils/pt-select';
 import { ConexaoMetaService } from '../../../administracao/configuracoes/services/conexao-meta.service';
 import { ProdutosService } from '../../../produtos/services/produtos.service';
 import { Agendamento } from '../../models/agendamento.model';

@@ -50,7 +50,7 @@ describe('Navegação autorizada', () => {
 
   it('filtra título, caminho e sinônimos sem depender de acentos', () => {
     expect(filtrarConfiguracoes(() => true, true, 'smtp')[0].destinos[0].id).toBe('email');
-    expect(filtrarConfiguracoes(() => true, true, 'cnab')[0].destinos[0].id).toBe('fiscal');
+    expect(filtrarConfiguracoes(() => true, true, 'pfx')[0].destinos[0].id).toBe('fiscal');
     expect(normalizarBusca('  Permissões  ')).toBe('permissoes');
     expect(filtrarConfiguracoes(() => false, true, 'smtp')).toEqual([]);
   });

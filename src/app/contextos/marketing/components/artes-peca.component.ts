@@ -11,7 +11,7 @@ import { ToastService } from '../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { OpcaoSelectBusca, SelectBuscaComponent } from '../../../shared/components/select-busca/select-busca.component';
-import { PERFIL_SELECT_PT } from '../../administracao/configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../shared/utils/pt-select';
 import { Arte, FORMATOS_ARTE, MODELOS_ARTE, ProdutoDaPeca, STATUS_ARTE } from '../models/arte.model';
 import { ArtesService } from '../services/artes.service';
 import { PublicacoesService } from '../services/publicacoes.service';

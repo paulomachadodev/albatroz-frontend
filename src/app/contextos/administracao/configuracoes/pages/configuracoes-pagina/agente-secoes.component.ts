@@ -8,7 +8,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
-import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import {
   AbaAgente, ArquivosConteudo, DiaEdicao, EncerramentoConteudo, GRUPO_IDENTIDADE, GRUPO_VENDAS, InstrucoesConteudo, LojaConteudo,
   NOMES_DIAS, NomeSecao, ProtecoesConteudo, SECAO, SecoesAgente, TIPOS_LINK_ENCERRAMENTO,

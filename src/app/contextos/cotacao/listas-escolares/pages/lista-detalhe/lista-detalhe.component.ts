@@ -1,6 +1,6 @@
 import { MotivoReconferenciaItem, OPCOES_SITUACAO_DO_ITEM, ROTULO_MOTIVO_PENDENCIA, ROTULO_STATUS_ITEM, SituacaoDoItem, StatusItemListaEscolar, StatusListaEscolar, situacaoDoItem } from '../../models/lista-escolar-status';
 import { SelectModule } from 'primeng/select';
-import { PERFIL_SELECT_PT } from '../../../../administracao/configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { Component, OnInit, WritableSignal, computed, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';

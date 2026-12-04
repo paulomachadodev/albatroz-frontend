@@ -31,7 +31,7 @@ export const CONFIGURACOES_GRUPOS: GrupoConfiguracao[] = [
     { id: 'estoque', titulo: 'Parâmetros de estoque', descricao: 'Meta diária de contagem.', rota: '/configuracoes/estoque', permissao: 'configuracoes:ler', termos: 'balanço inventário' }
   ] },
   { id: 'fiscal', titulo: 'Fiscal e financeiro', destinos: [
-    { id: 'fiscal', titulo: 'Fiscal e bancos CNAB', descricao: 'Certificado A1, regime tributário e arquivos bancários.', rota: '/configuracoes/fiscal', permissao: 'configuracoes:ler', termos: 'pfx emissão nfe cte ambiente banco' },
+    { id: 'fiscal', titulo: 'Fiscal', descricao: 'Certificado A1 e regime tributário.', rota: '/configuracoes/fiscal', permissao: 'configuracoes:ler', termos: 'pfx emissão nfe cte ambiente' },
     { id: 'naturezas', titulo: 'Naturezas de operação', descricao: 'Cadastro de regras de tributação.', rota: '/fiscal/naturezas-operacao', permissao: 'configuracoes:ler', termos: 'imposto fiscal cfop' }
   ] },
   { id: 'inteligencia-artificial', titulo: 'Inteligência artificial', destinos: [

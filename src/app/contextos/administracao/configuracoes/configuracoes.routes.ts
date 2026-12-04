@@ -23,7 +23,7 @@ export const CONFIGURACOES_ROUTES: Routes = [
   { path: 'metas', ...editarConfiguracao, title: 'Metas e vendedores', loadComponent: () => import('./pages/configuracoes-pagina/metas-configuracao.component').then(m => m.MetasConfiguracaoComponent) },
   { path: 'condicoes-comerciais', ...editarConfiguracao, data: { permissao: 'cotacoes:ler' }, title: 'Condições comerciais', loadComponent: () => import('./pages/configuracoes-pagina/condicoes-comerciais-configuracao.component').then(m => m.CondicoesComerciaisConfiguracaoComponent) },
   { path: 'estoque', ...editarConfiguracao, title: 'Parâmetros de estoque', loadComponent: () => import('./pages/configuracoes-pagina/estoque-configuracao.component').then(m => m.EstoqueConfiguracaoComponent) },
-  { path: 'fiscal', ...editarConfiguracao, title: 'Fiscal e bancos CNAB', loadComponent: () => import('./pages/configuracoes-pagina/fiscal-configuracao.component').then(m => m.FiscalConfiguracaoComponent) },
+  { path: 'fiscal', ...editarConfiguracao, title: 'Fiscal', loadComponent: () => import('./pages/configuracoes-pagina/fiscal-configuracao.component').then(m => m.FiscalConfiguracaoComponent) },
   { path: 'catalogos', ...editarConfiguracao, title: 'Catálogos e site', loadComponent: () => import('./pages/configuracoes-pagina/integracoes-configuracao.component').then(m => m.IntegracoesConfiguracaoComponent) },
   { path: 'alertas-sincronizacao', ...editarConfiguracao, title: 'Alertas de sincronização', loadComponent: () => import('./pages/configuracoes-pagina/tiny-etl-configuracao.component').then(m => m.TinyEtlConfiguracaoComponent) }
 ];

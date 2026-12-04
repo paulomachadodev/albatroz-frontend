@@ -14,7 +14,7 @@ import { CampoMoedaComponent } from '../../../../../shared/components/campo-moed
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MoedaPipe } from '../../../../../shared/pipes/formatacao.pipes';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
-import { PERFIL_SELECT_PT } from '../../models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 type ModoMeta = 'valor' | 'percentual';
 interface RegraMeta {

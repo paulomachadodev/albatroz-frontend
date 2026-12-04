@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { NgZone, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
@@ -22,7 +22,7 @@ describe('Central de Configurações e formulários existentes', () => {
     empresa.set(99);
     usuario.set({ id: 99 });
     api = {
-      get: jasmine.createSpy('get').and.callFake((url: string) => of({ dados: /configuracoes$|vendedores|listas-preco|cnab$/.test(url) ? [] : null })),
+      get: jasmine.createSpy('get').and.callFake((url: string) => of({ dados: /configuracoes$|vendedores|listas-preco/.test(url) ? [] : null })),
       put: jasmine.createSpy('put').and.returnValue(of({ dados: null }))
     };
     TestBed.configureTestingModule({
@@ -104,7 +104,7 @@ describe('Central de Configurações e formulários existentes', () => {
     pagina.registrarAlteracao();
     empresa.set(100);
     usuario.set({ id: 99 });
-    TestBed.tick();
+    TestBed.inject(NgZone).run(() => TestBed.tick());
     await harness.fixture.whenStable();
     expect(pagina.podeEditar()).toBeFalse();
     expect(TestBed.inject(Router).url).toBe('/configuracoes');

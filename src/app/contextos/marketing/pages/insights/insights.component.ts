@@ -8,7 +8,7 @@ import { ToastService } from '../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
-import { PERFIL_SELECT_PT } from '../../../administracao/configuracoes/models/perfil-social.model';
+import { PERFIL_SELECT_PT } from '../../../../shared/utils/pt-select';
 import { DIAS_SEMANA, InsightsInstagram, PERIODOS_INSIGHTS } from '../../models/insights.model';
 import { InsightsService } from '../../services/insights.service';
 

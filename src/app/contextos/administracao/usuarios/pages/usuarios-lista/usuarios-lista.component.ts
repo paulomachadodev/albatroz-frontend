@@ -4,12 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { PT_SELECT_FILTRO } from '../../../../../shared/utils/pt-select-filtro';
 import { VendedoresService } from '../../../configuracoes/services/vendedores.service';
-import { VinculoUsuarioVendedor } from '../../dtos/usuario.dto';
+import { UsuarioFiltro, VinculoUsuarioVendedor } from '../../dtos/usuario.dto';
 import { UsuariosService } from '../../services/usuarios.service';
 import { PerfisService } from '../../../perfis/services/perfis.service';
 import { Usuario } from '../../models/usuario.model';
 import { Perfil } from '../../../perfis/models/perfil.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
+import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
+import { AvatarComponent } from '../../../../../shared/components/avatar/avatar.component';
+import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { DrawerComponent } from '../../../../../shared/components/drawer/drawer.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { Ordenacao, ThOrdenavelComponent } from '../../../../../shared/components/th-ordenavel/th-ordenavel.component';
@@ -20,32 +23,44 @@ type ModoDrawer = 'criar' | 'editar';
 @Component({
   selector: 'app-usuarios-lista',
   standalone: true,
-  imports: [FormsModule, SelectModule, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
+  imports: [FormsModule, SelectModule, ListagemPaginadaComponent, AvatarComponent, BtnIconeComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
   templateUrl: './usuarios-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class UsuariosListaComponent implements OnInit {
   carregando = signal(true);
   itens = signal<Usuario[]>([]);
+  totalRegistros = signal(0);
+  paginaAtual = signal(1);
+  totalPaginas = signal(1);
+  tamanhoPagina = signal(10);
   perfisDisponiveis = signal<Perfil[]>([]);
   ordenacaoAtual = signal<Ordenacao | null>(null);
 
-  itensOrdenados = computed(() => {
-    const ordenacao = this.ordenacaoAtual();
-    const lista = [...this.itens()];
-    if (!ordenacao) return lista;
-    const dir = ordenacao.direcao === 'asc' ? 1 : -1;
-    return lista.sort((a, b) => {
-      const va = ordenacao.campo === 'email' ? a.email : ordenacao.campo === 'situacao' ? a.situacao : a.nome;
-      const vb = ordenacao.campo === 'email' ? b.email : ordenacao.campo === 'situacao' ? b.situacao : b.nome;
-      return va.localeCompare(vb) * dir;
-    });
-  });
+  filtroBusca = '';
+  filtroSituacao: number | undefined = undefined;
+  filtroPerfilId: number | undefined = undefined;
+
+  readonly situacoes = [
+    { valor: 1, rotulo: 'Ativo' },
+    { valor: 2, rotulo: 'Inativo' },
+    { valor: 3, rotulo: 'Bloqueado' },
+    { valor: 4, rotulo: 'Pendente' }
+  ];
 
   drawerAberto = signal(false);
   modoDrawer = signal<ModoDrawer>('criar');
   usuarioEmEdicao = signal<Usuario | null>(null);
   salvando = signal(false);
+  enviandoFoto = signal(false);
+  arrastandoFoto = signal(false);
+  fotoAtual = signal<string | null>(null);
+  fotoPendente = signal<File | null>(null);
+  previaFotoPendente = signal<string | null>(null);
+  fotoExibida = computed(() => this.previaFotoPendente() ?? this.fotoAtual());
+
+  private static readonly TIPOS_FOTO = ['image/png', 'image/jpeg', 'image/webp'];
+  private static readonly TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
 
   nome = '';
   email = '';
@@ -70,11 +85,22 @@ export class UsuariosListaComponent implements OnInit {
     });
   }
 
-  carregar() {
+  carregar(pagina = 1) {
     this.carregando.set(true);
-    this.usuariosService.listar().subscribe({
+    const filtro: UsuarioFiltro = {
+      busca: this.filtroBusca.trim() || undefined,
+      situacao: this.filtroSituacao,
+      perfilId: this.filtroPerfilId
+    };
+    this.usuariosService.listar(
+      pagina, this.tamanhoPagina(), filtro,
+      this.ordenacaoAtual()?.campo, this.ordenacaoAtual()?.direcao
+    ).subscribe({
       next: res => {
-        this.itens.set(res.dados ?? []);
+        this.itens.set(res.dados?.dados ?? []);
+        this.totalRegistros.set(res.dados?.totalRegistros ?? 0);
+        this.paginaAtual.set(res.dados?.paginaAtual ?? 1);
+        this.totalPaginas.set(res.dados?.totalPaginas ?? 1);
         this.carregando.set(false);
       },
       error: err => {
@@ -82,6 +108,27 @@ export class UsuariosListaComponent implements OnInit {
         this.carregando.set(false);
       }
     });
+  }
+
+  aplicarFiltros() {
+    this.carregar(1);
+  }
+
+  limparFiltros() {
+    this.filtroBusca = '';
+    this.filtroSituacao = undefined;
+    this.filtroPerfilId = undefined;
+    this.ordenacaoAtual.set(null);
+    this.carregar(1);
+  }
+
+  aoMudarPagina(pagina: number) {
+    this.carregar(pagina);
+  }
+
+  aoMudarTamanhoPagina(tamanho: number) {
+    this.tamanhoPagina.set(tamanho);
+    this.carregar(1);
   }
 
   private carregarVendedores() {
@@ -110,11 +157,14 @@ export class UsuariosListaComponent implements OnInit {
 
   aoOrdenar(ordenacao: Ordenacao) {
     this.ordenacaoAtual.set(ordenacao);
+    this.carregar(1);
   }
 
   abrirCriar() {
     this.modoDrawer.set('criar');
     this.usuarioEmEdicao.set(null);
+    this.limparFotoPendente();
+    this.fotoAtual.set(null);
     this.nome = '';
     this.email = '';
     this.perfilIdsSelecionados = new Set();
@@ -125,6 +175,8 @@ export class UsuariosListaComponent implements OnInit {
   abrirEditar(usuario: Usuario) {
     this.modoDrawer.set('editar');
     this.usuarioEmEdicao.set(usuario);
+    this.limparFotoPendente();
+    this.fotoAtual.set(usuario.fotoUrl ?? null);
     this.nome = usuario.nome;
     this.email = usuario.email;
     this.idVendedor = this.vendedorDoUsuario(usuario.id);
@@ -135,7 +187,79 @@ export class UsuariosListaComponent implements OnInit {
   }
 
   fecharDrawer() {
+    this.limparFotoPendente();
     this.drawerAberto.set(false);
+  }
+
+  aoSelecionarFoto(evento: Event) {
+    const entrada = evento.target as HTMLInputElement;
+    const arquivo = entrada.files?.[0];
+    entrada.value = '';
+    if (arquivo) this.definirFoto(arquivo);
+  }
+
+  aoArrastarSobreFoto(evento: DragEvent) {
+    evento.preventDefault();
+    this.arrastandoFoto.set(true);
+  }
+
+  aoSairDoArrasteFoto() {
+    this.arrastandoFoto.set(false);
+  }
+
+  aoSoltarFoto(evento: DragEvent) {
+    evento.preventDefault();
+    this.arrastandoFoto.set(false);
+    const arquivo = evento.dataTransfer?.files?.[0];
+    if (arquivo) this.definirFoto(arquivo);
+  }
+
+  removerFotoPendente() {
+    this.limparFotoPendente();
+  }
+
+  private definirFoto(arquivo: File) {
+    if (!UsuariosListaComponent.TIPOS_FOTO.includes(arquivo.type)) {
+      this.toast.erro('A foto deve ser PNG, JPEG ou WebP.');
+      return;
+    }
+    if (arquivo.size > UsuariosListaComponent.TAMANHO_MAXIMO_FOTO) {
+      this.toast.erro('A foto deve ter até 2 MB.');
+      return;
+    }
+
+    const usuario = this.usuarioEmEdicao();
+    if (this.modoDrawer() === 'editar' && usuario) {
+      this.enviarFotoDoUsuario(usuario.id, arquivo);
+      return;
+    }
+
+    this.limparFotoPendente();
+    this.fotoPendente.set(arquivo);
+    this.previaFotoPendente.set(URL.createObjectURL(arquivo));
+  }
+
+  private enviarFotoDoUsuario(idUsuario: number, arquivo: File) {
+    this.enviandoFoto.set(true);
+    this.usuariosService.enviarFoto(idUsuario, arquivo).subscribe({
+      next: res => {
+        this.enviandoFoto.set(false);
+        this.fotoAtual.set(res.dados?.fotoUrl ?? null);
+        this.toast.sucesso('Foto atualizada.');
+        this.carregar(this.paginaAtual());
+      },
+      error: err => {
+        this.enviandoFoto.set(false);
+        this.toast.erroServidor(err, 'Não foi possível enviar a foto.');
+      }
+    });
+  }
+
+  private limparFotoPendente() {
+    const previa = this.previaFotoPendente();
+    if (previa) URL.revokeObjectURL(previa);
+    this.fotoPendente.set(null);
+    this.previaFotoPendente.set(null);
   }
 
   alternarPerfil(perfilId: number) {
@@ -167,11 +291,23 @@ export class UsuariosListaComponent implements OnInit {
 
       this.salvando.set(true);
       this.usuariosService.criar({ nome, email, perfilIds: Array.from(this.perfilIdsSelecionados), idVendedor: this.idVendedor || null }).subscribe({
-        next: usuarioCriado => this.finalizar(
-          usuarioCriado.dados!.conviteEnviado === false
+        next: usuarioCriado => {
+          const mensagem = usuarioCriado.dados!.conviteEnviado === false
             ? 'Usuário criado, mas o e-mail de ativação não foi enviado. Use Reenviar convite.'
-            : 'Usuário criado. Enviamos um e-mail para ele ativar a conta.'
-        ),
+            : 'Usuário criado. Enviamos um e-mail para ele ativar a conta.';
+          const foto = this.fotoPendente();
+          if (!foto) {
+            this.finalizar(mensagem);
+            return;
+          }
+          this.usuariosService.enviarFoto(usuarioCriado.dados!.id, foto).subscribe({
+            next: () => this.finalizar(mensagem),
+            error: () => {
+              this.toast.erro('Usuário criado, mas a foto não foi enviada. Edite o usuário e tente de novo.');
+              this.finalizar(mensagem);
+            }
+          });
+        },
         error: err => {
           this.salvando.set(false);
           this.toast.erroServidor(err, 'Não foi possível criar o usuário.');
@@ -218,7 +354,7 @@ export class UsuariosListaComponent implements OnInit {
         this.salvando.set(false);
         this.toast.erroServidor(err, 'Usuário salvo, mas falhou ao atribuir perfis.');
         this.fecharDrawer();
-        this.carregar();
+        this.carregar(this.paginaAtual());
       }
     });
   }
@@ -227,7 +363,7 @@ export class UsuariosListaComponent implements OnInit {
     this.salvando.set(false);
     this.toast.sucesso(mensagemSucesso);
     this.fecharDrawer();
-    this.carregar();
+    this.carregar(this.paginaAtual());
     this.carregarVinculos();
   }
 
@@ -250,7 +386,7 @@ export class UsuariosListaComponent implements OnInit {
     acao.subscribe({
       next: () => {
         this.toast.sucesso(usuario.situacao === 'Bloqueado' ? 'Usuário desbloqueado.' : 'Usuário bloqueado.');
-        this.carregar();
+        this.carregar(this.paginaAtual());
       },
       error: err => this.toast.erroServidor(err, 'Não foi possível alterar o bloqueio do usuário.')
     });

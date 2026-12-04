@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
-import { Resultado } from '../../../../core/models';
+import { Resultado, Paginacao } from '../../../../core/models';
 import { Usuario } from '../models/usuario.model';
-import { UsuarioCriarRequisicao, UsuarioAtualizarRequisicao, AtribuirPerfisRequisicao, VinculoUsuarioVendedor } from '../dtos/usuario.dto';
+import { UsuarioCriarRequisicao, UsuarioAtualizarRequisicao, AtribuirPerfisRequisicao, VinculoUsuarioVendedor, UsuarioFiltro } from '../dtos/usuario.dto';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
@@ -11,8 +11,20 @@ export class UsuariosService {
 
   constructor(private api: ApiService) {}
 
-  listar(): Observable<Resultado<Usuario[]>> {
-    return this.api.get<Usuario[]>(this.endpoint);
+  listar(pagina: number, tamanho: number, filtro: UsuarioFiltro = {}, ordenarPor?: string, direcao?: string): Observable<Resultado<Paginacao<Usuario>>> {
+    return this.api.getPaginado<Usuario>(this.endpoint, { pagina, tamanho }, {
+      busca: filtro.busca || undefined,
+      situacao: filtro.situacao,
+      perfilId: filtro.perfilId,
+      ordenarPor,
+      direcao
+    });
+  }
+
+  enviarFoto(id: number, arquivo: File): Observable<Resultado<{ fotoUrl: string }>> {
+    const formData = new FormData();
+    formData.append('arquivo', arquivo);
+    return this.api.post<{ fotoUrl: string }>(`${this.endpoint}/${id}/foto`, formData);
   }
 
   criar(requisicao: UsuarioCriarRequisicao): Observable<Resultado<Usuario>> {

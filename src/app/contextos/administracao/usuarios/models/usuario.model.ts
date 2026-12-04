@@ -8,5 +8,6 @@ export interface Usuario {
   conviteEnviado?: boolean;
   ultimoAcesso?: string;
   perfis: string[];
+  fotoUrl?: string | null;
   criadoEm: string;
 }

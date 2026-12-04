@@ -19,3 +19,9 @@ export interface UsuarioAtualizarRequisicao {
 export interface AtribuirPerfisRequisicao {
   perfilIds: number[];
 }
+
+export interface UsuarioFiltro {
+  busca?: string;
+  situacao?: number;
+  perfilId?: number;
+}

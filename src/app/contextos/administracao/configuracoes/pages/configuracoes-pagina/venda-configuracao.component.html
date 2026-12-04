@@ -3,15 +3,14 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Comercial e operação'},{label:'Listas de preço'}]" />
 
-    <app-page-header titulo="Listas de preço" subtitulo="A lista Padrão vem do Tiny (fixa); as demais calculam percentual sobre venda ou custo.">
-      <button acoes type="button" (click)="abrirNovaLista()" [disabled]="!podeEditar()"
+    <app-cabecalho-configuracao titulo="Listas de preço" subtitulo="A lista Padrão vem do Tiny (fixa); as demais calculam percentual sobre venda ou custo.">
+      <button type="button" (click)="abrirNovaLista()" [disabled]="!podeEditar()"
               class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all flex items-center gap-1.5">
         <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
         Nova lista
       </button>
-    </app-page-header>
+    </app-cabecalho-configuracao>
 
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-64 animate-pulse" aria-label="Carregando configurações"></div>

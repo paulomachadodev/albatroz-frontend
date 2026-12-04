@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,7 +8,7 @@ import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { AplicativoMeta, ConexaoSocial, SITUACOES_CONEXAO } from '../../models/conexao-meta.model';
 import { WhatsappMetaConexao, apresentarWhatsappMeta } from '../../models/whatsapp-meta.model';
 import { ConexaoMetaService } from '../../services/conexao-meta.service';
@@ -35,7 +34,7 @@ function tomConexaoSocial(situacao: number | undefined): TomBadge {
 
 @Component({
   selector: 'app-configuracao-integracao-meta', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, PageHeaderComponent, AbasMetaComponent, BtnIconeComponent, CampoHintComponent],
+  imports: [ReactiveFormsModule, InputTextModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, AbasMetaComponent, BtnIconeComponent, CampoHintComponent],
   templateUrl: './integracao-meta-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IntegracaoMetaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

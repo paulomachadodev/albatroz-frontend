@@ -1,8 +1,7 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta',rota:'/configuracoes/meta'},{label:'WhatsApp (API oficial)'}]" />
-    <app-page-header titulo="WhatsApp (API oficial)" subtitulo="Conecte o número da loja à API oficial da Meta." />
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-cabecalho-configuracao titulo="WhatsApp (API oficial)" subtitulo="Conecte o número da loja à API oficial da Meta." />
     <app-abas-meta />
 
     <div class="border-b border-slate-200 dark:border-slate-800">
@@ -39,7 +38,7 @@
               <span class="material-symbols-outlined">{{ apresentacao().icone }}</span>
             </span>
             <div class="min-w-0">
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ apresentacao().titulo }}</h2>
+              <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ apresentacao().titulo }}</h2>
               @if (apresentacao().detalhe) { <p class="text-sm text-slate-500 dark:text-slate-400 break-words" [attr.role]="conexao()?.situacao === 2 ? 'alert' : null">{{ apresentacao().detalhe }}</p> }
               @if (conexao()?.validadaEm; as validada) { <p class="text-xs text-slate-500">Última validação em {{ validada | date:'dd/MM/yyyy HH:mm' }}</p> }
             </div>
@@ -74,7 +73,7 @@
             </fieldset>
 
             @if (podeEditar()) {
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center justify-end gap-3">
                 <button type="submit" [disabled]="processando() || form.invalid || !conexao()?.aplicativoConfigurado" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Validar e salvar' }}</button>
                 @if (configurada()) {
                   <button type="button" (click)="testar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm disabled:opacity-50">Testar conexão</button>

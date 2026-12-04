@@ -4,21 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ToastService } from '../../../../../core/feedback/toast.service';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { ProdutosService } from '../../../../produtos/services/produtos.service';
 import { ListaPreco } from '../../../../produtos/models/produto.model';
 import { CriarListaPrecoRequisicao, AtualizarListaPrecoRequisicao } from '../../../../produtos/dtos/produto-requisicao.dto';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-venda', standalone: true, imports: [FormsModule, RouterLink, SelectModule, ToggleSwitchModule, BtnIconeComponent, ListagemPaginadaComponent, ModalComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './venda-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-venda', standalone: true, imports: [FormsModule, SelectModule, ToggleSwitchModule, BtnIconeComponent, ListagemPaginadaComponent, ModalComponent, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './venda-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class VendaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     protected override permissaoEdicao = 'produtos:editar';
     readonly togglePt = PT_TOGGLE;

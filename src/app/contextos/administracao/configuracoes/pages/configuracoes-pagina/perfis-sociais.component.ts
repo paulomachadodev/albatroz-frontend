@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -9,7 +9,7 @@ import { SelectModule } from 'primeng/select';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ConexaoMetaComponent } from './conexao-meta.component';
@@ -20,7 +20,7 @@ import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PerfisSociaisService } from '../../services/perfis-sociais.service';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
-@Component({ selector: 'app-perfis-sociais', standalone: true, imports: [BtnIconeComponent, ToggleSwitchModule, DatePipe, FormsModule, ReactiveFormsModule, RouterLink, SelectModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ListagemPaginadaComponent, ConexaoMetaComponent, AbasMetaComponent], templateUrl: './perfis-sociais.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-perfis-sociais', standalone: true, imports: [BtnIconeComponent, ToggleSwitchModule, DatePipe, FormsModule, ReactiveFormsModule, SelectModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ModalComponent, ListagemPaginadaComponent, ConexaoMetaComponent, AbasMetaComponent], templateUrl: './perfis-sociais.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class PerfisSociaisComponent {
   readonly classeBadge = CLASSE_BADGE;
   readonly selectPt = PERFIL_SELECT_PT;

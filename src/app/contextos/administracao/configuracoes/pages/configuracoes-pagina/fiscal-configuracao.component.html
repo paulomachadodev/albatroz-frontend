@@ -3,9 +3,7 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Fiscal'}]" />
 
-    <app-page-header titulo="Fiscal" subtitulo="Configurações da empresa da sessão.">
-      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
-    </app-page-header>
+    <app-cabecalho-configuracao titulo="Fiscal" subtitulo="Configurações da empresa da sessão." />
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configurações"></div>
@@ -101,7 +99,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-wrap items-center justify-end gap-3">
               <button type="button" (click)="uploadCertificado()" [disabled]="uploadandoCertificado()"
                       class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
                 {{ uploadandoCertificado() ? 'Salvando...' : 'Salvar certificado' }}
@@ -137,7 +135,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-4">
+              <div class="flex flex-wrap items-center justify-end gap-3">
                 <button type="button" (click)="salvarIntegracaoFiscal()" [disabled]="salvandoIntegracaoFiscal()"
                         class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
                   {{ salvandoIntegracaoFiscal() ? 'Salvando...' : 'Salvar regime tributário' }}

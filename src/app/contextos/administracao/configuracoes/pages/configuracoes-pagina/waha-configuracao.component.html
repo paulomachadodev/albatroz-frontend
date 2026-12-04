@@ -1,9 +1,8 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração WAHA (WhatsApp)'}]" />
-    <app-page-header titulo="Integração WAHA (WhatsApp)" subtitulo="Conecte o número da loja ao WhatsApp e escolha para onde as mensagens vão." />
+    <app-cabecalho-configuracao titulo="Integração WAHA (WhatsApp)" subtitulo="Conecte o número da loja ao WhatsApp e escolha para onde as mensagens vão." />
     <div class="flex flex-wrap gap-4">
-      <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
       <a routerLink="/configuracoes/agente-atendimento" class="inline-block text-sm font-semibold text-primary hover:underline">Ligar ou desligar a Albia</a>
     </div>
 
@@ -31,7 +30,7 @@
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-live="polite">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Número conectado</h2>
+              <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Número conectado</h2>
               <span [class]="classeBadge[apresentacao().cor]">{{ apresentacao().titulo }}</span>
             </div>
             @if (!conectado() && apresentacao().detalhe) { <p class="text-sm text-slate-500 dark:text-slate-400 break-words">{{ apresentacao().detalhe }}</p> }
@@ -66,7 +65,7 @@
       @if (aba() === 'recebimento') {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-1">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Para onde o WhatsApp envia as mensagens</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Para onde o WhatsApp envia as mensagens</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">Cada mensagem que chega (ou sai) é entregue neste endereço. Hoje é o fluxo da Albia no n8n.</p>
           </div>
           @if (!configurada()) {
@@ -140,7 +139,7 @@
                 </div>
               </fieldset>
               @if (podeEditar()) {
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center justify-end gap-3">
                   <button type="submit" [disabled]="processando() || formRecebimento.invalid || eventosEscolhidos().length === 0" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Aplicando...' : 'Aplicar no WhatsApp' }}</button>
                   <button type="button" (click)="carregarRecebimento()" [disabled]="processando() || carregandoRecebimento()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Descartar mudanças</button>
                   <p class="text-xs text-slate-500">A conexão reinicia por alguns segundos ao aplicar.</p>
@@ -154,7 +153,7 @@
       @if (aba() === 'avancado' && podeEditar()) {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-1">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Servidor do WhatsApp (WAHA)</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Servidor do WhatsApp (WAHA)</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">Preencha uma vez. A chave nunca é exibida de novo e o ERP testa a conexão ao salvar.</p>
             @if (conexao()?.chaveFinal) { <p class="text-sm text-slate-600 dark:text-slate-300">Chave salva: ••••{{ conexao()?.chaveFinal }}@if (conexao()?.validadaEm) { · validada em {{ conexao()?.validadaEm | date:'dd/MM/yyyy HH:mm' }} }</p> }
           </div>
@@ -182,7 +181,7 @@
                 @if (formAvancado.controls.chaveApi.touched && formAvancado.controls.chaveApi.invalid) { <p class="mt-1 text-xs text-red-600">A chave deve ter de 8 a 128 caracteres, sem espaços.</p> }
               </div>
             </fieldset>
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center justify-end gap-3">
               <button type="submit" [disabled]="processando() || formAvancado.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Validando...' : 'Testar e salvar' }}</button>
             </div>
           </form>

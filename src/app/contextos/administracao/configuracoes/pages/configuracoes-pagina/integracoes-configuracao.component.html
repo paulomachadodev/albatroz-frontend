@@ -3,9 +3,7 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Catálogos e site'}]" />
 
-    <app-page-header titulo="Catálogos e site" subtitulo="Configurações da empresa da sessão.">
-      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
-    </app-page-header>
+    <app-cabecalho-configuracao titulo="Catálogos e site" subtitulo="Configurações da empresa da sessão." />
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configurações"></div>
@@ -109,7 +107,7 @@
           </div>
         </section>
 
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center justify-end gap-3">
           <button type="button" (click)="salvarIntegracoes()" [disabled]="salvandoIntegracoes()"
                   class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
             {{ salvandoIntegracoes() ? 'Salvando...' : 'Salvar' }}

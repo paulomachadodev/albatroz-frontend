@@ -3,9 +3,8 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Consumo de IA'}]" />
 
-    <app-page-header titulo="Consumo de IA" subtitulo="Requisições medidas e custos calculados da empresa atual.">
-      <div acoes class="flex flex-wrap items-center gap-4">
-        <a routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-cabecalho-configuracao titulo="Consumo de IA" subtitulo="Requisições medidas e custos calculados da empresa atual.">
+      <div class="flex flex-wrap items-center gap-4">
         @if (podeExportar()) {
           <button type="button" (click)="exportar()" [disabled]="exportando() || carregando() || !dados()?.habilitado"
                   class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
@@ -13,7 +12,7 @@
           </button>
         }
       </div>
-    </app-page-header>
+    </app-cabecalho-configuracao>
 
     <div class="space-y-3">
       <p class="text-sm text-slate-500 dark:text-slate-400">{{ coberturaTexto() }}</p>

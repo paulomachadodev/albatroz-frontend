@@ -6,13 +6,13 @@ import { ChartData, ChartOptions } from 'chart.js';
 import { ThemeService } from '../../../../../core/theme/theme.service';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { IaConsumoService } from '../../services/ia-consumo.service';
 import { IaConsumo, IaConsumoFiltro, IaConsumoGrupo } from '../../models/ia-consumo.model';
@@ -20,7 +20,7 @@ import { IaConsumo, IaConsumoFiltro, IaConsumoGrupo } from '../../models/ia-cons
 @Component({
   selector: 'app-ia-consumo',
   standalone: true,
-  imports: [ChartModule, DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent],
+  imports: [ChartModule, DatePipe, DecimalPipe, ReactiveFormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ListagemPaginadaComponent],
   templateUrl: './ia-consumo.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })

@@ -5,14 +5,13 @@ import { forkJoin } from 'rxjs';
 import { ConfiguracoesService } from '../../services/configuracoes.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-email', standalone: true, imports: [FormsModule, RouterLink, ToggleSwitchModule, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './email-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-email', standalone: true, imports: [FormsModule, ToggleSwitchModule, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './email-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class EmailConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly toast = inject(ToastService);

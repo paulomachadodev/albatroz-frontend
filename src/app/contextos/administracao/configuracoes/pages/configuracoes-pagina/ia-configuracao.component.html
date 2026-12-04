@@ -3,12 +3,11 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Inteligência artificial'}]" />
 
-    <app-page-header titulo="Inteligência artificial" subtitulo="Gerencie a chave Google e o modelo da empresa atual.">
-      <div acoes class="flex flex-wrap items-center gap-4">
+    <app-cabecalho-configuracao titulo="Inteligência artificial" subtitulo="Gerencie a chave Google e o modelo da empresa atual.">
+      <div class="flex flex-wrap items-center gap-4">
         <a routerLink="/configuracoes/ia/validacoes" class="text-sm font-semibold text-primary hover:underline">Histórico de validações</a>
-        <a routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
       </div>
-    </app-page-header>
+    </app-cabecalho-configuracao>
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configuração de IA"></div>
@@ -58,7 +57,7 @@
 
           <p class="text-sm text-slate-500 dark:text-slate-400">Validar e salvar realiza uma chamada mínima ao Google e pode gerar cobrança. A validação não ocorre ao abrir esta página.</p>
 
-          <div class="flex flex-wrap items-center gap-4">
+          <div class="flex flex-wrap items-center justify-end gap-3">
             @if (podeEditar()) {
               <button type="submit" [disabled]="!disponivel() || processando() || form.invalid"
                       class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">

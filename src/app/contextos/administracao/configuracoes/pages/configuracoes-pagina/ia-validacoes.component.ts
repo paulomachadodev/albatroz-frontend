@@ -2,13 +2,13 @@ import { dataCalendarioLocal, lerDataLocal } from '../../../../../shared/utils/d
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { IaValidacoesService } from '../../services/ia-validacoes.service';
 import { IaValidacoes } from '../../models/ia-validacoes.model';
@@ -16,7 +16,7 @@ import { IaValidacoes } from '../../models/ia-validacoes.model';
 @Component({
   selector: 'app-ia-validacoes',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent],
+  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ListagemPaginadaComponent],
   templateUrl: './ia-validacoes.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })

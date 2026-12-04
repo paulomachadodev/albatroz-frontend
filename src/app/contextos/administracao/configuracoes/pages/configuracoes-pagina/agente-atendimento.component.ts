@@ -1,7 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
@@ -14,7 +13,7 @@ import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/bt
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import {
@@ -34,7 +33,7 @@ const PADRAO_LID = /^\d{5,30}@lid$/i;
 
 @Component({
   selector: 'app-agente-atendimento', standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, ToggleSwitchModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, ListagemPaginadaComponent, CampoHintComponent, BtnIconeComponent, CampoMascaraComponent, AgenteSecoesComponent],
+  imports: [FormsModule, ReactiveFormsModule, DatePipe, InputTextModule, ToggleSwitchModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ModalComponent, ListagemPaginadaComponent, CampoHintComponent, BtnIconeComponent, CampoMascaraComponent, AgenteSecoesComponent],
   templateUrl: './agente-atendimento.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class AgenteAtendimentoComponent extends ConfiguracaoFormularioBase implements OnInit {

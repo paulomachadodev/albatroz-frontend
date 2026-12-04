@@ -3,16 +3,14 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Mercado Livre'}]" />
 
-    <app-page-header titulo="Mercado Livre" subtitulo="Conecte a conta da empresa para buscar fotos e anunciar.">
-      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
-    </app-page-header>
+    <app-cabecalho-configuracao titulo="Mercado Livre" subtitulo="Conecte a conta da empresa para buscar fotos e anunciar." />
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-48 animate-pulse" aria-label="Carregando integração"></div>
     } @else if (erroCarregamento()) {
       <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <p role="alert" class="text-sm text-red-600">Não foi possível carregar a integração agora.</p>
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center justify-end gap-3">
           <button type="button" (click)="tentarNovamente()"
                   class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all">
             Tentar de novo
@@ -31,9 +29,9 @@
           @if (estado()?.conexao; as conexao) {
             <p class="text-sm"><span class="font-semibold text-slate-900 dark:text-slate-100">{{ conexao.nome }}</span> <span class="text-slate-500">· validada em {{ conexao.validadaEm | date:'dd/MM/yyyy HH:mm' }}</span></p>
           } @else if (!estado()?.aplicativoConfigurado) {
-            <p class="text-sm text-slate-500">Cadastre as credenciais do aplicativo para começar.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Cadastre as credenciais do aplicativo para começar.</p>
           } @else {
-            <p class="text-sm text-slate-500">Credenciais salvas. Falta conectar a conta.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Credenciais salvas. Falta conectar a conta.</p>
           }
         </div>
 
@@ -61,7 +59,7 @@
               <p role="alert" class="text-sm text-red-600">Confira o App ID (só números) e a Secret Key (sem espaços).</p>
             }
 
-            <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-wrap items-center justify-end gap-3">
               @if (podeEditar()) {
                 <button type="submit" [disabled]="ocupado() || form.invalid"
                         class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">

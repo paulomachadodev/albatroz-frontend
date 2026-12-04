@@ -3,19 +3,18 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Comercial e operação'},{label:'Metas e vendedores'}]" />
 
-    <app-page-header titulo="Metas e vendedores" subtitulo="Metas mensais da loja e de cada vendedor." />
+    <app-cabecalho-configuracao titulo="Metas e vendedores" subtitulo="Metas mensais da loja e de cada vendedor." />
 
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configurações"></div>
     } @else {
       <fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-8">
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Regra padrão de meta mensal</h2>
-            <p class="text-sm text-slate-500">Usada em todo mês que não tiver um override específico cadastrado abaixo.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Usada em todo mês que não tiver um override específico cadastrado abaixo.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="min-w-0">
@@ -40,10 +39,10 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Meta alternativa (sem histórico)</h2>
-            <p class="text-sm text-slate-500">Usada quando a regra é percentual mas o mês não tem faturamento no ano anterior para comparar (ex: mês novo, sem venda ainda).</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Usada quando a regra é percentual mas o mês não tem faturamento no ano anterior para comparar (ex: mês novo, sem venda ainda).</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="min-w-0">
@@ -53,10 +52,10 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Ticket médio ideal</h2>
-            <p class="text-sm text-slate-500">Mostrado no painel da equipe. Em branco, o sistema calcula: meta da loja dividida pelas vendas previstas no mês.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Mostrado no painel da equipe. Em branco, o sistema calcula: meta da loja dividida pelas vendas previstas no mês.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="min-w-0">
@@ -66,15 +65,15 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Metas por vendedor</h2>
-            <p class="text-sm text-slate-500">Meta mensal individual de cada vendedor. Deixe em branco ou zero para vendedor sem meta.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Meta mensal individual de cada vendedor. Deixe em branco ou zero para vendedor sem meta.</p>
           </div>
           @if (carregandoVendedores()) {
             <div class="h-24 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" aria-label="Carregando vendedores"></div>
           } @else if (vendedoresMetas().length === 0) {
-            <p class="text-sm text-slate-500">Nenhum vendedor encontrado.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Nenhum vendedor encontrado.</p>
           } @else {
             <div class="divide-y divide-slate-100 dark:divide-slate-800">
               @for (vendedor of vendedoresMetas(); track vendedor.id) {
@@ -90,17 +89,17 @@
           }
         </section>
 
-        <div class="flex justify-end">
+        <div class="flex flex-wrap items-center justify-end gap-3">
           <button type="button" (click)="salvarMetas()" [disabled]="salvando()"
                   class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
             {{ salvando() ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Overrides por mês</h2>
-            <p class="text-sm text-slate-500">Meta específica para um mês, sobrescreve a regra padrão só nele.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Meta específica para um mês, sobrescreve a regra padrão só nele.</p>
           </div>
 
           @if (metaOverrides().length > 0) {

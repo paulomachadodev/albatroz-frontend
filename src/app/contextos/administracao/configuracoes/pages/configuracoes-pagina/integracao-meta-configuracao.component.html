@@ -1,8 +1,7 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta'}]" />
-    <app-page-header titulo="Integração Meta" subtitulo="Cadastre o aplicativo Meta uma vez. Facebook, Instagram e WhatsApp usam o mesmo." />
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-cabecalho-configuracao titulo="Integração Meta" subtitulo="Cadastre o aplicativo Meta uma vez. Facebook, Instagram e WhatsApp usam o mesmo." />
     <app-abas-meta />
 
     @if (carregando()) {
@@ -15,7 +14,7 @@
       <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-live="polite">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Dados do aplicativo</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Dados do aplicativo</h2>
             <span [class]="classeBadge[configurado() ? 'verde' : 'amarelo']">{{ configurado() ? 'Cadastrado' : 'Pendente' }}</span>
           </div>
           @if (configurado()) { <p class="text-sm text-slate-500 dark:text-slate-400">App ID {{ aplicativo()?.appId }}</p> }
@@ -38,7 +37,7 @@
             </div>
           </fieldset>
           @if (podeEditar()) {
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center justify-end gap-3">
               <button type="submit" [disabled]="processando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ processando() ? 'Salvando...' : 'Salvar aplicativo' }}</button>
             </div>
           }
@@ -52,7 +51,7 @@
 
       @if (configurado() && conexoes().length > 0) {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Conexões</h2>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Conexões</h2>
           <ul class="divide-y divide-slate-200 dark:divide-slate-800">
             @for (conexao of conexoes(); track conexao.rota) {
               <li class="flex flex-wrap items-center justify-between gap-3 py-3">

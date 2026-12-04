@@ -3,20 +3,20 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Identidade da marca'}]" />
 
-    <app-page-header titulo="Identidade da marca" subtitulo="Contexto e identidade visual da empresa atual.">
-      <button acoes type="button" (click)="carregar()" [disabled]="carregando() || salvando() || !acessoValido()"
+    <app-cabecalho-configuracao titulo="Identidade da marca" subtitulo="Contexto e identidade visual da empresa atual.">
+      <button type="button" (click)="carregar()" [disabled]="carregando() || salvando() || !acessoValido()"
               class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Atualizar</button>
-    </app-page-header>
+    </app-cabecalho-configuracao>
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando identidade"></div>
     } @else if (dados(); as identidade) {
       @if (!identidade.habilitado) {
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
           <p role="status" class="text-sm text-slate-500">Configuração de identidade da marca indisponível.</p>
         </section>
       } @else {
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex flex-col sm:flex-row gap-6 items-start" aria-label="Referências do cadastro da empresa">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col sm:flex-row gap-6 items-start" aria-label="Referências do cadastro da empresa">
           @if (logoSeguro(identidade.logoUrl); as logo) {
             <img [src]="logo" alt="Logotipo cadastrado da empresa atual" class="w-28 h-24 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-white" referrerpolicy="no-referrer" />
           }
@@ -46,7 +46,7 @@
         <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-8">
           <fieldset [disabled]="salvando() || !podeEditar()" class="min-w-0 space-y-8">
 
-            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6" aria-labelledby="marca-contexto-titulo">
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-labelledby="marca-contexto-titulo">
               <h2 id="marca-contexto-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Contexto da marca</h2>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="min-w-0">
@@ -101,7 +101,7 @@
               <p class="text-xs text-slate-500">Segmentos, públicos e regiões: até 20 itens por lista, de até 120 caracteres cada, sem repetição. Use uma linha por item.</p>
             </section>
 
-            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6" aria-labelledby="marca-comunicacao-titulo">
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-labelledby="marca-comunicacao-titulo">
               <h2 id="marca-comunicacao-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Comunicação</h2>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="min-w-0">
@@ -139,10 +139,10 @@
               </div>
             </section>
 
-            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6" aria-labelledby="marca-visual-titulo">
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-labelledby="marca-visual-titulo">
               <div class="space-y-2">
                 <h2 id="marca-visual-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Identidade visual</h2>
-                <p class="text-sm text-slate-500">Preencha as cores conhecidas ou deixe em branco. Use o formato #RRGGBB.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Preencha as cores conhecidas ou deixe em branco. Use o formato #RRGGBB.</p>
               </div>
               <div formGroupName="cores" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 @for (cor of cores; track cor.campo) {
@@ -175,7 +175,7 @@
             <p role="alert" class="text-sm text-red-600">Revise o nome, o idioma, o fuso e as cores no formato #RRGGBB, além dos limites de texto.</p>
           }
           @if (podeEditar()) {
-            <div class="flex justify-end">
+            <div class="flex flex-wrap items-center justify-end gap-3">
               <button type="submit" [disabled]="salvando() || form.invalid || !disponivel() || precisaAtualizar()"
                       class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ salvando() ? 'Salvando...' : 'Salvar identidade' }}</button>
             </div>

@@ -1,0 +1,6 @@
+<app-page-header [titulo]="titulo()" [subtitulo]="subtitulo()">
+  <div acoes class="flex flex-wrap items-center justify-end gap-4">
+    <a routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <ng-content></ng-content>
+  </div>
+</app-page-header>

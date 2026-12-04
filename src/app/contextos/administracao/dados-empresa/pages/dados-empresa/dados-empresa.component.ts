@@ -1,12 +1,11 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { SelectModule } from 'primeng/select';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { DadosEmpresaService } from '../../services/dados-empresa.service';
 import { DadosEmpresa, SubstitutoTributario } from '../../models/dados-empresa.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
@@ -16,7 +15,7 @@ import { CampoMascaraComponent } from '../../../../../shared/components/campo-ma
 @Component({
   selector: 'app-dados-empresa',
   standalone: true,
-  imports: [BtnIconeComponent, CampoMascaraComponent, FormsModule, RouterLink, SelectModule, ToggleSwitchModule, PageHeaderComponent, BreadcrumbComponent],
+  imports: [BtnIconeComponent, CampoMascaraComponent, FormsModule, SelectModule, ToggleSwitchModule, CabecalhoConfiguracaoComponent, BreadcrumbComponent],
   templateUrl: './dados-empresa.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })

@@ -11,7 +11,7 @@ import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { WhatsappMetaConexao, apresentarWhatsappMeta } from '../../models/whatsapp-meta.model';
 import { normalizarTelefoneBloqueio } from '../../models/waha.model';
 import { WhatsappMetaService } from '../../services/whatsapp-meta.service';
@@ -27,7 +27,7 @@ const PADRAO_SEM_ESPACO = /^\S+$/;
 
 @Component({
   selector: 'app-configuracao-whatsapp-meta', standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent, AbasMetaComponent, WhatsappMetaSaudeComponent, WhatsappMetaWebhookComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ModalComponent, CampoMascaraComponent, AbasMetaComponent, WhatsappMetaSaudeComponent, WhatsappMetaWebhookComponent],
   templateUrl: './whatsapp-meta-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class WhatsappMetaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

@@ -6,13 +6,12 @@ import { ConfiguracoesService } from '../../services/configuracoes.service';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { environment } from '../../../../../../environments/environment';
 import { ToastService } from '../../../../../core/feedback/toast.service';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-integracoes', standalone: true, imports: [FormsModule, RouterLink, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './integracoes-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-integracoes', standalone: true, imports: [FormsModule, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './integracoes-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class IntegracoesConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly auth = inject(AuthService);

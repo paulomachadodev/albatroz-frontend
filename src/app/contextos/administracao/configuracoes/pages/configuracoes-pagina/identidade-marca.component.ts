@@ -9,7 +9,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { IdentidadeMarca } from '../../models/identidade-marca.model';
 import { IdentidadeMarcaService } from '../../services/identidade-marca.service';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
@@ -24,7 +24,7 @@ function validarIdiomaMarca(controle: AbstractControl): { idioma: true } | null 
 
 @Component({
   selector: 'app-identidade-marca', standalone: true,
-  imports: [AjudaCampoComponent, DatePipe, ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, PageHeaderComponent],
+  imports: [AjudaCampoComponent, DatePipe, ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent],
   templateUrl: './identidade-marca.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IdentidadeMarcaComponent extends ConfiguracaoFormularioBase {

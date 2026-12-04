@@ -3,9 +3,7 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Banco de imagens'}]" />
 
-    <app-page-header titulo="Banco de imagens" subtitulo="Chave do Unsplash para os fundos das artes de marketing.">
-      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
-    </app-page-header>
+    <app-cabecalho-configuracao titulo="Banco de imagens" subtitulo="Chave do Unsplash para os fundos das artes de marketing." />
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configuração do banco de imagens"></div>
@@ -53,7 +51,7 @@
             </div>
           </fieldset>
 
-          <div class="flex flex-wrap items-center gap-4">
+          <div class="flex flex-wrap items-center justify-end gap-3">
             @if (podeEditar()) {
               <button type="submit" [disabled]="!disponivel() || processando() || form.invalid"
                       class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">

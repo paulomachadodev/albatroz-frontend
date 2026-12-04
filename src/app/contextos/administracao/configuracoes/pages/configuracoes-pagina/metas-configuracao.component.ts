@@ -5,11 +5,10 @@ import { ConfiguracoesService } from '../../services/configuracoes.service';
 import { VendedoresService } from '../../services/vendedores.service';
 import { Configuracao } from '../../models/configuracao.model';
 import { ToastService } from '../../../../../core/feedback/toast.service';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { SelectModule } from 'primeng/select';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { RouterLink } from '@angular/router';
 import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MoedaPipe } from '../../../../../shared/pipes/formatacao.pipes';
@@ -32,7 +31,7 @@ interface VendedorMeta {
     vendaRecente: boolean;
     meta: number;
 }
-@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, RouterLink, SelectModule, BtnIconeComponent, MoedaPipe, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, PageHeaderComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, SelectModule, BtnIconeComponent, MoedaPipe, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     readonly selectPt = PERFIL_SELECT_PT;
     readonly modosMeta = [{ valor: 'valor', rotulo: 'Valor fixo' }, { valor: 'percentual', rotulo: 'Percentual sobre ano anterior' }];

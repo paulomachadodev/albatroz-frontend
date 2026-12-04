@@ -6,12 +6,11 @@ import { EmpresaCertificado, EmpresaIntegracao } from '../../models/configuracao
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-fiscal', standalone: true, imports: [FormsModule, RouterLink, ToggleSwitchModule, BreadcrumbComponent, PageHeaderComponent], templateUrl: './fiscal-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-fiscal', standalone: true, imports: [FormsModule, ToggleSwitchModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './fiscal-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class FiscalConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly toast = inject(ToastService);

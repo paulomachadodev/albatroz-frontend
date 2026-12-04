@@ -1,12 +1,11 @@
 <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
   <div class="w-full space-y-8">
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Integração Meta',rota:'/configuracoes/meta'},{label:'Facebook e Instagram'}]" />
-    <app-page-header titulo="Facebook e Instagram" subtitulo="Conecte as contas e cadastre os perfis usados no planejamento.">
+    <app-cabecalho-configuracao titulo="Facebook e Instagram" subtitulo="Conecte as contas e cadastre os perfis usados no planejamento.">
       @if (habilitado() && podeCriar()) {
-        <button acoes type="button" (click)="abrir()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Cadastrar perfil</button>
+        <button type="button" (click)="abrir()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Cadastrar perfil</button>
       }
-    </app-page-header>
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    </app-cabecalho-configuracao>
     <app-abas-meta />
 
     <app-conexao-meta />

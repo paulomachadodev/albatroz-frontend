@@ -13,7 +13,7 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import {
   EVENTOS_WAHA, MOTOR_WAHA, MotorWaha, POLITICAS_WAHA, SITUACAO_WAHA, WahaConexao, WahaRecebimento, WahaStatus,
@@ -33,7 +33,7 @@ const TICKS_QR = 3;
 
 @Component({
   selector: 'app-configuracao-waha', standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, ToggleSwitchModule, BreadcrumbComponent, PageHeaderComponent, ModalComponent, CampoMascaraComponent, CampoHintComponent],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, DatePipe, InputTextModule, ToggleSwitchModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ModalComponent, CampoMascaraComponent, CampoHintComponent],
   templateUrl: './waha-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class WahaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {

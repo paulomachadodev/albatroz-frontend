@@ -3,15 +3,13 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Dados da empresa'}]" />
 
-    <app-page-header titulo="Dados da empresa" subtitulo="Informações cadastrais usadas nas notas fiscais, pedidos e propostas." />
-
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-cabecalho-configuracao titulo="Dados da empresa" subtitulo="Informações cadastrais usadas nas notas fiscais, pedidos e propostas." />
 
     @if (carregando() || !empresa) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando dados da empresa"></div>
     } @else {
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Identificação</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="min-w-0">
@@ -74,7 +72,7 @@
         </div>
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Endereço</h2>
         <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
           <div class="min-w-0 md:col-span-4">
@@ -118,7 +116,7 @@
         </div>
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Contato da empresa</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="min-w-0">
@@ -146,7 +144,7 @@
         </div>
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Inscrições estaduais dos substitutos tributários</h2>
           <button type="button" (click)="adicionarSubstituto()"
@@ -157,7 +155,7 @@
         </div>
 
         @if (substitutos.length === 0) {
-          <p class="text-sm text-slate-500">Nenhuma inscrição cadastrada.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Nenhuma inscrição cadastrada.</p>
         }
 
         @for (substituto of substitutos; track $index) {
@@ -178,10 +176,10 @@
         }
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <div class="space-y-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Logo da empresa</h2>
-          <p class="text-sm text-slate-500">O logo é exibido nas notas fiscais, pedidos, propostas e outros documentos. O arquivo não deve ultrapassar 2 MB.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">O logo é exibido nas notas fiscais, pedidos, propostas e outros documentos. O arquivo não deve ultrapassar 2 MB.</p>
         </div>
         <div class="flex flex-wrap items-center gap-6">
           <div class="size-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
@@ -200,10 +198,10 @@
         </div>
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <div class="space-y-2">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Preferências de contato</h2>
-          <p class="text-sm text-slate-500">Será a forma de contato preferencial para falarmos com você.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Será a forma de contato preferencial para falarmos com você.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="min-w-0">
@@ -218,7 +216,7 @@
         </div>
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Pessoa administradora da empresa</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="min-w-0">
@@ -238,7 +236,7 @@
         </div>
       </section>
 
-      <div class="flex justify-end">
+      <div class="flex flex-wrap items-center justify-end gap-3">
         <button type="button" (click)="salvar()" [disabled]="salvando()"
                 class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
           {{ salvando() ? 'Salvando...' : 'Salvar' }}

@@ -1,6 +1,6 @@
 <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-6" aria-labelledby="meta-titulo">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 id="meta-titulo" class="text-lg font-bold text-slate-900 dark:text-white">Conexão com a Meta</h2>
+    <h2 id="meta-titulo" class="text-base font-bold text-slate-900 dark:text-slate-100">Conexão com a Meta</h2>
     @if (!carregando() && habilitado()) {
       <span [class]="classeBadge[tomSituacao()]">{{ conexao() ? situacoes[conexao()!.situacao] : 'Não conectado' }}</span>
     }
@@ -25,7 +25,7 @@
       @if (form.invalid && form.touched) {
         <p role="alert" class="text-sm text-red-600">Confira o App ID (só números) e o App Secret (sem espaços).</p>
       }
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-end gap-3">
         @if (podeEditar()) {
           <button type="submit" [disabled]="ocupado() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">Salvar</button>
         }
@@ -76,7 +76,7 @@
             <span class="text-slate-900 dark:text-slate-100">{{ tipos[ativo.tipo] }} · {{ ativo.nome }}@if (ativo.usuario) { <span class="text-slate-500"> (&#64;{{ ativo.usuario }})</span> }</span>
           </label>
         } @empty {
-          <p class="text-sm text-slate-500">Nenhuma Página ou Instagram profissional encontrado. Confirme que a conta administra a Página e que o Instagram é profissional e está vinculado a ela.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Nenhuma Página ou Instagram profissional encontrado. Confirme que a conta administra a Página e que o Instagram é profissional e está vinculado a ela.</p>
         }
       </fieldset>
       <div class="flex flex-wrap items-center gap-4">

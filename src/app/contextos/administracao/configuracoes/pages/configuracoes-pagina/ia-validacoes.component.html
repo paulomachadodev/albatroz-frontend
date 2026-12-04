@@ -3,9 +3,7 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Histórico de validações Google'}]" />
 
-    <app-page-header titulo="Histórico de validações Google" subtitulo="Tentativas de validação de credenciais da empresa atual e tokens informados pelo Google.">
-      <a acoes routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
-    </app-page-header>
+    <app-cabecalho-configuracao titulo="Histórico de validações Google" subtitulo="Tentativas de validação de credenciais da empresa atual e tokens informados pelo Google." />
 
     <div class="space-y-3">
       <p class="text-sm text-slate-500 dark:text-slate-400">Este histórico cobre somente as validações da chave Google.</p>

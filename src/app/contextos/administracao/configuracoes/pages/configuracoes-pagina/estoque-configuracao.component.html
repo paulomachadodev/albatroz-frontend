@@ -3,18 +3,17 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Comercial e operação'},{label:'Parâmetros de estoque'}]" />
 
-    <app-page-header titulo="Parâmetros de estoque" subtitulo="Configurações da empresa da sessão." />
+    <app-cabecalho-configuracao titulo="Parâmetros de estoque" subtitulo="Configurações da empresa da sessão." />
 
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
 
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-64 animate-pulse" aria-label="Carregando configurações"></div>
     } @else {
       <fieldset [disabled]="!podeEditar()" class="min-w-0">
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Meta diária de contagem</h2>
-            <p class="text-sm text-slate-500">Quantos produtos a equipe deve contar por dia, em média. Usado no card do dashboard para acompanhar se a rotina de contagem está em dia. Ajuste com calma — melhor uma meta baixa cumprida todo dia do que uma alta que ninguém segue.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Quantos produtos a equipe deve contar por dia, em média. Usado no card do dashboard para acompanhar se a rotina de contagem está em dia. Ajuste com calma — melhor uma meta baixa cumprida todo dia do que uma alta que ninguém segue.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="min-w-0">
@@ -23,7 +22,7 @@
                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
           </div>
-          <div class="flex justify-end">
+          <div class="flex flex-wrap items-center justify-end gap-3">
             <button type="button" (click)="salvarMetaContagem()" [disabled]="salvandoMetaContagem()"
                     class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
               {{ salvandoMetaContagem() ? 'Salvando...' : 'Salvar' }}

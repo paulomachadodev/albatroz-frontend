@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, finalize, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
@@ -11,7 +11,7 @@ import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
@@ -31,7 +31,7 @@ function inteiroOpcional(controle: AbstractControl): { inteiro: true } | null {
 
 @Component({
   selector: 'app-ia-limites', standalone: true,
-  imports: [BtnIconeComponent, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, RouterLink, CampoHintComponent, CampoMoedaComponent, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent, ModalComponent],
+  imports: [BtnIconeComponent, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, CampoHintComponent, CampoMoedaComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ListagemPaginadaComponent, ModalComponent],
   templateUrl: './ia-limites.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IaLimitesComponent extends ConfiguracaoFormularioBase {

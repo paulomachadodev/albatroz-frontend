@@ -3,15 +3,14 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Limites de IA'}]" />
 
-    <app-page-header titulo="Limites de IA" subtitulo="Orçamento, reservas e alertas da empresa atual.">
-      <div acoes class="flex flex-wrap items-center gap-4">
-        <a routerLink="/configuracoes" class="text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
+    <app-cabecalho-configuracao titulo="Limites de IA" subtitulo="Orçamento, reservas e alertas da empresa atual.">
+      <div class="flex flex-wrap items-center gap-4">
         <button type="button" (click)="carregar()" [disabled]="carregando() || processando() || alterado()"
                 class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
           Atualizar
         </button>
       </div>
-    </app-page-header>
+    </app-cabecalho-configuracao>
 
     @if (carregando()) {
       <div class="h-96 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" aria-label="Carregando limites"></div>
@@ -115,7 +114,7 @@
           }
 
           @if (podeEditar()) {
-            <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-wrap items-center justify-end gap-3">
               <button type="submit" [disabled]="processando() || form.invalid || !disponivel()"
                       class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
                 {{ processando() ? 'Processando...' : 'Salvar limites' }}

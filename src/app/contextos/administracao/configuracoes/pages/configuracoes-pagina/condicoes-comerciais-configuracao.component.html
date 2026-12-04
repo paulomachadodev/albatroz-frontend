@@ -3,9 +3,8 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Comercial e operação'},{label:'Condições comerciais'}]" />
 
-    <app-page-header titulo="Condições comerciais" subtitulo="Parâmetros de parcelamento e desconto da cotação de lista escolar." />
+    <app-cabecalho-configuracao titulo="Condições comerciais" subtitulo="Parâmetros de parcelamento e desconto da cotação de lista escolar." />
 
-    <a routerLink="/configuracoes" class="inline-block text-sm font-semibold text-primary hover:underline">Voltar às configurações</a>
 
     @if (carregando() || carregandoCondicoesComerciais()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando configurações"></div>
@@ -18,7 +17,7 @@
           </p>
         }
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Parcelamento e descontos</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="min-w-0">
@@ -51,7 +50,7 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Textos do orçamento</h2>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="min-w-0">
@@ -94,10 +93,10 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Itens sem desconto no Pix ou dinheiro</h2>
-            <p class="text-sm text-slate-500">Vale para o desconto padrão e para o de escola parceira. O aviso aparece no PDF e no site das listas.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Vale para o desconto padrão e para o de escola parceira. O aviso aparece no PDF e no site das listas.</p>
           </div>
           <div class="space-y-4">
             <label class="flex items-start gap-3 cursor-pointer">
@@ -117,7 +116,7 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Ano letivo no site</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="min-w-0">
@@ -128,10 +127,10 @@
           </div>
         </section>
 
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Reconferência automática das listas liberadas</h2>
-            <p class="text-sm text-slate-500">Roda a cada hora. Com as chaves desligadas, a lista continua no site mesmo que o preço ou o estoque de um produto mude (o PDF e o site já avisam isso ao cliente). Ligadas, o preço alterado atualiza a lista e gera um PDF novo sozinho, e a falta de estoque só deixa um aviso para você trocar o produto. A lista nunca sai do site.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Roda a cada hora. Com as chaves desligadas, a lista continua no site mesmo que o preço ou o estoque de um produto mude (o PDF e o site já avisam isso ao cliente). Ligadas, o preço alterado atualiza a lista e gera um PDF novo sozinho, e a falta de estoque só deixa um aviso para você trocar o produto. A lista nunca sai do site.</p>
           </div>
           <div class="space-y-4">
             <label class="flex items-start gap-3 cursor-pointer">
@@ -151,7 +150,7 @@
           </div>
         </section>
 
-        <div class="flex justify-end">
+        <div class="flex flex-wrap items-center justify-end gap-3">
           <button type="button" (click)="salvarCondicoesComerciais()" [disabled]="salvandoCondicoesComerciais()"
                   class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
             {{ salvandoCondicoesComerciais() ? 'Salvando...' : 'Salvar' }}

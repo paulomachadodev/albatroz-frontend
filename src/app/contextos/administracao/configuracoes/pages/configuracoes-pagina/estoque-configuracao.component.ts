@@ -3,12 +3,11 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfiguracoesService } from '../../services/configuracoes.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-estoque', standalone: true, imports: [FormsModule, RouterLink, BreadcrumbComponent, PageHeaderComponent], templateUrl: './estoque-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-estoque', standalone: true, imports: [FormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './estoque-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class EstoqueConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly toast = inject(ToastService);

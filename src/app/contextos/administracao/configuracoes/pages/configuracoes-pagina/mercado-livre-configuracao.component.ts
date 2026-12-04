@@ -2,13 +2,13 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import {
   MercadoLivreEstado, SITUACAO_CONEXAO_MARKETPLACE_CONECTADA, SITUACOES_CONEXAO_MARKETPLACE, URL_AUTORIZACAO_MERCADO_LIVRE
 } from '../../models/mercado-livre.model';
@@ -18,7 +18,7 @@ import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 @Component({
   selector: 'app-configuracao-mercado-livre',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, BreadcrumbComponent, PageHeaderComponent],
+  imports: [DatePipe, ReactiveFormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent],
   templateUrl: './mercado-livre-configuracao.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })

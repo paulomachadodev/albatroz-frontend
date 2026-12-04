@@ -25,6 +25,8 @@ import { ThOrdenavelComponent, Ordenacao } from '../../../../../shared/component
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 
+const ORDENACAO_INICIAL: Ordenacao = { campo: 'ultimaMensagem', direcao: 'desc' };
+
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 const STATUS_CLASSES: Record<AtendimentoWhatsappStatus, string> = {
@@ -87,9 +89,9 @@ export class AtendimentosDashboardComponent implements OnInit {
   anoAtual = new Date().getFullYear();
   mesAtual = new Date().getMonth() + 1;
   anoMensal = this.anoAtual;
-  filtro: AtendimentoWhatsappFiltro = this.filtroDeHoje();
+  filtro: AtendimentoWhatsappFiltro = this.filtroDoMes();
 
-  ordenacaoAtual = signal<Ordenacao | null>(null);
+  ordenacaoAtual = signal<Ordenacao | null>({ ...ORDENACAO_INICIAL });
 
   // Gráfico diário
   diario = signal<AtendimentoWhatsappDiario[]>([]);
@@ -168,8 +170,8 @@ export class AtendimentosDashboardComponent implements OnInit {
   }
 
   verListasAguardando() {
-    this.filtro = { tipo: 'lista_pendente' };
-    this.ordenacaoAtual.set(null);
+    this.filtro = { tipo: 'lista_pendente', ordenarPor: ORDENACAO_INICIAL.campo, direcao: ORDENACAO_INICIAL.direcao };
+    this.ordenacaoAtual.set({ ...ORDENACAO_INICIAL });
     this.carregar(1);
   }
 
@@ -208,16 +210,22 @@ export class AtendimentosDashboardComponent implements OnInit {
   }
 
   limparFiltros() {
-    this.filtro = this.filtroDeHoje();
-    this.ordenacaoAtual.set(null);
+    this.filtro = this.filtroDoMes();
+    this.ordenacaoAtual.set({ ...ORDENACAO_INICIAL });
     this.carregar(1);
   }
 
-  private filtroDeHoje(): AtendimentoWhatsappFiltro {
-    const agora = new Date();
+  private filtroDoMes(): AtendimentoWhatsappFiltro {
     const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
-    const hoje = `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
-    return { de: hoje, ate: hoje, contagem: SituacaoContagemAtendimento.Atendimento };
+    const ultimoDia = new Date(this.anoAtual, this.mesAtual, 0).getDate();
+    const prefixo = `${this.anoAtual}-${doisDigitos(this.mesAtual)}`;
+    return {
+      de: `${prefixo}-01`,
+      ate: `${prefixo}-${doisDigitos(ultimoDia)}`,
+      contagem: SituacaoContagemAtendimento.Atendimento,
+      ordenarPor: ORDENACAO_INICIAL.campo,
+      direcao: ORDENACAO_INICIAL.direcao
+    };
   }
 
   aoMudarPagina(pagina: number) {

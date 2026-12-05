@@ -125,10 +125,10 @@
         <label for="perfil-identificador" class="text-xs font-semibold text-slate-500">Identificador público</label>
         <input id="perfil-identificador" formControlName="identificador" maxlength="160" placeholder="@perfil" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
       </div>
-      <label class="flex items-center gap-3 text-sm">
+      <div class="flex items-center gap-3 text-sm">
         <p-toggleswitch formControlName="ativo" inputId="perfil-ativo" [unstyled]="true" [pt]="togglePt" />
-        Ativo para planejamento
-      </label>
+        <label for="perfil-ativo" class="cursor-pointer">Ativo para planejamento</label>
+      </div>
     </fieldset>
     @if (form.invalid && form.touched) { <p role="alert" class="text-sm text-red-600">Informe nome e identificador válidos, sem espaços ou URL.</p> }
   </form>

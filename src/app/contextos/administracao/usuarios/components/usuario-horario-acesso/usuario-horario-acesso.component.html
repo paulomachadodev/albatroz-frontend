@@ -4,10 +4,10 @@
   } @else if (carregando()) {
     <div class="h-16 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse" aria-label="Carregando horário de acesso"></div>
   } @else {
-    <label class="flex items-start gap-3" [class.cursor-pointer]="!bloqueado()">
-      <p-toggleswitch class="shrink-0" [ngModel]="restringir()" (ngModelChange)="alterarRestricao($event)" [disabled]="bloqueado()" ariaLabel="Restringir acesso por horário" [unstyled]="true" [pt]="togglePt" />
-      <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Restringir acesso por horário</span>
-    </label>
+    <div class="flex items-start gap-3">
+      <p-toggleswitch inputId="restringir-horario" class="shrink-0" [ngModel]="restringir()" (ngModelChange)="alterarRestricao($event)" [disabled]="bloqueado()" ariaLabel="Restringir acesso por horário" [unstyled]="true" [pt]="togglePt" />
+      <label for="restringir-horario" class="text-sm font-semibold text-slate-700 dark:text-slate-200" [class.cursor-pointer]="!bloqueado()">Restringir acesso por horário</label>
+    </div>
 
     @if (bloqueado()) {
       <p role="status" class="text-xs text-amber-700 dark:text-amber-300">

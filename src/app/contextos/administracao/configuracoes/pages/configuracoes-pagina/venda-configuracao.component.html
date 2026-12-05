@@ -87,10 +87,10 @@
           </div>
         </div>
         @if (listaEditandoId) {
-          <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
-            <p-toggleswitch [(ngModel)]="formLista.ativo" ariaLabel="Lista ativa" [unstyled]="true" [pt]="togglePt" />
-            Lista ativa
-          </label>
+          <div class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+            <p-toggleswitch inputId="lista-ativa" [(ngModel)]="formLista.ativo" ariaLabel="Lista ativa" [unstyled]="true" [pt]="togglePt" />
+            <label for="lista-ativa" class="cursor-pointer">Lista ativa</label>
+          </div>
         }
       </fieldset>
       <div modalRodape>

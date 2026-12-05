@@ -95,10 +95,10 @@
                 <div class="space-y-3">
                   <h3 class="text-sm font-bold text-slate-900 dark:text-white">O que enviar</h3>
                   @for (evento of eventosDisponiveis; track evento.valor) {
-                    <label class="flex items-start gap-3 text-sm cursor-pointer">
-                      <p-toggleswitch class="shrink-0" [ngModel]="eventosEscolhidos().includes(evento.valor)" [ngModelOptions]="{ standalone: true }" [disabled]="destinoDoServidor()" (onChange)="alternarEvento(evento.valor, $event.checked)" [ariaLabel]="evento.nome" [unstyled]="true" [pt]="togglePt" />
-                      <span><span class="font-semibold text-slate-900 dark:text-slate-100">{{ evento.nome }}</span><span class="block text-xs text-slate-500">{{ evento.ajuda }}</span></span>
-                    </label>
+                    <div class="flex items-start gap-3 text-sm">
+                      <p-toggleswitch [inputId]="'waha-evento-' + evento.valor" class="shrink-0" [ngModel]="eventosEscolhidos().includes(evento.valor)" [ngModelOptions]="{ standalone: true }" [disabled]="destinoDoServidor()" (onChange)="alternarEvento(evento.valor, $event.checked)" [ariaLabel]="evento.nome" [unstyled]="true" [pt]="togglePt" />
+                      <label [for]="'waha-evento-' + evento.valor" class="cursor-pointer"><span class="font-semibold text-slate-900 dark:text-slate-100">{{ evento.nome }}</span><span class="block text-xs text-slate-500">{{ evento.ajuda }}</span></label>
+                    </div>
                   }
                 </div>
 
@@ -107,10 +107,10 @@
                     O que ignorar
                     <app-campo-hint texto="Ligado significa que o WhatsApp não envia esse tipo de mensagem para o destino." />
                   </h3>
-                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarGrupos()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarGrupos, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Conversas em grupo</label>
-                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarStatus()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarStatus, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Status (stories)</label>
-                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarCanais()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarCanais, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Canais</label>
-                  <label class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch [ngModel]="ignorarBroadcast()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarBroadcast, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" />Listas de transmissão</label>
+                  <div class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch inputId="waha-ignorar-grupos" [ngModel]="ignorarGrupos()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarGrupos, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" /><label for="waha-ignorar-grupos" class="cursor-pointer">Conversas em grupo</label></div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch inputId="waha-ignorar-status" [ngModel]="ignorarStatus()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarStatus, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" /><label for="waha-ignorar-status" class="cursor-pointer">Status (stories)</label></div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch inputId="waha-ignorar-canais" [ngModel]="ignorarCanais()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarCanais, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" /><label for="waha-ignorar-canais" class="cursor-pointer">Canais</label></div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"><p-toggleswitch inputId="waha-ignorar-broadcast" [ngModel]="ignorarBroadcast()" [ngModelOptions]="{ standalone: true }" (onChange)="alterarIgnorar(ignorarBroadcast, $event.checked)" [disabled]="!podeEditar() || processando()" [unstyled]="true" [pt]="togglePt" /><label for="waha-ignorar-broadcast" class="cursor-pointer">Listas de transmissão</label></div>
                 </div>
 
                 <div class="space-y-3">

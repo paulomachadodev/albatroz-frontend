@@ -11,7 +11,7 @@ import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
-import { PT_TOGGLE_SELECIONAR } from '../../../../balanco/utils/pt-toggle-selecionar.util';
+import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { ConfiguracaoFormularioBase } from '../../../configuracoes/pages/configuracoes-pagina/configuracao-formulario.base';
 
 export interface LinhaPermissao {
@@ -61,7 +61,7 @@ export class PerfilEditorComponent extends ConfiguracaoFormularioBase implements
   readonly novo = this.idPerfil === null;
   protected override permissaoEdicao = this.novo ? 'perfis:criar' : 'perfis:editar';
 
-  readonly togglePt = PT_TOGGLE_SELECIONAR;
+  readonly togglePt = PT_TOGGLE;
   readonly selectPt = PERFIL_SELECT_PT;
 
   readonly carregando = signal(true);
@@ -114,6 +114,10 @@ export class PerfilEditorComponent extends ConfiguracaoFormularioBase implements
 
   grupoMarcado(grupo: GrupoPermissao): boolean {
     return grupo.linhas.every(linha => this.linhaMarcada(linha));
+  }
+
+  somenteVisualizacao(grupo: GrupoPermissao): boolean {
+    return grupo.linhas.every(linha => linha.permissoes.length === 1 && linha.permissoes[0].acao === 'ler');
   }
 
   alternarPermissao(linha: LinhaPermissao, permissao: Permissao, marcar: boolean): void {

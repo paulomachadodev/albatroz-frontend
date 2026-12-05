@@ -55,6 +55,7 @@ Pendência de organização: mover `PT_TOGGLE_SELECIONAR` e `PT_SELECT_CATEGORIA
 ## Anti-padrões que já aconteceram
 - `p-multiSelect` com o `[pt]` do `p-select`: campo truncado e "empty" na tela.
 - Botões em linha criados do zero no lugar do seletor múltiplo padrão.
+- `<label>` envolvendo `p-toggleswitch`: o clique no interruptor alterna duas vezes e parece que não funciona (2026-12-05). Usar o toggle com `inputId` e um `<label for>` ao lado, nunca por fora.
 - Seletor de toggle com variante CSS `has-[:checked]` que não pega no elemento do PrimeNG: o toggle não ficava azul.
 - Modal escrito à mão em vez de `app-modal` (2026-08-21).
 

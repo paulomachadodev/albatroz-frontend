@@ -49,10 +49,10 @@
             <label for="empresa-ie" class="text-xs font-semibold text-slate-500">Inscrição estadual</label>
             <input id="empresa-ie" type="text" [(ngModel)]="empresa.inscricaoEstadual" maxlength="20"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
-            <label class="mt-3 flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
-              <p-toggleswitch [ngModel]="marcadoIsento()" (onChange)="alternarIsento()" ariaLabel="IE isento" [unstyled]="true" [pt]="togglePt" />
-              IE isento
-            </label>
+            <div class="mt-3 flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+              <p-toggleswitch inputId="ie-isento" [ngModel]="marcadoIsento()" (onChange)="alternarIsento()" ariaLabel="IE isento" [unstyled]="true" [pt]="togglePt" />
+              <label for="ie-isento" class="cursor-pointer">IE isento</label>
+            </div>
           </div>
           <div class="min-w-0">
             <label for="empresa-im" class="text-xs font-semibold text-slate-500">Inscrição municipal</label>

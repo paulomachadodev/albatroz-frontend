@@ -38,32 +38,51 @@
 
         @for (grupo of grupos(); track grupo.nome) {
           <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4" [attr.data-grupo]="grupo.nome">
-            <div class="flex items-center justify-between gap-4">
-              <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ grupo.nome }}</h2>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                Marcar grupo
-                <p-toggleswitch [ngModel]="grupoMarcado(grupo)" (onChange)="alternarGrupo(grupo, $event.checked)" [disabled]="!podeEditar()"
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <div class="min-w-0">
+                <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ grupo.nome }}</h2>
+                @if (somenteVisualizacao(grupo)) {
+                  <p class="text-xs text-slate-500">Apenas visualização</p>
+                }
+              </div>
+              <div class="flex items-center gap-2">
+                <label [for]="'grupo-' + $index" class="text-xs font-semibold text-slate-500 cursor-pointer">Marcar grupo</label>
+                <p-toggleswitch class="shrink-0" [inputId]="'grupo-' + $index" [ngModel]="grupoMarcado(grupo)" (onChange)="alternarGrupo(grupo, $event.checked)" [disabled]="!podeEditar()"
                                 [ariaLabel]="'Marcar todo o grupo ' + grupo.nome" [unstyled]="true" [pt]="togglePt" />
-              </label>
+              </div>
             </div>
 
-            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-4">
               @for (linha of grupo.linhas; track linha.rotulo) {
-                <div class="py-3 flex flex-col lg:flex-row lg:items-center gap-3">
-                  <label class="flex items-center gap-3 lg:w-80 shrink-0 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                    <p-toggleswitch [ngModel]="linhaMarcada(linha)" (onChange)="alternarLinha(linha, $event.checked)" [disabled]="!podeEditar()"
-                                    [ariaLabel]="'Marcar tudo em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
-                    {{ linha.rotulo }}
-                  </label>
-                  <div class="flex flex-wrap gap-x-6 gap-y-2">
-                    @for (permissao of linha.permissoes; track permissao.id) {
-                      <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400" [attr.title]="permissao.descricao">
-                        <p-toggleswitch [ngModel]="marcada(permissao)" (onChange)="alternarPermissao(linha, permissao, $event.checked)" [disabled]="!podeEditar()"
-                                        [ariaLabel]="rotuloAcao(permissao.acao) + ' em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
-                        {{ rotuloAcao(permissao.acao) }}
+                <div class="min-w-0 space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4" [attr.data-linha]="linha.rotulo">
+                  @if (linha.permissoes.length === 1) {
+                    @let unica = linha.permissoes[0];
+                    <div class="flex items-center gap-3" [attr.title]="unica.descricao">
+                      <p-toggleswitch class="shrink-0" [inputId]="'permissao-' + unica.id" [ngModel]="marcada(unica)" (onChange)="alternarPermissao(linha, unica, $event.checked)" [disabled]="!podeEditar()"
+                                      [ariaLabel]="rotuloAcao(unica.acao) + ' em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
+                      <label [for]="'permissao-' + unica.id" class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
+                        {{ linha.rotulo }}
+                        @if (unica.acao !== 'ler') {
+                          <span class="block text-xs font-normal text-slate-500">{{ rotuloAcao(unica.acao) }}</span>
+                        }
                       </label>
-                    }
-                  </div>
+                    </div>
+                  } @else {
+                    <div class="flex items-center gap-3">
+                      <p-toggleswitch class="shrink-0" [inputId]="'linha-' + linha.permissoes[0].id" [ngModel]="linhaMarcada(linha)" (onChange)="alternarLinha(linha, $event.checked)" [disabled]="!podeEditar()"
+                                      [ariaLabel]="'Marcar tudo em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
+                      <label [for]="'linha-' + linha.permissoes[0].id" class="min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">{{ linha.rotulo }}</label>
+                    </div>
+                    <div class="flex flex-wrap gap-x-5 gap-y-2 pl-[3.25rem]">
+                      @for (permissao of linha.permissoes; track permissao.id) {
+                        <div class="flex items-center gap-2" [attr.title]="permissao.descricao">
+                          <p-toggleswitch class="shrink-0" [inputId]="'permissao-' + permissao.id" [ngModel]="marcada(permissao)" (onChange)="alternarPermissao(linha, permissao, $event.checked)" [disabled]="!podeEditar()"
+                                          [ariaLabel]="rotuloAcao(permissao.acao) + ' em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
+                          <label [for]="'permissao-' + permissao.id" class="text-sm text-slate-600 dark:text-slate-400 cursor-pointer">{{ rotuloAcao(permissao.acao) }}</label>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
               }
             </div>

@@ -99,20 +99,20 @@
             <p class="text-sm text-slate-500 dark:text-slate-400">Vale para o desconto padrão e para o de escola parceira. O aviso aparece no PDF e no site das listas.</p>
           </div>
           <div class="space-y-4">
-            <label class="flex items-start gap-3 cursor-pointer">
-              <p-toggleswitch class="shrink-0" [(ngModel)]="semDescontoSulfite" [disabled]="!podeEditar()" ariaLabel="Papel sulfite de 100 e de 500 folhas" [unstyled]="true" [pt]="togglePt" />
-              <span class="text-sm">
+            <div class="flex items-start gap-3">
+              <p-toggleswitch inputId="sem-desconto-sulfite" class="shrink-0" [(ngModel)]="semDescontoSulfite" [disabled]="!podeEditar()" ariaLabel="Papel sulfite de 100 e de 500 folhas" [unstyled]="true" [pt]="togglePt" />
+              <label for="sem-desconto-sulfite" class="cursor-pointer text-sm">
                 <span class="block font-semibold text-slate-700 dark:text-slate-200">Papel sulfite de 100 e de 500 folhas</span>
                 <span class="block text-xs text-slate-500">Resmas e pacotes, identificados pelo nome do produto.</span>
-              </span>
-            </label>
-            <label class="flex items-start gap-3 cursor-pointer">
-              <p-toggleswitch class="shrink-0" [(ngModel)]="semDescontoPromocao" [disabled]="!podeEditar()" ariaLabel="Itens em promoção" [unstyled]="true" [pt]="togglePt" />
-              <span class="text-sm">
+              </label>
+            </div>
+            <div class="flex items-start gap-3">
+              <p-toggleswitch inputId="sem-desconto-promocao" class="shrink-0" [(ngModel)]="semDescontoPromocao" [disabled]="!podeEditar()" ariaLabel="Itens em promoção" [unstyled]="true" [pt]="togglePt" />
+              <label for="sem-desconto-promocao" class="cursor-pointer text-sm">
                 <span class="block font-semibold text-slate-700 dark:text-slate-200">Itens em promoção</span>
                 <span class="block text-xs text-slate-500">Produtos com preço promocional menor que o preço normal.</span>
-              </span>
-            </label>
+              </label>
+            </div>
           </div>
         </section>
 
@@ -133,20 +133,20 @@
             <p class="text-sm text-slate-500 dark:text-slate-400">Roda a cada hora. Com as chaves desligadas, a lista continua no site mesmo que o preço ou o estoque de um produto mude (o PDF e o site já avisam isso ao cliente). Ligadas, o preço alterado atualiza a lista e gera um PDF novo sozinho, e a falta de estoque só deixa um aviso para você trocar o produto. A lista nunca sai do site.</p>
           </div>
           <div class="space-y-4">
-            <label class="flex items-start gap-3 cursor-pointer">
-              <p-toggleswitch class="shrink-0" [(ngModel)]="reconferirPorPreco" [disabled]="!podeEditar()" ariaLabel="Atualizar a lista quando o preço mudar" [unstyled]="true" [pt]="togglePt" />
-              <span class="text-sm">
+            <div class="flex items-start gap-3">
+              <p-toggleswitch inputId="reconferir-por-preco" class="shrink-0" [(ngModel)]="reconferirPorPreco" [disabled]="!podeEditar()" ariaLabel="Atualizar a lista quando o preço mudar" [unstyled]="true" [pt]="togglePt" />
+              <label for="reconferir-por-preco" class="cursor-pointer text-sm">
                 <span class="block font-semibold text-slate-700 dark:text-slate-200">Quando o preço de um produto mudar: atualizar a lista</span>
                 <span class="block text-xs text-slate-500">O preço e o total da lista são atualizados, o PDF antigo é apagado e um novo é gerado. A lista continua no site.</span>
-              </span>
-            </label>
-            <label class="flex items-start gap-3 cursor-pointer">
-              <p-toggleswitch class="shrink-0" [(ngModel)]="reconferirPorEstoque" [disabled]="!podeEditar()" ariaLabel="Avisar quando o estoque não cobrir a lista" [unstyled]="true" [pt]="togglePt" />
-              <span class="text-sm">
+              </label>
+            </div>
+            <div class="flex items-start gap-3">
+              <p-toggleswitch inputId="reconferir-por-estoque" class="shrink-0" [(ngModel)]="reconferirPorEstoque" [disabled]="!podeEditar()" ariaLabel="Avisar quando o estoque não cobrir a lista" [unstyled]="true" [pt]="togglePt" />
+              <label for="reconferir-por-estoque" class="cursor-pointer text-sm">
                 <span class="block font-semibold text-slate-700 dark:text-slate-200">Quando o estoque não cobrir a quantidade da lista: avisar</span>
                 <span class="block text-xs text-slate-500">A lista continua liberada e aparece com aviso na listagem e no dashboard para você trocar o produto por um similar.</span>
-              </span>
-            </label>
+              </label>
+            </div>
           </div>
         </section>
 

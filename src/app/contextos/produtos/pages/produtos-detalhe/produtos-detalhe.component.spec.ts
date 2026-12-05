@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ProdutosDetalheComponent } from './produtos-detalhe.component';
 import { ProdutosService } from '../../services/produtos.service';
 import { MarcasService } from '../../services/marcas.service';
@@ -10,7 +10,7 @@ import { ToastService } from '../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../core/feedback/confirm.service';
 import { ThemeService } from '../../../../core/theme/theme.service';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { ProdutoDetalhe } from '../../models/produto.model';
+import { MarketplaceProduto, ProdutoDetalhe } from '../../models/produto.model';
 import { Resultado } from '../../../../core/models';
 
 const ABAS_DE_LEITURA = ['geral', 'complementos', 'web', 'fiscal', 'preco', 'fornecedores', 'analise', 'variacoes', 'estoque']
@@ -245,6 +245,42 @@ describe('ProdutosDetalheComponent permissoes por aba', () => {
     expect(componente.temAbaEditavel()).toBeFalse();
   });
 
+  it('atualiza o historico quando uma gravacao da certo e outra falha', async () => {
+    const componente = abrir(PERMISSOES_COMPLETAS, 'fiscal');
+    produtos.atualizarTributacao.and.returnValue(throwError(() => new Error('falha')));
+    componente.ativarEdicao();
+    componente.quantidadePorCaixa = 24;
+    componente.tribCfop = '6102';
+    componente.marcarSujo();
+    await componente.finalizarEdicao();
+    expect(componente.versaoHistorico()).toBe(1);
+    expect(componente.modoEdicao()).toBeTrue();
+  });
+
+  it('nao atualiza o historico quando todas as gravacoes falham', async () => {
+    const componente = abrir(PERMISSOES_COMPLETAS, 'fiscal');
+    produtos.atualizarTributacao.and.returnValue(throwError(() => new Error('falha')));
+    componente.ativarEdicao();
+    componente.tribCfop = '6102';
+    componente.marcarSujo();
+    await componente.finalizarEdicao();
+    expect(componente.versaoHistorico()).toBe(0);
+  });
+
+  it('mostra a aba historico somente com a permissao de leitura e sem edicao', () => {
+    const componente = abrir(['produtos_geral:ler', 'produtos_historico:ler'], 'historico');
+    expect(componente.abasVisiveis()).toEqual(['geral', 'historico']);
+    expect(componente.abaAtiva()).toBe('historico');
+    expect(componente.rotuloAba('historico')).toBe('Histórico');
+    expect(componente.temAbaEditavel()).toBeFalse();
+  });
+
+  it('esconde a aba historico sem a permissao', () => {
+    const componente = abrir(ABAS_DE_LEITURA, 'historico');
+    expect(componente.abasVisiveis()).not.toContain('historico');
+    expect(componente.abaAtiva()).not.toBe('historico');
+  });
+
   it('renderiza apenas as abas permitidas e esconde o botao Editar sem aba editavel', async () => {
     configurar(produtos, ['produtos_geral:ler', 'produtos_estoque:ler'], toast, confirmar, 'fiscal');
     const fixture = TestBed.createComponent(ProdutosDetalheComponent);
@@ -253,5 +289,75 @@ describe('ProdutosDetalheComponent permissoes por aba', () => {
     const elemento = fixture.nativeElement as HTMLElement;
     expect(Array.from(elemento.querySelectorAll('[data-aba]')).map(botao => botao.getAttribute('data-aba'))).toEqual(['geral', 'estoque']);
     expect(Array.from(elemento.querySelectorAll('button')).some(botao => botao.textContent?.includes('Editar'))).toBeFalse();
+  });
+});
+
+describe('ProdutosDetalheComponent chaves dos canais', () => {
+  const canal = (parcial: Partial<MarketplaceProduto>): MarketplaceProduto =>
+    ({ codigo: 'google', nome: 'Google', habilitado: false, elegivel: false, desligadoManualmente: false, ...parcial });
+  let produtos: jasmine.SpyObj<ProdutosService>;
+
+  beforeEach(() => {
+    produtos = criarProdutos();
+    produtos.definirMarketplace.and.returnValue(of({ sucesso: true }) as never);
+    configurar(produtos, PERMISSOES_VENDEDOR, jasmine.createSpyObj<ToastService>('ToastService', ['erroServidor']),
+      jasmine.createSpyObj<ConfirmService>('ConfirmService', ['confirmar']), 'web');
+  });
+
+  it('descreve cada estado do canal', () => {
+    const componente = criarComponente(produtos);
+    expect(componente.estadoCanal(canal({ desligadoManualmente: true, elegivel: true }))).toBe('Desligado por você');
+    expect(componente.estadoCanal(canal({ habilitado: true, elegivel: true }))).toBe('Publicado');
+    expect(componente.estadoCanal(canal({ elegivel: true }))).toBe('Entra em até 10 minutos');
+    const incompleto = canal({ habilitado: true, motivoNaoElegivel: 'Faltando: GTIN' });
+    expect(componente.estadoCanal(incompleto)).toBe('Aguardando: GTIN');
+    expect(componente.classeEstadoCanal(incompleto)).not.toContain('emerald');
+    expect(componente.estadoCanal(canal({ motivoNaoElegivel: 'Faltando: GTIN, preço' }))).toBe('Entra sozinho ao resolver: GTIN, preço');
+  });
+
+  it('desliga um canal ligado mesmo sem elegibilidade e religa um desligado', () => {
+    const componente = criarComponente(produtos);
+    componente.idProduto = 10;
+    componente.alternarMarketplace(canal({}));
+    expect(produtos.definirMarketplace.calls.mostRecent().args).toEqual([10, 'google', false]);
+    componente.alternarMarketplace(canal({ desligadoManualmente: true }));
+    expect(produtos.definirMarketplace.calls.mostRecent().args).toEqual([10, 'google', true]);
+  });
+
+  it('atualiza o historico ao mudar canal, excluir imagens e reenriquecer', async () => {
+    produtos.excluirImagem.and.returnValue(of({ sucesso: true }) as never);
+    produtos.excluirTodasImagens.and.returnValue(of({ sucesso: true }) as never);
+    produtos.reenriquecer.and.returnValue(of({ sucesso: true }) as never);
+    TestBed.inject(ConfirmService);
+    const confirmar = TestBed.inject(ConfirmService) as jasmine.SpyObj<ConfirmService>;
+    confirmar.confirmar.and.resolveTo(true);
+    const toast = TestBed.inject(ToastService);
+    toast.sucesso = jasmine.createSpy('sucesso');
+    const componente = criarComponente(produtos);
+    componente.idProduto = 10;
+    componente.alternarMarketplace(canal({}));
+    expect(componente.versaoHistorico()).toBe(1);
+    await componente.excluirImagem({ id: 1, indice: 1, url: 'a.jpg' } as never);
+    expect(componente.versaoHistorico()).toBe(2);
+    await componente.excluirTodasImagens();
+    expect(componente.versaoHistorico()).toBe(3);
+    await componente.reenriquecerViaIa();
+    expect(componente.versaoHistorico()).toBe(4);
+  });
+
+  it('mostra a chave ligada e habilitada para produto ainda nao elegivel', async () => {
+    produtos.listarMarketplaces.and.returnValue(of({ sucesso: true, dados: [
+      canal({ motivoNaoElegivel: 'Faltando: sem imagem' }),
+      canal({ codigo: 'site', nome: 'Site', desligadoManualmente: true })
+    ] }));
+    const fixture = TestBed.createComponent(ProdutosDetalheComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const chave = (codigo: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(`[data-canal="${codigo}"] [role="switch"]`)!;
+    expect(chave('google').getAttribute('aria-checked')).toBe('true');
+    expect(chave('google').disabled).toBeFalse();
+    expect(chave('site').getAttribute('aria-checked')).toBe('false');
   });
 });

@@ -90,7 +90,7 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/perfis/:id` | `src/app/contextos/administracao/perfis/pages/perfil-editor/perfil-editor.component.ts` | Pendente |
 | `/perfis/novo` | `src/app/contextos/administracao/perfis/pages/perfil-editor/perfil-editor.component.ts` | Pendente |
 | `/produtos` | `src/app/contextos/produtos/pages/produtos-lista/produtos-lista.component.ts` | [Prot?tipo piloto](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=10-5) |
-| `/produtos/:id` | `src/app/contextos/produtos/pages/produtos-detalhe/produtos-detalhe.component.ts` | Pendente |
+| `/produtos/:id` | `src/app/contextos/produtos/pages/produtos-detalhe/produtos-detalhe.component.ts` | Pendente (inclui a aba Histórico, criada em 2026-12-05 sem desenho no Figma) |
 | `/produtos/busca-preco` | `src/app/contextos/produtos/pages/busca-preco/busca-preco.component.ts` | Pendente |
 | `/produtos/importar-imagens` | `src/app/contextos/produtos/pages/produtos-importar-imagens/produtos-importar-imagens.component.ts` | Pendente |
 | `/produtos/marcas` | `src/app/contextos/produtos/pages/marcas-lista/marcas-lista.component.ts` | Pendente |

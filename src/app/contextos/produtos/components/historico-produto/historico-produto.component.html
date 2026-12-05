@@ -1,0 +1,124 @@
+@if (falhou()) {
+  <div role="alert" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center gap-3 text-center">
+    <p class="text-sm text-red-600 dark:text-red-400">Não foi possível carregar o histórico.</p>
+    <button type="button" (click)="carregar(paginaAtual())"
+            class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+      Tentar novamente
+    </button>
+  </div>
+}
+
+<app-listagem-paginada
+  [class.hidden]="falhou()"
+  [itens]="registros()"
+  [carregando]="carregando()"
+  [exibirFiltros]="false"
+  [exibirPaginacao]="totalRegistros() > 0"
+  [totalRegistros]="totalRegistros()"
+  [paginaAtual]="paginaAtual()"
+  [totalPaginas]="totalPaginas()"
+  [tamanhoPagina]="tamanhoPagina()"
+  [opcoesTamanhoPagina]="opcoesTamanho"
+  tituloVazio="Nenhuma alteração registrada."
+  (paginaMudou)="carregar($event)"
+  (tamanhoPaginaMudou)="mudarTamanho($event)">
+
+  <ng-template #cabecalho>
+    <tr>
+      <th class="px-6 py-4">Quando</th>
+      <th class="px-6 py-4">Área</th>
+      <th class="px-6 py-4 w-full">Alterações</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #linha let-registro>
+    <tr class="align-top">
+      <td class="px-6 py-4 whitespace-nowrap">
+        <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ registro.quando }}</p>
+        <p class="text-xs text-slate-500">{{ registro.nomeUsuario }}</p>
+      </td>
+      <td class="px-6 py-4">
+        <ng-container [ngTemplateOutlet]="etiquetaArea" [ngTemplateOutletContext]="{ $implicit: registro }"></ng-container>
+      </td>
+      <td class="px-6 py-4">
+        <ng-container [ngTemplateOutlet]="listaAlteracoes" [ngTemplateOutletContext]="{ $implicit: registro }"></ng-container>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #linhaMobile let-registro>
+    <div class="px-4 py-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ registro.quando }}</p>
+          <p class="text-xs text-slate-500 truncate">{{ registro.nomeUsuario }}</p>
+        </div>
+        <ng-container [ngTemplateOutlet]="etiquetaArea" [ngTemplateOutletContext]="{ $implicit: registro }"></ng-container>
+      </div>
+      <ng-container [ngTemplateOutlet]="listaAlteracoes" [ngTemplateOutletContext]="{ $implicit: registro }"></ng-container>
+    </div>
+  </ng-template>
+</app-listagem-paginada>
+
+<ng-template #etiquetaArea let-registro>
+  <div class="flex flex-wrap gap-1">
+    <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ registro.area }}</span>
+    @if (registro.desfeito) {
+      <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">Desfazer</span>
+    }
+  </div>
+</ng-template>
+
+<ng-template #listaAlteracoes let-registro>
+  <div class="space-y-3 min-w-0">
+    @for (item of registro.itens; track item.chave) {
+      <div class="space-y-2">
+        @if (item.titulo) {
+          <p class="text-sm font-bold text-slate-700 dark:text-slate-200 [overflow-wrap:anywhere]">{{ item.titulo }}</p>
+        }
+        @if (item.arquivo) {
+          <p class="text-sm text-slate-500 dark:text-slate-400 [overflow-wrap:anywhere]">{{ item.arquivo }}</p>
+        }
+        @if (item.urlFoto) {
+          <ng-container [ngTemplateOutlet]="miniatura" [ngTemplateOutletContext]="{ $implicit: item.urlFoto, descricao: item.titulo }"></ng-container>
+        }
+        @for (campo of item.campos; track campo.chave) {
+          <div>
+            <p class="text-xs font-semibold text-slate-500">{{ campo.rotulo }}</p>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <div class="min-w-0 max-w-full text-slate-500 dark:text-slate-400" data-valor="antes">
+                <ng-container [ngTemplateOutlet]="valor" [ngTemplateOutletContext]="{ $implicit: campo.antes, imagem: campo.imagem, chave: campo.chave + ':antes', descricao: campo.rotulo + ' antes' }"></ng-container>
+              </div>
+              <span class="text-slate-400" aria-label="alterado para">→</span>
+              <div class="min-w-0 max-w-full text-slate-900 dark:text-slate-100" data-valor="depois">
+                <ng-container [ngTemplateOutlet]="valor" [ngTemplateOutletContext]="{ $implicit: campo.depois, imagem: campo.imagem, chave: campo.chave + ':depois', descricao: campo.rotulo + ' depois' }"></ng-container>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #valor let-dado let-imagem="imagem" let-chave="chave" let-descricao="descricao">
+  @if (imagem && dado.url) {
+    <ng-container [ngTemplateOutlet]="miniatura" [ngTemplateOutletContext]="{ $implicit: dado.url, descricao: descricao }"></ng-container>
+  } @else if (dado.resumo) {
+    <span class="whitespace-pre-line [overflow-wrap:anywhere]">{{ expandido(chave) ? dado.texto : dado.resumo }}</span>
+    <button type="button" data-acao-informativa (click)="alternarTexto(chave)" [attr.aria-expanded]="expandido(chave)"
+            class="ml-1 text-xs font-bold text-primary hover:underline">
+      {{ expandido(chave) ? 'Ver menos' : 'Ver tudo' }}
+    </button>
+  } @else {
+    <span class="[overflow-wrap:anywhere]">{{ dado.texto }}</span>
+  }
+</ng-template>
+
+<ng-template #miniatura let-url let-descricao="descricao">
+  @if (imagemIndisponivel(url)) {
+    <span class="text-sm italic text-slate-500 dark:text-slate-400">Imagem indisponível</span>
+  } @else {
+    <img [src]="url" [alt]="descricao" loading="lazy" (error)="marcarImagemIndisponivel(url)" class="size-16 rounded-lg object-cover bg-slate-100 dark:bg-slate-800"/>
+  }
+</ng-template>

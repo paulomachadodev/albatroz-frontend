@@ -6,6 +6,7 @@ import { OpcaoSelectBusca } from '../../../shared/components/select-busca/select
 import { Resultado, Paginacao } from '../../../core/models';
 import { ParametrosPaginacao } from '../../../core/models/paginacao.model';
 import { ProdutoDetalhe, ProdutoResumo, ProdutoTipo, ListaPreco, ProdutoEnriquecimento, ProdutoTributacao, MarketplaceProduto, ProdutoAnalise, ImagemCandidata, ProdutoSelecionavel, SituacaoPublicacao, CanalPublicacao } from '../models/produto.model';
+import { RegistroHistoricoProduto } from '../models/historico-produto.model';
 import {
   ProdutoDadosErpRequisicao,
   ProdutoImagensReordenarRequisicao,
@@ -90,6 +91,10 @@ export class ProdutosService {
 
   obterEstoque(id: number, pagina: number, tamanho: number): Observable<Resultado<ProdutoEstoqueResposta>> {
     return this.api.get<ProdutoEstoqueResposta>(`${this.endpoint}/${id}/estoque`, { pagina, tamanho });
+  }
+
+  obterHistorico(id: number, pagina: number, tamanho: number): Observable<Resultado<Paginacao<RegistroHistoricoProduto>>> {
+    return this.api.getPaginado<RegistroHistoricoProduto>(`${this.endpoint}/${id}/historico`, { pagina, tamanho });
   }
 
   reordenarImagens(id: number, requisicao: ProdutoImagensReordenarRequisicao): Observable<Resultado<void>> {

@@ -43,7 +43,7 @@
               <button type="button" (click)="abrirMarketplaceEmMassa()"
                       class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                 <span class="material-symbols-outlined text-base">storefront</span>
-                Habilitar/desabilitar marketplace
+                Ligar ou desligar canais
               </button>
               <button type="button" (click)="migrarImagensTinyParaR2()"
                       class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors border-t border-slate-100 dark:border-slate-700"
@@ -145,8 +145,8 @@
             <select [(ngModel)]="filtro.publicacaoSituacao"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
               <option [ngValue]="undefined">Todas</option>
-              <option [ngValue]="situacaoPublicacao.ElegivelNaoHabilitado">Elegível, mas não habilitado</option>
-              <option [ngValue]="situacaoPublicacao.HabilitadoNaoElegivel">Habilitado sem ser elegível</option>
+              <option [ngValue]="situacaoPublicacao.ElegivelNaoHabilitado">Pronto, mas não publicado</option>
+              <option [ngValue]="situacaoPublicacao.HabilitadoNaoElegivel">Publicado, mas incompleto</option>
               <option [ngValue]="situacaoPublicacao.DesligadoManualmente">Desligado por mim</option>
             </select>
           </div>
@@ -357,13 +357,13 @@
   </div>
 </app-modal>
 
-<app-modal [aberto]="modalMarketplaceAberto()" titulo="Habilitar/desabilitar marketplace" tamanho="sm" (fechar)="fecharModalMarketplace()">
+<app-modal [aberto]="modalMarketplaceAberto()" titulo="Ligar ou desligar canais" tamanho="sm" (fechar)="fecharModalMarketplace()">
   <div class="space-y-4">
     <p class="text-sm text-slate-500 dark:text-slate-400">
-      Aplica em {{ qtdSelecionados() }} produto(s) selecionado(s). Habilitar alcança somente os elegíveis. O que você desabilitar não volta a ligar sozinho.
+      Aplica em {{ qtdSelecionados() }} produto(s) selecionado(s). Os canais já vêm ligados: o produto entra sozinho quando estiver completo. O que você desligar só volta se você ligar de novo.
     </p>
     <div>
-      <label class="text-xs font-semibold text-slate-500">Marketplace</label>
+      <label class="text-xs font-semibold text-slate-500">Canal</label>
       <select [(ngModel)]="marketplaceEscolhido" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
         <option value="todos">Todos os canais</option>
         <option value="google">Google Shopping</option>
@@ -374,8 +374,8 @@
     <div>
       <label class="text-xs font-semibold text-slate-500">Ação</label>
       <select [(ngModel)]="marketplaceHabilitar" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none">
-        <option [ngValue]="true">Habilitar</option>
-        <option [ngValue]="false">Desabilitar</option>
+        <option [ngValue]="true">Ligar</option>
+        <option [ngValue]="false">Desligar</option>
       </select>
     </div>
   </div>

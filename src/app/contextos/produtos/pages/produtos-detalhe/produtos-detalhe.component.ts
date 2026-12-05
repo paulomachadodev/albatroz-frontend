@@ -26,17 +26,18 @@ import { ThumbImagemProdutoComponent } from '../../components/thumb-imagem-produ
 import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../services/envio-imagens-produto.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ehArquivoDeImagem } from '../../utils/arquivo-de-imagem';
+import { HistoricoProdutoComponent } from '../../components/historico-produto/historico-produto.component';
 
-type Aba = 'geral' | 'complementos' | 'web' | 'fiscal' | 'preco' | 'fornecedores' | 'analise' | 'variacoes' | 'estoque';
+type Aba = 'geral' | 'complementos' | 'web' | 'fiscal' | 'preco' | 'fornecedores' | 'analise' | 'variacoes' | 'estoque' | 'historico';
 type AbaEditavel = 'complementos' | 'web' | 'fiscal' | 'fornecedores';
 type GranularidadeVendas = 'dia' | 'mes' | 'ano';
 type SaidaEscolha = 'cancelar' | 'descartar' | 'salvar';
 
-const ABAS: readonly Aba[] = ['geral', 'complementos', 'web', 'fiscal', 'preco', 'fornecedores', 'analise', 'variacoes', 'estoque'];
+const ABAS: readonly Aba[] = ['geral', 'complementos', 'web', 'fiscal', 'preco', 'fornecedores', 'analise', 'variacoes', 'estoque', 'historico'];
 const ABAS_EDITAVEIS: readonly AbaEditavel[] = ['complementos', 'web', 'fiscal', 'fornecedores'];
 const ROTULOS_ABA: Record<Aba, string> = {
   geral: 'Geral', complementos: 'Complementos', web: 'Web', fiscal: 'Fiscal', preco: 'Preço',
-  fornecedores: 'Fornecedores', analise: 'Análise', variacoes: 'Variações', estoque: 'Estoque'
+  fornecedores: 'Fornecedores', analise: 'Análise', variacoes: 'Variações', estoque: 'Estoque', historico: 'Histórico'
 };
 
 @Component({
@@ -46,7 +47,7 @@ const ROTULOS_ABA: Record<Aba, string> = {
     ThumbImagemProdutoComponent,
     CommonModule, RouterLink, FormsModule, BtnIconeComponent, ListagemPaginadaComponent,
     SelectBuscaComponent, OverlayProgressoComponent, ModalComponent, ToggleComponent, CampoHintComponent,
-    GraficoBarrasComponent, BreadcrumbComponent
+    GraficoBarrasComponent, BreadcrumbComponent, HistoricoProdutoComponent
   ],
   templateUrl: './produtos-detalhe.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
@@ -138,6 +139,8 @@ export class ProdutosDetalheComponent implements OnInit {
   carregandoEstoque = signal(false);
   paginaEstoque = signal(1);
   tamanhoPaginaEstoque = signal(10);
+
+  versaoHistorico = signal(0);
 
   constructor(
     private route: ActivatedRoute,
@@ -268,6 +271,7 @@ export class ProdutosDetalheComponent implements OnInit {
         this.produto.set(res.dados ?? null);
         this.codigoPorFornecedor = {};
         (res.dados?.fornecedores ?? []).forEach(f => { this.codigoPorFornecedor[f.id] = f.codigoNoFornecedor ?? ''; });
+        this.atualizarHistorico();
       },
       error: err => this.toast.erroServidor(err, 'Não foi possível atualizar o produto.')
     });
@@ -330,9 +334,12 @@ export class ProdutosDetalheComponent implements OnInit {
     if (this.podeEditar('fornecedores') && this.fornecedoresAlterados().length > 0) gravacoes.push(() => this.salvarCodigosFornecedorAsync());
     if (this.podeEditar('fiscal') && this.tributacaoAlterada()) gravacoes.push(() => this.salvarTributacaoAsync());
 
-    let ok = true;
-    for (const gravar of gravacoes) ok = await gravar() && ok;
-    if (!ok) return false;
+    const resultados: boolean[] = [];
+    for (const gravar of gravacoes) resultados.push(await gravar());
+    if (resultados.includes(false)) {
+      if (resultados.includes(true)) this.atualizarHistorico();
+      return false;
+    }
 
     this.sujo.set(false);
     this.modoEdicao.set(false);
@@ -341,6 +348,10 @@ export class ProdutosDetalheComponent implements OnInit {
       this.recarregarSilencioso();
     }
     return true;
+  }
+
+  private atualizarHistorico() {
+    this.versaoHistorico.update(versao => versao + 1);
   }
 
   private dadosErpDaTela() {
@@ -578,6 +589,7 @@ export class ProdutosDetalheComponent implements OnInit {
         } : produto);
         this.excluindoImagemId.set(null);
         this.toast.sucesso('Imagem excluída.');
+        this.atualizarHistorico();
         if (this.marketplaces().length > 0) this.carregarMarketplaces();
       },
       error: err => {
@@ -748,6 +760,7 @@ export class ProdutosDetalheComponent implements OnInit {
       next: () => {
         this.reenriquecendo.set(false);
         this.toast.sucesso('Produto reenriquecido pela IA.');
+        this.atualizarHistorico();
         this.carregarEnriquecimento();
         if (this.marketplaces().length > 0) this.carregarMarketplaces();
       },
@@ -783,11 +796,25 @@ export class ProdutosDetalheComponent implements OnInit {
     });
   }
 
+  estadoCanal(canal: MarketplaceProduto): string {
+    if (canal.desligadoManualmente) return 'Desligado por você';
+    if (canal.habilitado && canal.elegivel) return 'Publicado';
+    if (canal.elegivel) return 'Entra em até 10 minutos';
+    const faltando = (canal.motivoNaoElegivel ?? '').replace(/^Faltando:\s*/, '');
+    return canal.habilitado ? `Aguardando: ${faltando}` : `Entra sozinho ao resolver: ${faltando}`;
+  }
+
+  classeEstadoCanal(canal: MarketplaceProduto): string {
+    if (canal.desligadoManualmente) return 'text-slate-500 dark:text-slate-400';
+    if (canal.habilitado && canal.elegivel) return 'text-emerald-600 dark:text-emerald-400';
+    return 'text-amber-600 dark:text-amber-400';
+  }
+
   alternarMarketplace(marketplace: MarketplaceProduto) {
     if (!this.podeEditar('web')) return;
     this.alterandoMarketplace.set(marketplace.codigo);
-    this.produtosService.definirMarketplace(this.idProduto, marketplace.codigo, !marketplace.habilitado).subscribe({
-      next: () => { this.alterandoMarketplace.set(null); this.carregarMarketplaces(); },
+    this.produtosService.definirMarketplace(this.idProduto, marketplace.codigo, marketplace.desligadoManualmente).subscribe({
+      next: () => { this.alterandoMarketplace.set(null); this.carregarMarketplaces(); this.atualizarHistorico(); },
       error: err => { this.alterandoMarketplace.set(null); this.toast.erroServidor(err, 'Não foi possível atualizar o marketplace.'); }
     });
   }
@@ -995,7 +1022,7 @@ export class ProdutosDetalheComponent implements OnInit {
   private async salvarCodigosFornecedorAsync(): Promise<boolean> {
     this.salvandoFornecedorCodigo.set(-1);
     try {
-      await Promise.all(this.fornecedoresAlterados().map(async fornecedor => {
+      const gravacoes = this.fornecedoresAlterados().map(async fornecedor => {
         const codigoNoFornecedor = (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() || null;
         await firstValueFrom(this.produtosService.atualizarFornecedor(this.idProduto, fornecedor.id, { codigoNoFornecedor }));
         this.produto.update(produto => produto && {
@@ -1004,7 +1031,13 @@ export class ProdutosDetalheComponent implements OnInit {
             ? { ...item, codigoNoFornecedor: codigoNoFornecedor ?? undefined }
             : item)
         });
-      }));
+      });
+      const resultados = await Promise.allSettled(gravacoes);
+      const falha = resultados.find(resultado => resultado.status === 'rejected');
+      if (falha) {
+        if (resultados.some(resultado => resultado.status === 'fulfilled')) this.atualizarHistorico();
+        throw falha.reason;
+      }
       this.salvandoFornecedorCodigo.set(null);
       return true;
     } catch (err) {

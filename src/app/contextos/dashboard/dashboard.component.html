@@ -8,7 +8,15 @@
         </h1>
         <p class="text-slate-500 dark:text-slate-400 mt-1">Resumo geral do seu ERP em tempo real.</p>
       </div>
+      <app-botao-valores-ocultos />
     </div>
+
+    <ng-template #valoresOcultos>
+      <div class="flex-1 w-full min-h-48 flex flex-col items-center justify-center gap-2 rounded-lg bg-slate-50 dark:bg-slate-800/40 text-slate-400" data-valores-ocultos>
+        <span class="material-symbols-outlined">visibility_off</span>
+        <p class="text-sm">Valores ocultos</p>
+      </div>
+    </ng-template>
 
     @if (carregando()) {
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -62,6 +70,8 @@
 
         @if (carregando()) {
           <div class="flex-1 min-h-[220px] animate-pulse bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+        } @else if (ocultos()) {
+          <ng-container [ngTemplateOutlet]="valoresOcultos" />
         } @else if (chartData()) {
           <div class="flex-1 min-h-[220px]">
             <p-chart type="line" [data]="chartData()" [options]="chartOptions()" [height]="'100%'"></p-chart>
@@ -75,6 +85,8 @@
         <h3 class="font-bold text-slate-900 dark:text-slate-100 mb-4">Melhor dia da semana <span class="text-[11px] font-normal text-slate-400">(mês atual)</span></h3>
         @if (carregando()) {
           <div class="h-48 animate-pulse bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+        } @else if (ocultos()) {
+          <ng-container [ngTemplateOutlet]="valoresOcultos" />
         } @else if ((resumo()?.melhoresDiasSemana?.length ?? 0) === 0) {
           <p class="text-sm text-slate-400 py-8 text-center">Sem vendas suficientes esse mês.</p>
         } @else {
@@ -110,13 +122,15 @@
       <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-bold text-slate-900 dark:text-slate-100">Vendas por forma de pagamento</h3>
-          @if ((resumo()?.vendasPorFormaPagamento?.length ?? 0) > 0) {
+          @if (!ocultos() && (resumo()?.vendasPorFormaPagamento?.length ?? 0) > 0) {
             <button type="button" class="text-xs font-medium text-primary hover:underline" (click)="abrirModalFormaPagamento()">
               ver detalhe
             </button>
           }
         </div>
-        @if ((resumo()?.vendasPorFormaPagamento?.length ?? 0) === 0) {
+        @if (ocultos()) {
+          <ng-container [ngTemplateOutlet]="valoresOcultos" />
+        } @else if ((resumo()?.vendasPorFormaPagamento?.length ?? 0) === 0) {
           <p class="text-sm text-slate-400 py-8 text-center">Nenhuma venda no período.</p>
         } @else {
           <div class="h-64 flex items-center justify-center">
@@ -126,7 +140,7 @@
       </div>
     </div>
 
-    <app-modal [aberto]="modalFormaPagamentoAberto()" titulo="Vendas por forma de pagamento" tamanho="md" (fechar)="fecharModalFormaPagamento()">
+    <app-modal [aberto]="modalFormaPagamentoAberto() && !ocultos()" titulo="Vendas por forma de pagamento" tamanho="md" (fechar)="fecharModalFormaPagamento()">
       <div class="space-y-4">
         <table class="w-full text-sm">
           <thead>
@@ -143,8 +157,8 @@
                   [routerLink]="['/vendas/por-forma-pagamento']" [queryParams]="{ forma: f.forma }">
                 <td class="py-2 text-slate-700 dark:text-slate-300">{{ f.forma }}</td>
                 <td class="py-2 text-right text-slate-700 dark:text-slate-300">{{ f.quantidade }}</td>
-                <td class="py-2 text-right font-semibold text-slate-900 dark:text-slate-100">{{ formatarReais(f.valor) }}</td>
-                <td class="py-2 text-right text-slate-500 dark:text-slate-400">{{ formatarReais(f.ticketMedio) }}</td>
+                <td class="py-2 text-right font-semibold text-slate-900 dark:text-slate-100">{{ exibirReais(f.valor) }}</td>
+                <td class="py-2 text-right text-slate-500 dark:text-slate-400">{{ exibirReais(f.ticketMedio) }}</td>
               </tr>
             }
           </tbody>
@@ -167,7 +181,7 @@
               {{ resumo()!.meta.percentualAtingido | number:'1.0-1' }}%
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 mb-4">{{ resumo()!.meta.origemMeta }}</p>
+          <p class="text-[11px] text-slate-400 mb-4">{{ ocultos() ? 'Valores ocultos' : resumo()!.meta.origemMeta }}</p>
 
           <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div class="h-full rounded-full transition-all duration-700"
@@ -175,14 +189,14 @@
                  [style.width.%]="resumo()!.meta.percentualAtingido > 100 ? 100 : resumo()!.meta.percentualAtingido"></div>
           </div>
           <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 mb-5">
-            <span>{{ formatarReais(resumo()!.meta.faturamentoAtual) }} realizado</span>
-            <span>meta {{ formatarReais(resumo()!.meta.valorMeta) }}</span>
+            <span>{{ exibirReais(resumo()!.meta.faturamentoAtual) }} realizado</span>
+            <span>meta {{ exibirReais(resumo()!.meta.valorMeta) }}</span>
           </div>
 
           <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
             <div>
               <p class="text-[11px] text-slate-400">Ticket médio real</p>
-              <p class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ formatarReais(resumo()!.meta.ticketMedioReal) }}</p>
+              <p class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ exibirReais(resumo()!.meta.ticketMedioReal) }}</p>
             </div>
             <div>
               <p class="text-[11px] text-slate-400">Ticket médio necessário</p>
@@ -190,16 +204,16 @@
                  [class.text-rose-600]="resumo()!.meta.ticketMedioReal < resumo()!.meta.ticketMedioNecessario"
                  [class.text-slate-900]="resumo()!.meta.ticketMedioReal >= resumo()!.meta.ticketMedioNecessario"
                  [class.dark:text-slate-100]="resumo()!.meta.ticketMedioReal >= resumo()!.meta.ticketMedioNecessario">
-                {{ formatarReais(resumo()!.meta.ticketMedioNecessario) }}
+                {{ exibirReais(resumo()!.meta.ticketMedioNecessario) }}
               </p>
             </div>
             <div>
               <p class="text-[11px] text-slate-400">Pedidos até agora</p>
-              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ resumo()!.meta.pedidosAtuais }}</p>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ exibirQuantidade(resumo()!.meta.pedidosAtuais) }}</p>
             </div>
             <div>
               <p class="text-[11px] text-slate-400">Faturamento projetado</p>
-              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ formatarReais(resumo()!.meta.faturamentoProjetado) }}</p>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ exibirReais(resumo()!.meta.faturamentoProjetado) }}</p>
             </div>
           </div>
         </div>
@@ -245,13 +259,15 @@
         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-slate-900 dark:text-slate-100">Meta por vendedor</h3>
-            @if (resumo()!.metaPorVendedor.length > 0) {
+            @if (!ocultos() && resumo()!.metaPorVendedor.length > 0) {
               <button type="button" class="text-xs font-medium text-primary hover:underline" (click)="abrirModalVendedores()">
                 ver detalhe
               </button>
             }
           </div>
-          @if (resumo()!.metaPorVendedor.length === 0) {
+          @if (ocultos()) {
+            <ng-container [ngTemplateOutlet]="valoresOcultos" />
+          } @else if (resumo()!.metaPorVendedor.length === 0) {
             <p class="text-sm text-slate-400 py-8 text-center">Nenhum dado de vendedor no período.</p>
           } @else {
             <app-grafico-barras
@@ -280,7 +296,9 @@
               Top 10 categorias — mês atual. Clique numa barra pra ver as subcategorias.
             }
           </p>
-          @if (carregandoSubcategoria()) {
+          @if (ocultos()) {
+            <ng-container [ngTemplateOutlet]="valoresOcultos" />
+          } @else if (carregandoSubcategoria()) {
             <div class="h-48 animate-pulse bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
           } @else if (categoriaItens().length === 0) {
             <p class="text-sm text-slate-400 py-8 text-center">Nenhuma venda no período.</p>
@@ -346,7 +364,7 @@
                   <span class="material-symbols-outlined text-rose-600 text-[18px]">error</span>
                   <p class="text-[11px] font-semibold uppercase text-rose-600">Vencido</p>
                 </div>
-                <p class="text-lg font-bold text-rose-600">{{ formatarReais(resumo()!.contasAPagar.valorVencido) }}</p>
+                <p class="text-lg font-bold text-rose-600">{{ exibirReais(resumo()!.contasAPagar.valorVencido) }}</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">{{ resumo()!.contasAPagar.quantidadeVencidas }} título(s)</p>
               </div>
               <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 transition-opacity"
@@ -356,7 +374,7 @@
                   <span class="material-symbols-outlined text-amber-600 text-[18px]">schedule</span>
                   <p class="text-[11px] font-semibold uppercase text-amber-600">Vence hoje</p>
                 </div>
-                <p class="text-lg font-bold text-amber-600">{{ formatarReais(resumo()!.contasAPagar.valorVenceHoje) }}</p>
+                <p class="text-lg font-bold text-amber-600">{{ exibirReais(resumo()!.contasAPagar.valorVenceHoje) }}</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">{{ resumo()!.contasAPagar.quantidadeVenceHoje }} título(s)</p>
               </div>
             </div>
@@ -429,7 +447,7 @@
 
       </div>
 
-      <app-modal [aberto]="modalVendedoresAberto()" titulo="Meta por vendedor" tamanho="lg" (fechar)="fecharModalVendedores()">
+      <app-modal [aberto]="modalVendedoresAberto() && !ocultos()" titulo="Meta por vendedor" tamanho="lg" (fechar)="fecharModalVendedores()">
         <div class="space-y-4">
           <ul class="space-y-4">
             @for (v of resumo()!.metaPorVendedor; track v.idVendedor ?? v.nome) {
@@ -443,11 +461,11 @@
                        [class.dark:text-slate-100]="!v.semVendedor">
                       {{ v.nome }}
                     </p>
-                    <p class="text-[11px] text-slate-400">{{ v.pedidos }} pedido(s) · ticket {{ formatarReais(v.ticketMedio) }}</p>
+                    <p class="text-[11px] text-slate-400">{{ v.pedidos }} pedido(s) · ticket {{ exibirReais(v.ticketMedio) }}</p>
                   </div>
                   <div class="text-right shrink-0">
-                    <span class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ formatarReais(v.valor) }}</span>
-                    @if (v.percentualVsMesAnterior !== null) {
+                    <span class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ exibirReais(v.valor) }}</span>
+                    @if (!ocultos() && v.percentualVsMesAnterior !== null) {
                       <p class="text-[11px] font-medium"
                          [class.text-emerald-600]="v.percentualVsMesAnterior >= 0"
                          [class.text-rose-600]="v.percentualVsMesAnterior < 0">

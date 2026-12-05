@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { DashboardComponent } from './dashboard.component';
+import { BotaoValoresOcultosComponent } from './botao-valores-ocultos.component';
 import { PainelVendedorComponent } from './painel-vendedor/painel-vendedor.component';
 
 type Visao = 'loja' | 'equipe';
@@ -8,7 +9,7 @@ type Visao = 'loja' | 'equipe';
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [DashboardComponent, PainelVendedorComponent],
+  imports: [DashboardComponent, PainelVendedorComponent, BotaoValoresOcultosComponent],
   templateUrl: './inicio.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })

@@ -1,0 +1,33 @@
+<app-modal [aberto]="true" titulo="Ajustar foto" subtitulo="Arraste para posicionar e use o controle para aproximar." tamanho="sm"
+           [fecharAoClicarFora]="false" (fechar)="cancelado.emit()">
+  <div class="space-y-4">
+    <div class="relative mx-auto w-full max-w-72 aspect-square overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 touch-none select-none cursor-grab active:cursor-grabbing"
+         data-area-de-recorte
+         (wheel)="aoRolar($event)"
+         (pointerdown)="aoPressionar($event)"
+         (pointermove)="aoMover($event)"
+         (pointerup)="aoSoltar($event)"
+         (pointercancel)="aoSoltar($event)">
+      <canvas #tela class="block w-full h-full" [width]="ladoDeSaida" [height]="ladoDeSaida" aria-label="Prévia do recorte da foto"></canvas>
+      <div class="absolute inset-0 rounded-full pointer-events-none ring-2 ring-white shadow-[0_0_0_9999px_rgba(15,23,42,0.6)]"></div>
+      @if (!pronta()) {
+        <div class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-500 bg-slate-100 dark:bg-slate-800">Carregando...</div>
+      }
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-slate-400">zoom_out</span>
+      <input type="range" aria-label="Zoom da foto" class="flex-1 accent-primary disabled:opacity-40"
+             min="1" step="0.01" [max]="limiteDeZoom()" [value]="zoom()" [disabled]="!pronta() || limiteDeZoom() <= 1"
+             (input)="definirZoom($any($event.target).valueAsNumber)"/>
+      <span class="material-symbols-outlined text-slate-400">zoom_in</span>
+    </div>
+  </div>
+
+  <div modalRodape>
+    <button type="button" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+            (click)="cancelado.emit()">Cancelar</button>
+    <button type="button" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all"
+            [disabled]="!pronta() || gerando()" (click)="usar()">Usar foto</button>
+  </div>
+</app-modal>

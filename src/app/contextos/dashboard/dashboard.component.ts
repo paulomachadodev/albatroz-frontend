@@ -9,6 +9,8 @@ import { ToastService } from '../../core/feedback/toast.service';
 import { GraficoBarrasComponent } from '../../shared/components/grafico-barras/grafico-barras.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { VendasService } from '../vendas/services/vendas.service';
+import { BotaoValoresOcultosComponent } from './botao-valores-ocultos.component';
+import { QUANTIDADE_OCULTA, REAIS_OCULTOS, ValoresOcultosService } from './valores-ocultos.service';
 
 interface Kpi {
   titulo: string;
@@ -23,7 +25,7 @@ interface Kpi {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ChartModule, RouterLink, GraficoBarrasComponent, ModalComponent],
+  imports: [CommonModule, ChartModule, RouterLink, GraficoBarrasComponent, ModalComponent, BotaoValoresOcultosComponent],
   templateUrl: './dashboard.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -33,6 +35,7 @@ export class DashboardComponent implements OnInit {
   private dashboardService = inject(DashboardService);
   private vendasService = inject(VendasService);
   private toast = inject(ToastService);
+  readonly ocultos = inject(ValoresOcultosService).ocultos;
 
   carregando = signal(true);
   resumo = signal<DashboardResumo | null>(null);
@@ -90,20 +93,21 @@ export class DashboardComponent implements OnInit {
 
     const deltaFaturamento = this.percentual(r.faturamentoMes, r.faturamentoMesAnterior);
     const deltaPedidos = this.percentual(r.pedidosMes, r.pedidosMesAnterior);
+    const ocultos = this.ocultos();
 
     return [
       {
-        titulo: 'Faturamento do mês', valor: this.formatarReais(r.faturamentoMes),
-        delta: deltaFaturamento.texto, positivo: deltaFaturamento.positivo,
+        titulo: 'Faturamento do mês', valor: this.exibirReais(r.faturamentoMes),
+        delta: ocultos ? '' : deltaFaturamento.texto, positivo: deltaFaturamento.positivo,
         icone: 'payments', cor: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/40'
       },
       {
-        titulo: 'Pedidos do mês', valor: r.pedidosMes.toLocaleString('pt-BR'),
-        delta: deltaPedidos.texto, positivo: deltaPedidos.positivo,
+        titulo: 'Pedidos do mês', valor: this.exibirQuantidade(r.pedidosMes),
+        delta: ocultos ? '' : deltaPedidos.texto, positivo: deltaPedidos.positivo,
         icone: 'shopping_cart', cor: 'text-primary bg-primary/10'
       },
       {
-        titulo: 'Ticket médio', valor: this.formatarReais(r.ticketMedioMes),
+        titulo: 'Ticket médio', valor: this.exibirReais(r.ticketMedioMes),
         delta: '', positivo: true,
         icone: 'receipt_long', cor: 'text-violet-600 bg-violet-100 dark:bg-violet-900/40'
       },
@@ -197,6 +201,14 @@ export class DashboardComponent implements OnInit {
   formatarReais(valor?: number): string {
     if (valor == null) return '-';
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  exibirReais(valor?: number): string {
+    return this.ocultos() ? REAIS_OCULTOS : this.formatarReais(valor);
+  }
+
+  exibirQuantidade(valor: number): string {
+    return this.ocultos() ? QUANTIDADE_OCULTA : valor.toLocaleString('pt-BR');
   }
 
   formatarPercentual(valor: number): string {

@@ -37,6 +37,8 @@ Decidida pelo usuário em 2026-11-18, depois de dois erros seguidos na tela Estr
 | Datas com horário especial ou fechado (dias especiais, liberações pontuais) | `app-excecoes-horario` (`compacto` no drawer) |
 | Menu suspenso | `app-menu-dropdown` |
 | Gráfico de barras | `app-grafico-barras` |
+| Recortar foto redonda de pessoa (arrastar, zoom, pinça) | `app-recorte-foto`; limites em `shared/utils/recorte-foto.util.ts` |
+| Esconder valores sensíveis no Início (olho) | `app-botao-valores-ocultos` e `ValoresOcultosService` (`contextos/dashboard`) |
 | Leitura de código de barras / teclado numérico | `app-leitor-codigo-barras`, `app-teclado-numerico` |
 
 ### Estilos `[pt]` do PrimeNG (use com `[unstyled]="true"`)

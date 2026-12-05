@@ -31,13 +31,18 @@ function painel(parcial: Partial<PainelVendedor> = {}): PainelVendedor {
 }
 
 describe('PainelVendedorComponent', () => {
+  const chaveDaPreferencia = 'albatroz.dashboard.valores-ocultos.99';
+
+  beforeEach(() => localStorage.setItem(chaveDaPreferencia, '0'));
+  afterEach(() => localStorage.removeItem(chaveDaPreferencia));
+
   async function abrir(dados: PainelVendedor): Promise<string> {
     await TestBed.configureTestingModule({
       imports: [PainelVendedorComponent],
       providers: [
         provideRouter([]),
         { provide: PainelVendedorService, useValue: { obter: () => of({ dados, sucesso: true }) } },
-        { provide: AuthService, useValue: { temPermissao: () => false } },
+        { provide: AuthService, useValue: { usuario: () => ({ id: 99 }), temPermissao: () => false } },
         { provide: ToastService, useValue: { erroServidor: () => undefined } },
         { provide: ThemeService, useValue: { temaAtual: () => 'light' } }
       ]
@@ -62,6 +67,15 @@ describe('PainelVendedorComponent', () => {
 
     expect(texto.match(/R\$/g)?.length).toBe(1);
     expect(texto).toContain('Faltam 11% para o seu ticket alcançar o ideal.');
+  });
+
+  it('com valores ocultos mascara o ticket ideal', async () => {
+    localStorage.removeItem(chaveDaPreferencia);
+
+    const texto = await abrir(painel());
+
+    expect(texto).toContain('R$ ••••');
+    expect(texto).not.toContain('25,89');
   });
 
   it('acesso sem vendedor avisa e nao mostra meta pessoal', async () => {

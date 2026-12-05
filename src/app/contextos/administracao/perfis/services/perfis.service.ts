@@ -5,9 +5,16 @@ import { Resultado } from '../../../../core/models';
 import { Perfil, Permissao } from '../models/perfil.model';
 import { PerfilCriarRequisicao, PerfilAtualizarRequisicao, AtribuirPermissoesRequisicao } from '../dtos/perfil.dto';
 
+export interface EstadoListaPerfis {
+  busca: string;
+  pagina: number;
+  tamanhoPagina: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PerfisService {
   private endpoint = '/v1/perfis';
+  estadoLista: EstadoListaPerfis | null = null;
 
   constructor(private api: ApiService) {}
 

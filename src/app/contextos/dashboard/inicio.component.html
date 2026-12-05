@@ -18,9 +18,12 @@
 } @else {
   <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
     <div class="w-full space-y-6">
-      <div>
-        <h1 class="text-page-title text-slate-900 dark:text-slate-100">Vamos vender, <span class="text-primary">{{ primeiroNome() }}</span>! 🚀</h1>
-        <p class="text-slate-500 dark:text-slate-400 mt-1">Acompanhe a meta e o pódio do mês.</p>
+      <div class="flex items-end justify-between flex-wrap gap-4">
+        <div>
+          <h1 class="text-page-title text-slate-900 dark:text-slate-100">Vamos vender, <span class="text-primary">{{ primeiroNome() }}</span>! 🚀</h1>
+          <p class="text-slate-500 dark:text-slate-400 mt-1">Acompanhe a meta e o pódio do mês.</p>
+        </div>
+        <app-botao-valores-ocultos />
       </div>
       <app-painel-vendedor />
     </div>

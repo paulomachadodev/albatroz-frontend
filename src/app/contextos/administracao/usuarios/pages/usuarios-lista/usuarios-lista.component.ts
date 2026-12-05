@@ -19,13 +19,14 @@ import { DrawerComponent } from '../../../../../shared/components/drawer/drawer.
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { Ordenacao, ThOrdenavelComponent } from '../../../../../shared/components/th-ordenavel/th-ordenavel.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { RecorteFotoComponent } from '../../../../../shared/components/recorte-foto/recorte-foto.component';
 
 type ModoDrawer = 'criar' | 'editar';
 
 @Component({
   selector: 'app-usuarios-lista',
   standalone: true,
-  imports: [FormsModule, SelectModule, ListagemPaginadaComponent, AvatarComponent, BtnIconeComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent, UsuarioHorarioAcessoComponent],
+  imports: [FormsModule, SelectModule, ListagemPaginadaComponent, AvatarComponent, BtnIconeComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent, UsuarioHorarioAcessoComponent, RecorteFotoComponent],
   templateUrl: './usuarios-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -57,12 +58,13 @@ export class UsuariosListaComponent implements OnInit {
   enviandoFoto = signal(false);
   arrastandoFoto = signal(false);
   fotoAtual = signal<string | null>(null);
+  fotoParaRecorte = signal<File | null>(null);
   fotoPendente = signal<File | null>(null);
   previaFotoPendente = signal<string | null>(null);
   fotoExibida = computed(() => this.previaFotoPendente() ?? this.fotoAtual());
 
   private static readonly TIPOS_FOTO = ['image/png', 'image/jpeg', 'image/webp'];
-  private static readonly TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024;
+  private static readonly TAMANHO_MAXIMO_FOTO = 15 * 1024 * 1024;
 
   nome = '';
   email = '';
@@ -192,6 +194,10 @@ export class UsuariosListaComponent implements OnInit {
   }
 
   fecharDrawer() {
+    if (this.fotoParaRecorte()) {
+      this.cancelarRecorte();
+      return;
+    }
     this.limparFotoPendente();
     this.drawerAberto.set(false);
   }
@@ -229,10 +235,19 @@ export class UsuariosListaComponent implements OnInit {
       return;
     }
     if (arquivo.size > UsuariosListaComponent.TAMANHO_MAXIMO_FOTO) {
-      this.toast.erro('A foto deve ter até 2 MB.');
+      this.toast.erro('A foto deve ter até 15 MB.');
       return;
     }
 
+    this.fotoParaRecorte.set(arquivo);
+  }
+
+  cancelarRecorte() {
+    this.fotoParaRecorte.set(null);
+  }
+
+  usarFotoRecortada(arquivo: File) {
+    this.fotoParaRecorte.set(null);
     const usuario = this.usuarioEmEdicao();
     if (this.modoDrawer() === 'editar' && usuario) {
       this.enviarFotoDoUsuario(usuario.id, arquivo);

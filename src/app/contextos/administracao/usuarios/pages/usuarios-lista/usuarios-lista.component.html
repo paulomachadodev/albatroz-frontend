@@ -146,7 +146,7 @@
         } @else {
           <span class="material-symbols-outlined text-4xl text-slate-400">add_photo_alternate</span>
           <span class="text-sm font-semibold text-slate-600 dark:text-slate-300">Arraste a foto aqui ou clique para escolher</span>
-          <span class="text-xs text-slate-500">PNG, JPEG ou WebP, até 2 MB</span>
+          <span class="text-xs text-slate-500">PNG, JPEG ou WebP, até 15 MB</span>
         }
         <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden"
                (change)="aoSelecionarFoto($event)" [disabled]="enviandoFoto()"/>
@@ -225,3 +225,7 @@
   </div>
 
 </app-drawer>
+
+@if (fotoParaRecorte(); as arquivo) {
+  <app-recorte-foto [arquivo]="arquivo" (recortada)="usarFotoRecortada($event)" (cancelado)="cancelarRecorte()" />
+}

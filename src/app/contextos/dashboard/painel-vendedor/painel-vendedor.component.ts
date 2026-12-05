@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../core/feedback/toast.service';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { MoedaPipe } from '../../../shared/pipes/formatacao.pipes';
+import { REAIS_OCULTOS, ValoresOcultosService } from '../valores-ocultos.service';
 import { Corredor, MENSAGEM_DO_RITMO, PainelVendedor } from './painel-vendedor.model';
 import { PainelVendedorService } from './painel-vendedor.service';
 
@@ -32,6 +33,9 @@ export class PainelVendedorComponent implements OnInit {
   private readonly theme = inject(ThemeService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly ocultos = inject(ValoresOcultosService).ocultos;
+  readonly reaisOcultos = REAIS_OCULTOS;
 
   carregando = signal(true);
   painel = signal<PainelVendedor | null>(null);

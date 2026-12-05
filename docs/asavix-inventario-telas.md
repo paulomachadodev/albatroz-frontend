@@ -87,6 +87,8 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/marketing/rotinas` | `src/app/contextos/marketing/pages/rotinas/rotinas.component.ts` | Pendente |
 | `/meu-perfil` | `src/app/contextos/administracao/meu-perfil/pages/meu-perfil-pagina/meu-perfil-pagina.component.ts` | Pendente |
 | `/perfis` | `src/app/contextos/administracao/perfis/pages/perfis-lista/perfis-lista.component.ts` | Pendente |
+| `/perfis/:id` | `src/app/contextos/administracao/perfis/pages/perfil-editor/perfil-editor.component.ts` | Pendente |
+| `/perfis/novo` | `src/app/contextos/administracao/perfis/pages/perfil-editor/perfil-editor.component.ts` | Pendente |
 | `/produtos` | `src/app/contextos/produtos/pages/produtos-lista/produtos-lista.component.ts` | [Prot?tipo piloto](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=10-5) |
 | `/produtos/:id` | `src/app/contextos/produtos/pages/produtos-detalhe/produtos-detalhe.component.ts` | Pendente |
 | `/produtos/busca-preco` | `src/app/contextos/produtos/pages/busca-preco/busca-preco.component.ts` | Pendente |

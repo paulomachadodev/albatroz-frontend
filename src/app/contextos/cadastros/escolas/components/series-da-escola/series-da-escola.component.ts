@@ -33,9 +33,9 @@ export class SeriesDaEscolaComponent implements OnChanges {
   novoNome = '';
   nomeEmEdicao = '';
 
-  readonly podeCriar = this.auth.temPermissao('cadastros:criar');
-  readonly podeEditar = this.auth.temPermissao('cadastros:editar');
-  readonly podeExcluir = this.auth.temPermissao('cadastros:excluir');
+  readonly podeCriar = this.auth.temPermissao('escolas:criar');
+  readonly podeEditar = this.auth.temPermissao('escolas:editar');
+  readonly podeExcluir = this.auth.temPermissao('escolas:excluir');
 
   ngOnChanges() {
     this.series.set([]);

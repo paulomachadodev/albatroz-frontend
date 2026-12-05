@@ -1,7 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { DashboardService, ContagemEstoqueResumo } from '../../../dashboard/dashboard.service';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
@@ -14,6 +15,7 @@ import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/br
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class BalancoDashboardComponent implements OnInit {
+  readonly podeContar = inject(AuthService).temPermissao('balanco:criar');
   carregando = signal(true);
   meta = signal<ContagemEstoqueResumo | null>(null);
 
@@ -23,7 +25,7 @@ export class BalancoDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    if (!window.matchMedia('(max-width: 767px)').matches) {
+    if (!window.matchMedia('(max-width: 767px)').matches && this.podeContar) {
       this.router.navigate(['/balanco/planilha'], { replaceUrl: true });
       return;
     }

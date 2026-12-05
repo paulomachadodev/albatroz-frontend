@@ -28,7 +28,7 @@ interface Kpi {
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class DashboardComponent implements OnInit {
-  private auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private theme = inject(ThemeService);
   private dashboardService = inject(DashboardService);
   private vendasService = inject(VendasService);
@@ -110,7 +110,7 @@ export class DashboardComponent implements OnInit {
       {
         titulo: 'Risco de ruptura', valor: `${r.produtosEstoqueCritico} produto(s)`,
         delta: r.produtosEstoqueCritico > 0 ? 'atenção' : 'ok', positivo: r.produtosEstoqueCritico === 0,
-        icone: 'warning', cor: 'text-rose-600 bg-rose-100 dark:bg-rose-900/40', rota: '/estoque'
+        icone: 'warning', cor: 'text-rose-600 bg-rose-100 dark:bg-rose-900/40', rota: this.auth.temPermissao('painel_estoque:ler') ? '/estoque' : undefined
       }
     ];
   });

@@ -207,7 +207,9 @@
         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-slate-900 dark:text-slate-100">Balanço — meta</h3>
-            <a routerLink="/balanco" class="text-xs font-medium text-primary hover:underline">ver balanço</a>
+            @if (auth.temPermissao('balanco:ler')) {
+              <a routerLink="/balanco" class="text-xs font-medium text-primary hover:underline">ver balanço</a>
+            }
           </div>
           <div class="space-y-4">
             <div>
@@ -337,8 +339,9 @@
             </div>
           } @else {
             <div class="grid grid-cols-2 gap-4">
-              <div class="p-4 rounded-lg bg-rose-50 dark:bg-rose-900/20 cursor-pointer hover:opacity-90 transition-opacity"
-                   [routerLink]="['/financeiro/contas-pagar']" [queryParams]="{ filtro: 'vencidas' }">
+              <div class="p-4 rounded-lg bg-rose-50 dark:bg-rose-900/20 transition-opacity"
+                   [class.cursor-pointer]="auth.temPermissao('contas_pagar:ler')" [class.hover:opacity-90]="auth.temPermissao('contas_pagar:ler')"
+                   [routerLink]="auth.temPermissao('contas_pagar:ler') ? ['/financeiro/contas-pagar'] : null" [queryParams]="{ filtro: 'vencidas' }">
                 <div class="flex items-center gap-1.5 mb-2">
                   <span class="material-symbols-outlined text-rose-600 text-[18px]">error</span>
                   <p class="text-[11px] font-semibold uppercase text-rose-600">Vencido</p>
@@ -346,8 +349,9 @@
                 <p class="text-lg font-bold text-rose-600">{{ formatarReais(resumo()!.contasAPagar.valorVencido) }}</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">{{ resumo()!.contasAPagar.quantidadeVencidas }} título(s)</p>
               </div>
-              <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 cursor-pointer hover:opacity-90 transition-opacity"
-                   [routerLink]="['/financeiro/contas-pagar']" [queryParams]="{ filtro: 'vence-hoje' }">
+              <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 transition-opacity"
+                   [class.cursor-pointer]="auth.temPermissao('contas_pagar:ler')" [class.hover:opacity-90]="auth.temPermissao('contas_pagar:ler')"
+                   [routerLink]="auth.temPermissao('contas_pagar:ler') ? ['/financeiro/contas-pagar'] : null" [queryParams]="{ filtro: 'vence-hoje' }">
                 <div class="flex items-center gap-1.5 mb-2">
                   <span class="material-symbols-outlined text-amber-600 text-[18px]">schedule</span>
                   <p class="text-[11px] font-semibold uppercase text-amber-600">Vence hoje</p>

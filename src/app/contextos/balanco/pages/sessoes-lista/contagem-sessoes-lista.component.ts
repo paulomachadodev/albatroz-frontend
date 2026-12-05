@@ -38,7 +38,7 @@ export class ContagemSessoesListaComponent implements OnInit {
   private auth = inject(AuthService);
 
   podeEfetivar(): boolean {
-    return this.auth.temPermissao('estoque:aprovar');
+    return this.auth.temPermissao('balanco:aprovar');
   }
 
   constructor(

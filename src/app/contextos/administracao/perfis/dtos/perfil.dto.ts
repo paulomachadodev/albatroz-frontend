@@ -1,6 +1,7 @@
 export interface PerfilCriarRequisicao {
   nome: string;
   descricao?: string;
+  idPerfilOrigem?: number;
 }
 
 export interface PerfilAtualizarRequisicao {

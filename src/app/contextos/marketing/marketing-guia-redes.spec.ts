@@ -23,12 +23,12 @@ const briefing = { produtos: [], id: 11, status: 2, versao: perfil.versao, assun
 
 describe('Guia e perfis sociais', () => {
   const empresa = signal(1); const usuario = signal({ id: 1 });
-  const permissoes = signal(['marketing:ler', 'marketing:criar', 'marketing:editar', 'integracoes_sociais:ler', 'integracoes_sociais:criar', 'integracoes_sociais:editar', 'identidade_marca:ler', 'identidade_marca:editar']);
+  const permissoes = signal(['marketing:ler', 'marketing_estrategia:ler', 'marketing_briefings:ler', 'marketing:criar', 'marketing:editar', 'integracoes_sociais:ler', 'integracoes_sociais:criar', 'integracoes_sociais:editar', 'identidade_marca:ler', 'identidade_marca:editar']);
   let api: { get: jasmine.Spy; put: jasmine.Spy; post: jasmine.Spy; getPaginado: jasmine.Spy };
   let filtrosAtivos: boolean;
   beforeEach(() => {
     empresa.set(1); usuario.set({ id: 1 }); filtrosAtivos = true;
-    permissoes.set(['marketing:ler', 'marketing:criar', 'marketing:editar', 'integracoes_sociais:ler', 'integracoes_sociais:criar', 'integracoes_sociais:editar', 'identidade_marca:ler', 'identidade_marca:editar']);
+    permissoes.set(['marketing:ler', 'marketing_estrategia:ler', 'marketing_briefings:ler', 'marketing:criar', 'marketing:editar', 'integracoes_sociais:ler', 'integracoes_sociais:criar', 'integracoes_sociais:editar', 'identidade_marca:ler', 'identidade_marca:editar']);
     api = { get: jasmine.createSpy('get').and.callFake((path: string) => {
       if (path === '/v1/integracoes-sociais/perfis') return of({ sucesso: true, dados: { habilitado: true, itens: [perfil] } });
       if (path === '/v1/marketing/filtros') return of({ sucesso: true, dados: { redesSociaisHabilitado: filtrosAtivos, perfis: filtrosAtivos ? [perfil] : [], redes: filtrosAtivos ? ['Instagram'] : [] } });

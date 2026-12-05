@@ -28,34 +28,28 @@ export const routes: Routes = [
       },
       {
         path: 'produtos',
-        canActivate: [permissaoGuard],
-        data: { permissao: 'produtos:ler' },
         loadChildren: () =>
           import('./contextos/produtos/produtos.routes').then(m => m.PRODUTOS_ROUTES)
       },
       {
         path: 'compras',
-        canActivate: [permissaoGuard],
-        data: { permissao: 'compras:ler' },
         loadChildren: () =>
           import('./contextos/compras/compras.routes').then(m => m.COMPRAS_ROUTES)
       },
       {
         path: 'estoque',
-        canActivate: [permissaoGuard],
-        data: { permissao: 'estoque:ler' },
         loadChildren: () =>
           import('./contextos/estoque/estoque.routes').then(m => m.ESTOQUE_ROUTES)
       },
       {
         path: 'balanco',
-        canActivate: [permissaoGuard],
-        data: { permissao: 'estoque:ler' },
         loadChildren: () =>
           import('./contextos/balanco/balanco.routes').then(m => m.BALANCO_ROUTES)
       },
       {
         path: 'albia',
+        canActivate: [permissaoGuard],
+        data: { permissao: 'albia:ler' },
         loadChildren: () =>
           import('./contextos/albia/albia.routes').then(m => m.ALBIA_ROUTES)
       },
@@ -80,7 +74,7 @@ export const routes: Routes = [
       {
         path: 'cadastros/escolas',
         canActivate: [permissaoGuard],
-        data: { permissao: 'cadastros:ler' },
+        data: { permissao: 'escolas:ler' },
         loadChildren: () =>
           import('./contextos/cadastros/escolas/escolas.routes').then(m => m.ESCOLAS_ROUTES)
       },
@@ -98,8 +92,6 @@ export const routes: Routes = [
       },
       {
         path: 'marketing',
-        canActivate: [permissaoGuard],
-        data: { permissao: 'marketing:ler' },
         loadChildren: () =>
           import('./contextos/marketing/marketing.routes').then(m => m.MARKETING_ROUTES)
       },
@@ -122,21 +114,21 @@ export const routes: Routes = [
       {
         path: 'financeiro/cartoes',
         canActivate: [permissaoGuard],
-        data: { permissao: 'financeiro:ler' },
+        data: { permissao: 'cartoes:ler' },
         loadChildren: () =>
           import('./contextos/financeiro/cartoes/cartoes.routes').then(m => m.CARTOES_ROUTES)
       },
       {
         path: 'financeiro/contas-pagar',
         canActivate: [permissaoGuard],
-        data: { permissao: 'financeiro:ler' },
+        data: { permissao: 'contas_pagar:ler' },
         loadChildren: () =>
           import('./contextos/financeiro/contas-pagar/contas-pagar.routes').then(m => m.CONTAS_PAGAR_ROUTES)
       },
       {
         path: 'financeiro/dda',
         canActivate: [permissaoGuard],
-        data: { permissao: 'financeiro:ler' },
+        data: { permissao: 'dda:ler' },
         loadChildren: () =>
           import('./contextos/financeiro/dda/dda.routes').then(m => m.DDA_ROUTES)
       },
@@ -150,7 +142,7 @@ export const routes: Routes = [
       {
         path: 'fiscal/naturezas-operacao',
         canActivate: [permissaoGuard],
-        data: { permissao: 'configuracoes:ler' },
+        data: { permissao: 'naturezas_operacao:ler' },
         loadChildren: () =>
           import('./contextos/fiscal/naturezas-operacao/naturezas-operacao.routes').then(m => m.NATUREZAS_OPERACAO_ROUTES)
       },

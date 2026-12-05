@@ -26,17 +26,17 @@ export const CONFIGURACOES_GRUPOS: GrupoConfiguracao[] = [
     { id: 'relatorios', titulo: 'Relatórios', descricao: 'Acesso aos relatórios administrativos.', rota: '/relatorios', permissao: 'relatorios:ler', termos: 'administração' }
   ] },
   { id: 'comercial', titulo: 'Comercial e operação', destinos: [
-    { id: 'venda', titulo: 'Listas de preço', descricao: 'Tabelas e regras de cálculo.', rota: '/configuracoes/listas-preco', permissao: 'produtos:ler', termos: 'venda valores percentual' },
+    { id: 'venda', titulo: 'Listas de preço', descricao: 'Tabelas e regras de cálculo.', rota: '/configuracoes/listas-preco', permissao: 'produtos_preco:ler', termos: 'venda valores percentual' },
     { id: 'metas', titulo: 'Metas e vendedores', descricao: 'Objetivos mensais e regras por vendedor.', rota: '/configuracoes/metas', permissao: 'configuracoes:ler' },
     { id: 'condicoes-comerciais', titulo: 'Condições comerciais', descricao: 'Pagamento, validade e condições das propostas.', rota: '/configuracoes/condicoes-comerciais', permissao: 'cotacoes:ler', termos: 'cotação orçamento parcelas descontos ano letivo virada lista escolar site' },
     { id: 'estoque', titulo: 'Parâmetros de estoque', descricao: 'Meta diária de contagem.', rota: '/configuracoes/estoque', permissao: 'configuracoes:ler', termos: 'balanço inventário' }
   ] },
   { id: 'fiscal', titulo: 'Fiscal e financeiro', destinos: [
     { id: 'fiscal', titulo: 'Fiscal', descricao: 'Certificado A1 e regime tributário.', rota: '/configuracoes/fiscal', permissao: 'configuracoes:ler', termos: 'pfx emissão nfe cte ambiente' },
-    { id: 'naturezas', titulo: 'Naturezas de operação', descricao: 'Cadastro de regras de tributação.', rota: '/fiscal/naturezas-operacao', permissao: 'configuracoes:ler', termos: 'imposto fiscal cfop' }
+    { id: 'naturezas', titulo: 'Naturezas de operação', descricao: 'Cadastro de regras de tributação.', rota: '/fiscal/naturezas-operacao', permissao: 'naturezas_operacao:ler', termos: 'imposto fiscal cfop' }
   ] },
   { id: 'inteligencia-artificial', titulo: 'Inteligência artificial', destinos: [
-    { id: 'agente-atendimento', titulo: 'Agente de Atendimento IA', descricao: 'Ligar a Albia, definir quando ela responde e quais números ela não atende.', rota: '/configuracoes/agente-atendimento', permissao: 'atendimento:ler', termos: 'albia whatsapp bot espera resposta silêncio bloquear numero atendimento agente' },
+    { id: 'agente-atendimento', titulo: 'Agente de Atendimento IA', descricao: 'Ligar a Albia, definir quando ela responde e quais números ela não atende.', rota: '/configuracoes/agente-atendimento', permissao: 'agente_atendimento:ler', termos: 'albia whatsapp bot espera resposta silêncio bloquear numero atendimento agente' },
     { id: 'ia-limites', titulo: 'Limites de IA', descricao: 'Orçamento, reservas e alertas da empresa atual.', rota: '/configuracoes/ia/limites', permissao: 'ia_configuracoes:ler', termos: 'proteção concorrência reserva orçamento financeiro alerta' },
     { id: 'ia-consumo', titulo: 'Consumo de IA', descricao: 'Tokens e custos calculados das requisições medidas.', rota: '/configuracoes/ia/consumo', permissao: 'ia_consumo:ler', termos: 'google gastos tarifa custo requisições tokens' },
     { id: 'ia-validacoes', titulo: 'Histórico de validações Google', descricao: 'Tentativas de validação e tokens informados pelo Google.', rota: '/configuracoes/ia/validacoes', permissao: 'ia_configuracoes:ler', termos: 'consumo tokens histórico validação ia' },

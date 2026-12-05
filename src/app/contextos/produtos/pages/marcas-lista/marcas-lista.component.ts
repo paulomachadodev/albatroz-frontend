@@ -1,7 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { MarcasService, Marca } from '../../services/marcas.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
@@ -20,6 +21,7 @@ type ModoDrawer = 'criar' | 'editar';
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class MarcasListaComponent implements OnInit {
+  readonly podeEditar = inject(AuthService).temPermissao('marcas:editar');
   carregando = signal(true);
   itens = signal<Marca[]>([]);
   totalRegistros = signal(0);
@@ -92,6 +94,7 @@ export class MarcasListaComponent implements OnInit {
   }
 
   abrirCriar() {
+    if (!this.podeEditar) return;
     this.modoDrawer.set('criar');
     this.marcaEmEdicao.set(null);
     this.nome = '';
@@ -100,6 +103,7 @@ export class MarcasListaComponent implements OnInit {
   }
 
   abrirEditar(marca: Marca) {
+    if (!this.podeEditar) return;
     this.modoDrawer.set('editar');
     this.marcaEmEdicao.set(marca);
     this.nome = marca.nome;
@@ -120,6 +124,7 @@ export class MarcasListaComponent implements OnInit {
   }
 
   salvar() {
+    if (!this.podeEditar) return;
     const nome = this.nome.trim();
     if (!nome) {
       this.toast.erro('Nome da marca é obrigatório.');

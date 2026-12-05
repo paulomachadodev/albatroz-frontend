@@ -4,11 +4,13 @@
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Cadastros'},{label:'Produtos',rota:'/produtos'},{label:'Marcas'}]"></app-breadcrumb>
 
     <app-page-header titulo="Cadastro de Marcas" subtitulo="Marcas disponíveis para vincular a produtos.">
-      <button acoes (click)="abrirCriar()"
-              class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all">
-        <span class="material-symbols-outlined text-sm">add</span>
-        Nova Marca
-      </button>
+      @if (podeEditar) {
+        <button acoes (click)="abrirCriar()"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all">
+          <span class="material-symbols-outlined text-sm">add</span>
+          Nova Marca
+        </button>
+      }
     </app-page-header>
 
     <app-listagem-paginada
@@ -57,7 +59,7 @@
       </ng-template>
 
       <ng-template #linha let-item>
-        <tr (click)="abrirEditar(item)" class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer">
+        <tr (click)="abrirEditar(item)" class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors" [class.cursor-pointer]="podeEditar">
           <td class="px-6 py-4 text-sm font-bold text-slate-900 dark:text-slate-100">{{ item.nome }}</td>
           <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{{ item.descricao || '-' }}</td>
           <td class="px-6 py-4 text-center">

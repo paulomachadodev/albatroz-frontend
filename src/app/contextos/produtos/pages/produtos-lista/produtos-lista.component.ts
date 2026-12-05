@@ -10,6 +10,7 @@ import { CanalPublicacao, ProdutoResumo, ProdutoSelecionavel, SituacaoPublicacao
 import { AlterarProdutoEmMassaItem, AlterarProdutoEmMassaItemResposta, ImportarFornecedorEmMassaItemResposta, ResultadoDaLinha } from '../../dtos/produto-resposta.dto';
 import { decodificarCsv, dividirEmBlocos, LARGURAS_DA_PLANILHA, lerPlanilhaEmMassa, montarLinhasDaPlanilha } from '../../utils/planilha-em-massa';
 import { concatMap, from } from 'rxjs';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../core/feedback/confirm.service';
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
@@ -52,6 +53,12 @@ interface LinhaPlanilhaFornecedores {
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class ProdutosListaComponent implements OnInit {
+  private readonly auth = inject(AuthService);
+  readonly podeAlterarEmMassa = this.auth.temPermissao('produtos_massa:editar');
+  readonly podeRevisarImagens = this.auth.temPermissao('produtos_massa:ler');
+  readonly podeVerMarcas = this.auth.temPermissao('marcas:ler');
+  readonly podeEditarFotos = this.auth.temPermissao('produtos_web:editar');
+
   carregando = signal(true);
   itens = signal<ProdutoResumo[]>([]);
   totalRegistros = signal(0);
@@ -279,6 +286,7 @@ export class ProdutosListaComponent implements OnInit {
   }
 
   async excluirTodasImagens(item: ProdutoResumo) {
+    if (!this.podeEditarFotos) return;
     const confirmado = await this.confirm.confirmar(
       'Excluir todas as imagens deste produto?',
       undefined,

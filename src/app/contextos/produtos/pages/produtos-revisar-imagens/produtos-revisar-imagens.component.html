@@ -79,11 +79,13 @@
           </td>
           <td class="px-6 py-4 text-right">
             <div class="flex justify-end gap-2">
-              @if (item.status === STATUS.PENDENTE) {
-                <app-btn-icone icone="close" titulo="Rejeitar imagem" variante="perigo" [desabilitado]="processandoId() === item.id" (clicar)="rejeitar(item)"></app-btn-icone>
-                <app-btn-icone icone="check_circle" [titulo]="processandoId() === item.id ? 'Aprovando...' : 'Aprovar imagem'" variante="sucesso" [desabilitado]="processandoId() === item.id" (clicar)="aprovar(item)"></app-btn-icone>
-              } @else if (item.status === STATUS.REJEITADA) {
-                <app-btn-icone icone="restart_alt" titulo="Reabrir imagem" [desabilitado]="processandoId() === item.id" (clicar)="reabrir(item)"></app-btn-icone>
+              @if (podeDecidir) {
+                @if (item.status === STATUS.PENDENTE) {
+                  <app-btn-icone icone="close" titulo="Rejeitar imagem" variante="perigo" [desabilitado]="processandoId() === item.id" (clicar)="rejeitar(item)"></app-btn-icone>
+                  <app-btn-icone icone="check_circle" [titulo]="processandoId() === item.id ? 'Aprovando...' : 'Aprovar imagem'" variante="sucesso" [desabilitado]="processandoId() === item.id" (clicar)="aprovar(item)"></app-btn-icone>
+                } @else if (item.status === STATUS.REJEITADA) {
+                  <app-btn-icone icone="restart_alt" titulo="Reabrir imagem" [desabilitado]="processandoId() === item.id" (clicar)="reabrir(item)"></app-btn-icone>
+                }
               }
             </div>
           </td>

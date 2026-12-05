@@ -19,7 +19,7 @@ import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 @Component({ selector: 'app-configuracao-venda', standalone: true, imports: [FormsModule, SelectModule, ToggleSwitchModule, BtnIconeComponent, ListagemPaginadaComponent, ModalComponent, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './venda-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class VendaConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
-    protected override permissaoEdicao = 'produtos:editar';
+    protected override permissaoEdicao = 'produtos_preco:editar';
     readonly togglePt = PT_TOGGLE;
     readonly selectPt = PERFIL_SELECT_PT;
     readonly tiposLista = [{ valor: 'empresa', rotulo: 'Empresa' }, { valor: 'escola', rotulo: 'Escola' }, { valor: 'site', rotulo: 'Site' }, { valor: 'marketplace', rotulo: 'Marketplace' }, { valor: 'outro', rotulo: 'Outro' }];

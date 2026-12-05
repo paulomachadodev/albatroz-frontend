@@ -1,0 +1,85 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
+
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Configurações',rota:'/configuracoes'},{label:'Administração'},{label:'Perfis',rota:'/perfis'},{label: novo ? 'Novo perfil' : (perfil()?.nome ?? '...')}]" />
+
+    <app-cabecalho-configuracao [titulo]="novo ? 'Novo perfil' : (perfil()?.nome ?? 'Perfil')"
+                                [subtitulo]="novo ? 'Crie o perfil e ajuste as permissões na tela seguinte.' : 'Defina o que esse perfil pode ver e fazer em cada tela.'" />
+
+    @if (carregando()) {
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando perfil"></div>
+    } @else if (!novo && !perfil()) {
+      <p class="text-sm text-slate-500">Perfil não encontrado.</p>
+    } @else {
+      <fieldset [disabled]="!podeEditar()" class="min-w-0 space-y-8">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Identificação</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="perfil-nome" class="text-xs font-semibold text-slate-500">Nome</label>
+              <input id="perfil-nome" type="text" [(ngModel)]="nome" placeholder="Ex: Gerente"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60"/>
+            </div>
+            <div class="min-w-0">
+              <label for="perfil-descricao" class="text-xs font-semibold text-slate-500">Descrição</label>
+              <input id="perfil-descricao" type="text" [(ngModel)]="descricao" placeholder="Opcional"
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60"/>
+            </div>
+            @if (novo) {
+              <div class="min-w-0">
+                <label for="perfil-origem" class="text-xs font-semibold text-slate-500">Copiar permissões de (opcional)</label>
+                <p-select class="block mt-1" inputId="perfil-origem" [options]="opcoesOrigem()" optionLabel="nome" optionValue="id"
+                          [(ngModel)]="idPerfilOrigem" (onChange)="registrarAlteracao()" placeholder="Nenhum (perfil sem permissões)"
+                          appendTo="body" [unstyled]="true" [pt]="selectPt" />
+              </div>
+            }
+          </div>
+        </section>
+
+        @for (grupo of grupos(); track grupo.nome) {
+          <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4" [attr.data-grupo]="grupo.nome">
+            <div class="flex items-center justify-between gap-4">
+              <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ grupo.nome }}</h2>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                Marcar grupo
+                <p-toggleswitch [ngModel]="grupoMarcado(grupo)" (onChange)="alternarGrupo(grupo, $event.checked)" [disabled]="!podeEditar()"
+                                [ariaLabel]="'Marcar todo o grupo ' + grupo.nome" [unstyled]="true" [pt]="togglePt" />
+              </label>
+            </div>
+
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              @for (linha of grupo.linhas; track linha.rotulo) {
+                <div class="py-3 flex flex-col lg:flex-row lg:items-center gap-3">
+                  <label class="flex items-center gap-3 lg:w-80 shrink-0 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    <p-toggleswitch [ngModel]="linhaMarcada(linha)" (onChange)="alternarLinha(linha, $event.checked)" [disabled]="!podeEditar()"
+                                    [ariaLabel]="'Marcar tudo em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
+                    {{ linha.rotulo }}
+                  </label>
+                  <div class="flex flex-wrap gap-x-6 gap-y-2">
+                    @for (permissao of linha.permissoes; track permissao.id) {
+                      <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400" [attr.title]="permissao.descricao">
+                        <p-toggleswitch [ngModel]="marcada(permissao)" (onChange)="alternarPermissao(linha, permissao, $event.checked)" [disabled]="!podeEditar()"
+                                        [ariaLabel]="rotuloAcao(permissao.acao) + ' em ' + linha.rotulo" [unstyled]="true" [pt]="togglePt" />
+                        {{ rotuloAcao(permissao.acao) }}
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </fieldset>
+
+      @if (podeEditar()) {
+        <div class="flex justify-end">
+          <button type="button" (click)="salvar()" [disabled]="salvando()"
+                  class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      }
+    }
+
+  </div>
+</div>

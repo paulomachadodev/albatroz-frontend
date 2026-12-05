@@ -3,6 +3,9 @@ export interface Permissao {
   recurso: string;
   acao: string;
   descricao: string;
+  grupo?: string;
+  rotulo?: string;
+  ordem: number;
 }
 
 export interface Perfil {

@@ -21,12 +21,12 @@
           }
         </div>
         <div class="flex items-center gap-2">
-          @if (!modoEdicao()) {
+          @if (!modoEdicao() && temAbaEditavel()) {
             <button (click)="ativarEdicao()"
                     class="px-4 py-2 rounded-lg bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-all flex items-center gap-1.5">
               <span class="material-symbols-outlined text-base">edit</span> Editar
             </button>
-          } @else {
+          } @else if (modoEdicao()) {
             <button (click)="finalizarEdicao()"
                     class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all">
               Concluir edição
@@ -35,66 +35,22 @@
         </div>
       </div>
 
-      <div class="border-b border-slate-200 dark:border-slate-800">
-        <nav class="flex gap-6 overflow-x-auto">
-          <button (click)="trocarAba('geral')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'geral'" [class.text-primary]="abaAtiva() === 'geral'"
-                  [class.border-transparent]="abaAtiva() !== 'geral'" [class.text-slate-500]="abaAtiva() !== 'geral'">
-            Geral
-          </button>
-          <button (click)="trocarAba('complementos')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'complementos'" [class.text-primary]="abaAtiva() === 'complementos'"
-                  [class.border-transparent]="abaAtiva() !== 'complementos'" [class.text-slate-500]="abaAtiva() !== 'complementos'">
-            Complementos
-          </button>
-          <button (click)="trocarAba('web')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'web'" [class.text-primary]="abaAtiva() === 'web'"
-                  [class.border-transparent]="abaAtiva() !== 'web'" [class.text-slate-500]="abaAtiva() !== 'web'">
-            Web
-          </button>
-          <button (click)="trocarAba('fiscal')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'fiscal'" [class.text-primary]="abaAtiva() === 'fiscal'"
-                  [class.border-transparent]="abaAtiva() !== 'fiscal'" [class.text-slate-500]="abaAtiva() !== 'fiscal'">
-            Fiscal
-          </button>
-          <button (click)="trocarAba('preco')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'preco'" [class.text-primary]="abaAtiva() === 'preco'"
-                  [class.border-transparent]="abaAtiva() !== 'preco'" [class.text-slate-500]="abaAtiva() !== 'preco'">
-            Preço
-          </button>
-          <button (click)="trocarAba('fornecedores')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'fornecedores'" [class.text-primary]="abaAtiva() === 'fornecedores'"
-                  [class.border-transparent]="abaAtiva() !== 'fornecedores'" [class.text-slate-500]="abaAtiva() !== 'fornecedores'">
-            Fornecedores
-          </button>
-          <button (click)="trocarAba('analise')"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'analise'" [class.text-primary]="abaAtiva() === 'analise'"
-                  [class.border-transparent]="abaAtiva() !== 'analise'" [class.text-slate-500]="abaAtiva() !== 'analise'">
-            Análise
-          </button>
-          @if (produto()!.tipo !== 'simples') {
-            <button (click)="trocarAba('variacoes')"
-                    class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                    [class.border-primary]="abaAtiva() === 'variacoes'" [class.text-primary]="abaAtiva() === 'variacoes'"
-                    [class.border-transparent]="abaAtiva() !== 'variacoes'" [class.text-slate-500]="abaAtiva() !== 'variacoes'">
-              {{ produto()!.tipo === 'kit' ? 'Kit' : 'Variações' }}
-            </button>
-          }
-          <button (click)="abrirAbaEstoque()"
-                  class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
-                  [class.border-primary]="abaAtiva() === 'estoque'" [class.text-primary]="abaAtiva() === 'estoque'"
-                  [class.border-transparent]="abaAtiva() !== 'estoque'" [class.text-slate-500]="abaAtiva() !== 'estoque'">
-            Estoque
-          </button>
-        </nav>
-      </div>
+      @if (abasVisiveis().length === 0) {
+        <div class="text-sm text-slate-500">Seu perfil não permite ver os detalhes deste produto.</div>
+      } @else {
+        <div class="border-b border-slate-200 dark:border-slate-800">
+          <nav class="flex gap-6 overflow-x-auto">
+            @for (aba of abasVisiveis(); track aba) {
+              <button type="button" (click)="trocarAba(aba)" [attr.data-aba]="aba"
+                      class="pb-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap"
+                      [class.border-primary]="abaAtiva() === aba" [class.text-primary]="abaAtiva() === aba"
+                      [class.border-transparent]="abaAtiva() !== aba" [class.text-slate-500]="abaAtiva() !== aba">
+                {{ rotuloAba(aba) }}
+              </button>
+            }
+          </nav>
+        </div>
+      }
 
 
       @if (abaAtiva() === 'geral') {
@@ -192,11 +148,11 @@
               <div>
                 <label class="text-xs font-semibold text-slate-500">Quantidade por caixa</label>
                 <input type="number" min="0" [(ngModel)]="quantidadePorCaixa" (ngModelChange)="marcarSujo()"
-                       [disabled]="!modoEdicao()" placeholder="Não informado"
+                       [disabled]="!editando('complementos')" placeholder="Não informado"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60"/>
               </div>
             </div>
-            @if (modoEdicao()) {
+            @if (editando('complementos')) {
               <p class="text-xs text-slate-400">Clique em "Concluir edição" no topo pra salvar.</p>
             }
           </div>
@@ -210,7 +166,7 @@
             <div class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
               <div class="flex items-center justify-between">
                 <p class="text-xs font-semibold text-slate-500">Imagens</p>
-                @if ((produto()?.imagens?.length ?? 0) > 0) {
+                @if (podeEditar('web') && (produto()?.imagens?.length ?? 0) > 0) {
                   <button type="button" (click)="excluirTodasImagens()"
                           class="text-xs font-bold text-red-600 dark:text-red-400 hover:underline flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm">delete_sweep</span>
@@ -218,26 +174,31 @@
                   </button>
                 }
               </div>
-              <div class="flex items-center gap-2">
-                <input type="url" [(ngModel)]="urlImagem" placeholder="Ou cole a URL de uma imagem e aperte Enter..."
-                       [disabled]="enviandoImagemPorUrl() || (produto()?.imagens?.length ?? 0) >= maximoImagens"
-                       (keydown.enter)="enviarPorUrl()"
-                       class="flex-1 px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-50"/>
-                <button type="button" (click)="enviarPorUrl()"
-                        [disabled]="enviandoImagemPorUrl() || !urlImagem.trim() || (produto()?.imagens?.length ?? 0) >= maximoImagens"
-                        class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all whitespace-nowrap">
-                  {{ enviandoImagemPorUrl() ? 'Baixando...' : 'Adicionar por URL' }}
-                </button>
-              </div>
-              <p class="text-xs text-slate-400">
-                {{ maximoImagens }} fotos no máximo. Solte ou clique no primeiro quadrado vazio pra enviar — os demais liberam em sequência.
-                Arraste um card pra reordenar, ou solte um arquivo em cima de um quadrado ocupado pra substituir a imagem.
-              </p>
+              @if (podeEditar('web')) {
+                <div class="flex items-center gap-2">
+                  <input type="url" [(ngModel)]="urlImagem" placeholder="Ou cole a URL de uma imagem e aperte Enter..."
+                         [disabled]="enviandoImagemPorUrl() || (produto()?.imagens?.length ?? 0) >= maximoImagens"
+                         (keydown.enter)="enviarPorUrl()"
+                         class="flex-1 px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-50"/>
+                  <button type="button" (click)="enviarPorUrl()"
+                          [disabled]="enviandoImagemPorUrl() || !urlImagem.trim() || (produto()?.imagens?.length ?? 0) >= maximoImagens"
+                          class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all whitespace-nowrap">
+                    {{ enviandoImagemPorUrl() ? 'Baixando...' : 'Adicionar por URL' }}
+                  </button>
+                </div>
+                <p class="text-xs text-slate-400">
+                  {{ maximoImagens }} fotos no máximo. Solte ou clique no primeiro quadrado vazio pra enviar — os demais liberam em sequência.
+                  Arraste um card pra reordenar, ou solte um arquivo em cima de um quadrado ocupado pra substituir a imagem.
+                </p>
+              } @else if ((produto()?.imagens?.length ?? 0) === 0) {
+                <p class="text-sm text-slate-500">Nenhuma imagem cadastrada.</p>
+              }
               <div class="grid grid-cols-[repeat(auto-fill,minmax(88px,112px))] gap-3">
                 @for (slot of slotsImagens; track slot) {
                   @if (imagemNoSlot(slot); as imagem) {
-                    <div class="relative group hover:z-30 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 cursor-move"
-                         draggable="true"
+                    <div class="relative group hover:z-30 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
+                         [class.cursor-move]="podeEditar('web')"
+                         [attr.draggable]="podeEditar('web')"
                          (dragstart)="aoIniciarArrasteImagem(imagem)"
                          (dragend)="aoTerminarArrasteImagem()"
                          (dragover)="aoArrastarSobreSlot($event, slot)"
@@ -250,15 +211,17 @@
                       <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 aspect-square opacity-0 scale-75 invisible group-hover:visible group-hover:opacity-100 group-hover:scale-100 transition-all duration-150 delay-150">
                         <img [src]="imagem.url" [alt]="produto()!.nome" aria-hidden="true"
                              class="pointer-events-none w-full h-full max-w-none object-cover rounded-xl bg-white shadow-2xl ring-1 ring-slate-200 dark:ring-slate-700"/>
-                        <div class="absolute top-2 right-2 flex gap-1">
-                          <app-btn-icone icone="delete" titulo="Excluir imagem" variante="perigo"
-                                         [desabilitado]="excluindoImagemId() !== null"
-                                         (clicar)="excluirImagem(imagem)"></app-btn-icone>
-                        </div>
+                        @if (podeEditar('web')) {
+                          <div class="absolute top-2 right-2 flex gap-1">
+                            <app-btn-icone icone="delete" titulo="Excluir imagem" variante="perigo"
+                                           [desabilitado]="excluindoImagemId() !== null"
+                                           (clicar)="excluirImagem(imagem)"></app-btn-icone>
+                          </div>
+                        }
                       </div>
                       <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/50 text-white text-[10px] font-bold">{{ slot + 1 }}</span>
                     </div>
-                  } @else if (!slotBloqueado(slot)) {
+                  } @else if (podeEditar('web') && !slotBloqueado(slot)) {
                     <label class="aspect-square rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
                            [class]="slotArrastadoSobre() === slot ? 'border-primary bg-primary/5' : 'border-slate-300 dark:border-slate-700'"
                            [class.opacity-50]="enviandoImagem()"
@@ -278,7 +241,7 @@
             @if (enriquecimento(); as vc) {
               <div class="lg:col-span-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
                 <p class="text-xs font-semibold text-slate-500">Vídeo</p>
-                <input type="url" [(ngModel)]="vc.seoLinkVideo" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="url" [(ngModel)]="vc.seoLinkVideo" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                        placeholder="https://youtube.com/shorts/..."
                        class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                 <p class="text-xs text-slate-400">Link do YouTube (formato Shorts recomendado) — aparece na galeria do produto no site.</p>
@@ -304,7 +267,7 @@
                   <div class="flex flex-col gap-1 px-4 py-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 min-w-[200px]">
                     <div class="flex items-center gap-2">
                       <app-toggle [valor]="mkt.habilitado"
-                                  [desabilitado]="alterandoMarketplace() === mkt.codigo || (!mkt.elegivel && !mkt.habilitado)"
+                                  [desabilitado]="!podeEditar('web') || alterandoMarketplace() === mkt.codigo || (!mkt.elegivel && !mkt.habilitado)"
                                   (valorMudou)="alternarMarketplace(mkt)"></app-toggle>
                       <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ mkt.nome }}</p>
                     </div>
@@ -333,11 +296,13 @@
                   @if (e.enriquecidoEm) { · Enriquecido em {{ e.enriquecidoEm | date: 'dd/MM/yy, HH:mm' }} }
                   · Embedding: <span class="font-bold">{{ e.statusEmbedding || '-' }}</span>
                 </div>
-                <button type="button" (click)="reenriquecerViaIa()" [disabled]="reenriquecendo()"
-                        class="px-4 py-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 font-bold text-xs hover:bg-amber-200 dark:hover:bg-amber-900/50 disabled:opacity-50 transition-all flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-base">auto_awesome</span>
-                  {{ reenriquecendo() ? 'Reenriquecendo...' : 'Reenriquecer via IA' }}
-                </button>
+                @if (podeEditar('web')) {
+                  <button type="button" (click)="reenriquecerViaIa()" [disabled]="reenriquecendo()"
+                          class="px-4 py-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 font-bold text-xs hover:bg-amber-200 dark:hover:bg-amber-900/50 disabled:opacity-50 transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">auto_awesome</span>
+                    {{ reenriquecendo() ? 'Reenriquecendo...' : 'Reenriquecer via IA' }}
+                  </button>
+                }
               </div>
 
               <div>
@@ -345,17 +310,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="text-xs text-slate-500">Título SEO</label>
-                    <input type="text" [(ngModel)]="e.seoTitle" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <input type="text" [(ngModel)]="e.seoTitle" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                   </div>
                   <div>
                     <label class="text-xs text-slate-500">Slug</label>
-                    <input type="text" [(ngModel)]="e.seoSlug" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <input type="text" [(ngModel)]="e.seoSlug" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                   </div>
                   <div class="sm:col-span-2">
                     <label class="text-xs text-slate-500">Descrição SEO</label>
-                    <textarea rows="2" [(ngModel)]="e.seoDescription" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <textarea rows="2" [(ngModel)]="e.seoDescription" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60 resize-none"></textarea>
                   </div>
                 </div>
@@ -369,7 +334,7 @@
                       Categoria Google
                       <app-campo-hint texto="Diferente da Categoria em Complementos (organização interna nossa). Aqui tem que ser o texto EXATO da taxonomia oficial do Google Shopping, ex: 'Arts &amp; Crafts &gt; Craft Supplies &gt; Paper &amp; Stationery Craft Supplies'. Categoria errada aqui pode reprovar o produto no Merchant Center."></app-campo-hint>
                     </label>
-                    @if (modoEdicao()) {
+                    @if (editando('web')) {
                       <app-select-busca
                         [valorSelecionado]="categoriaGoogleSelecionada()"
                         placeholder="Buscar categoria na taxonomia do Google..."
@@ -382,17 +347,17 @@
                   </div>
                   <div class="flex-1 min-w-[140px]">
                     <label class="text-xs text-slate-500">Marca Google</label>
-                    <input type="text" [(ngModel)]="e.googleBrand" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <input type="text" [(ngModel)]="e.googleBrand" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                   </div>
                   <div class="flex-1 min-w-[140px]">
                     <label class="text-xs text-slate-500">GTIN Google</label>
-                    <input type="text" [(ngModel)]="e.googleGtin" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <input type="text" [(ngModel)]="e.googleGtin" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                   </div>
                   <div class="flex-1 min-w-[140px]">
                     <label class="text-xs text-slate-500">Condição</label>
-                    <select [(ngModel)]="e.condicao" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <select [(ngModel)]="e.condicao" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                             class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60">
                       <option [ngValue]="null">-</option>
                       <option value="novo">Novo</option>
@@ -408,60 +373,60 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="text-xs text-slate-500">Tags (separadas por vírgula)</label>
-                    <input type="text" [(ngModel)]="tagTexto" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <input type="text" [(ngModel)]="tagTexto" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                   </div>
                   <div>
                     <label class="text-xs text-slate-500">Sinônimos (separados por vírgula)</label>
-                    <input type="text" [(ngModel)]="sinonimosTexto" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <input type="text" [(ngModel)]="sinonimosTexto" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                            class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                   </div>
                   <div class="sm:col-span-2 flex flex-wrap gap-4">
                     <div class="flex-1 min-w-[160px]">
                       <label class="text-xs text-slate-500">Público (faixa, separado por vírgula)</label>
-                      <input type="text" [(ngModel)]="publicoFaixaTexto" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                      <input type="text" [(ngModel)]="publicoFaixaTexto" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                              class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                     </div>
                     <div class="flex-1 min-w-[160px]">
                       <label class="text-xs text-slate-500">Público (gênero, separado por vírgula)</label>
-                      <input type="text" [(ngModel)]="publicoGeneroTexto" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                      <input type="text" [(ngModel)]="publicoGeneroTexto" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                              class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                     </div>
                     <div class="flex-1 min-w-[100px]">
                       <label class="text-xs text-slate-500">Cor</label>
-                      <input type="text" [(ngModel)]="e.cor" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                      <input type="text" [(ngModel)]="e.cor" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                              class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                     </div>
                     <div class="flex-1 min-w-[100px]">
                       <label class="text-xs text-slate-500">Tamanho</label>
-                      <input type="text" [(ngModel)]="e.tamanho" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                      <input type="text" [(ngModel)]="e.tamanho" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                              class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                     </div>
                     <div class="flex-1 min-w-[100px]">
                       <label class="text-xs text-slate-500">Material</label>
-                      <input type="text" [(ngModel)]="e.material" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                      <input type="text" [(ngModel)]="e.material" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                              class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                     </div>
                   </div>
                   <div class="sm:col-span-2">
                     <label class="text-xs text-slate-500">Descrição enriquecida</label>
-                    <textarea rows="2" [(ngModel)]="e.descricaoEnriquecida" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <textarea rows="2" [(ngModel)]="e.descricaoEnriquecida" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60 resize-none"></textarea>
                   </div>
                   <div class="sm:col-span-2">
                     <label class="text-xs text-slate-500">Descrição longa</label>
-                    <textarea rows="3" [(ngModel)]="e.descricaoLonga" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <textarea rows="3" [(ngModel)]="e.descricaoLonga" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60 resize-none"></textarea>
                   </div>
                   <div class="sm:col-span-2">
                     <label class="text-xs text-slate-500">Descrição de uso</label>
-                    <textarea rows="3" [(ngModel)]="e.descricaoUso" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                    <textarea rows="3" [(ngModel)]="e.descricaoUso" (ngModelChange)="marcarSujo()" [disabled]="!editando('web')"
                               class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60 resize-none"></textarea>
                   </div>
                 </div>
               </div>
 
-              @if (modoEdicao()) {
+              @if (editando('web')) {
                 <p class="pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-400">
                   Clique em "Concluir edição" no topo pra salvar.
                 </p>
@@ -486,61 +451,61 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <label class="text-xs font-semibold text-slate-500">CSOSN</label>
-                <input type="text" [(ngModel)]="tribCsosn" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="text" [(ngModel)]="tribCsosn" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 400"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">CST ICMS</label>
-                <input type="text" [(ngModel)]="tribCstIcms" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="text" [(ngModel)]="tribCstIcms" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 000"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">Alíquota ICMS (%)</label>
-                <input type="number" min="0" max="100" step="0.01" [(ngModel)]="tribAliquotaIcms" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="number" min="0" max="100" step="0.01" [(ngModel)]="tribAliquotaIcms" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 12"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">CST PIS</label>
-                <input type="text" [(ngModel)]="tribCstPis" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="text" [(ngModel)]="tribCstPis" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 07"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">Alíquota PIS (%)</label>
-                <input type="number" min="0" max="100" step="0.01" [(ngModel)]="tribAliquotaPis" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="number" min="0" max="100" step="0.01" [(ngModel)]="tribAliquotaPis" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 0.65"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">CST COFINS</label>
-                <input type="text" [(ngModel)]="tribCstCofins" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="text" [(ngModel)]="tribCstCofins" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 07"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">Alíquota COFINS (%)</label>
-                <input type="number" min="0" max="100" step="0.01" [(ngModel)]="tribAliquotaCofins" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="number" min="0" max="100" step="0.01" [(ngModel)]="tribAliquotaCofins" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 3"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">CFOP</label>
-                <input type="text" [(ngModel)]="tribCfop" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="text" [(ngModel)]="tribCfop" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: 5102"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-500">Código benefício fiscal</label>
-                <input type="text" [(ngModel)]="tribCodigoBeneficio" (ngModelChange)="marcarSujo()" [disabled]="!modoEdicao()"
+                <input type="text" [(ngModel)]="tribCodigoBeneficio" (ngModelChange)="marcarSujo()" [disabled]="!editando('fiscal')"
                        placeholder="Ex.: RJ822251"
                        class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
               </div>
             </div>
 
-            @if (modoEdicao()) {
+            @if (editando('fiscal')) {
               <p class="text-xs text-slate-400">Clique em "Concluir edição" no topo pra salvar.</p>
             }
             @if (salvandoTributacao()) {
@@ -602,7 +567,7 @@
 
       @if (abaAtiva() === 'fornecedores') {
         <div class="space-y-4">
-          @if (modoEdicao()) {
+          @if (editando('fornecedores')) {
             <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
               <p class="text-xs font-semibold text-slate-500 mb-3">Adicionar fornecedor</p>
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
@@ -652,8 +617,8 @@
                     <tr>
                       <td class="px-6 py-4 text-sm font-bold text-slate-900 dark:text-slate-100">{{ fornecedor.nomeFornecedor }}</td>
                       <td class="px-6 py-4">
-                        <input type="text" [(ngModel)]="codigoPorFornecedor[fornecedor.id]" [disabled]="!modoEdicao()"
-                               (ngModelChange)="aoMudarCodigoFornecedor(fornecedor.id)"
+                        <input type="text" [(ngModel)]="codigoPorFornecedor[fornecedor.id]" [disabled]="!editando('fornecedores')"
+                               (ngModelChange)="aoMudarCodigoFornecedor()"
                                class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none disabled:opacity-60"/>
                       </td>
                       <td class="px-6 py-4">
@@ -670,7 +635,7 @@
                         {{ fornecedor.precoCustoUltimaCompra != null ? formatarReais(fornecedor.precoCustoUltimaCompra) : '-' }}
                       </td>
                       <td class="px-6 py-4 text-right">
-                        @if (modoEdicao()) {
+                        @if (editando('fornecedores')) {
                           <div class="flex items-center justify-end gap-2">
                             @if (!fornecedor.principal) {
                               <app-btn-icone icone="star" titulo="Tornar principal"
@@ -701,8 +666,9 @@
           <div class="space-y-6">
 
             @if (a.categoriaSaudeEstoque) {
-              <a [routerLink]="['/estoque', a.categoriaSaudeEstoque]"
-                 class="flex items-center gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/40 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors">
+              <a [routerLink]="podeVerPainelEstoque() ? ['/estoque', a.categoriaSaudeEstoque] : null"
+                 class="flex items-center gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/40 transition-colors"
+                 [class.hover:bg-amber-100]="podeVerPainelEstoque()">
                 <span class="material-symbols-outlined text-amber-600 dark:text-amber-400">warning</span>
                 <div>
                   <p class="text-sm font-bold text-amber-700 dark:text-amber-400">{{ rotuloCategoriaSaudeEstoque(a.categoriaSaudeEstoque) }}</p>

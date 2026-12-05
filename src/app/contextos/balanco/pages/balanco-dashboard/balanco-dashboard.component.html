@@ -47,24 +47,28 @@
     }
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <a routerLink="/balanco/guiada"
-         class="flex flex-col items-center gap-2 p-6 rounded-xl bg-primary text-white">
-        <span class="material-symbols-outlined text-3xl">qr_code_scanner</span>
-        <span class="text-base font-bold">Balanço Guiado</span>
-        <span class="text-sm text-white/80 text-center">Bipar produtos com o celular</span>
-      </a>
+      @if (podeContar) {
+        <a routerLink="/balanco/guiada"
+           class="flex flex-col items-center gap-2 p-6 rounded-xl bg-primary text-white">
+          <span class="material-symbols-outlined text-3xl">qr_code_scanner</span>
+          <span class="text-base font-bold">Balanço Guiado</span>
+          <span class="text-sm text-white/80 text-center">Bipar produtos com o celular</span>
+        </a>
+      }
       <a routerLink="/balanco/sessoes"
          class="flex flex-col items-center gap-2 p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         <span class="material-symbols-outlined text-3xl text-primary">fact_check</span>
         <span class="text-base font-bold text-slate-900 dark:text-slate-100">Balanço a Efetivar</span>
         <span class="text-sm text-slate-500 text-center">Revisar e efetivar contagens</span>
       </a>
-      <a routerLink="/balanco/planilha"
-         class="hidden md:flex flex-col items-center gap-2 p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <span class="material-symbols-outlined text-3xl text-primary">description</span>
-        <span class="text-base font-bold text-slate-900 dark:text-slate-100">Planilha</span>
-        <span class="text-sm text-slate-500 text-center">Exportar/importar contagem via Excel</span>
-      </a>
+      @if (podeContar) {
+        <a routerLink="/balanco/planilha"
+           class="hidden md:flex flex-col items-center gap-2 p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <span class="material-symbols-outlined text-3xl text-primary">description</span>
+          <span class="text-base font-bold text-slate-900 dark:text-slate-100">Planilha</span>
+          <span class="text-sm text-slate-500 text-center">Exportar/importar contagem via Excel</span>
+        </a>
+      }
     </div>
 
     }

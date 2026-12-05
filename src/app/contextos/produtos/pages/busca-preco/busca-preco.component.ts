@@ -1,6 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ProdutosService } from '../../services/produtos.service';
 import { ProdutoResumo, ProdutoImagem } from '../../models/produto.model';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
@@ -14,6 +15,7 @@ import { LeitorCodigoBarrasComponent } from '../../../../shared/components/leito
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class BuscaPrecoComponent implements OnInit {
+  private readonly podeLerWeb = inject(AuthService).temPermissao('produtos_web:ler');
   leitorAberto = signal(false);
   buscando = signal(false);
   ultimoProduto = signal<ProdutoResumo | null>(null);
@@ -86,6 +88,8 @@ export class BuscaPrecoComponent implements OnInit {
   }
 
   private carregarSlug(idProduto: number) {
+    if (!this.podeLerWeb) return;
+
     this.produtosService.obterEnriquecimento(idProduto).subscribe({
       next: res => {
         if (this.ultimoProduto()?.id !== idProduto) return;

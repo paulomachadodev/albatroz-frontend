@@ -1,5 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ContagemEstoqueService } from '../../services/contagem-estoque.service';
 import { PreviewContagem } from '../../models/contagem-estoque.model';
 import { ToastService } from '../../../../core/feedback/toast.service';
@@ -17,6 +18,7 @@ export class ContagemRevisaoComponent implements OnInit {
   preview = signal<PreviewContagem | null>(null);
   linhasIncluidas = new Set<number>();
   confirmando = signal(false);
+  readonly podeAplicar = inject(AuthService).temPermissao('balanco:aprovar');
 
   constructor(
     private contagemService: ContagemEstoqueService,
@@ -59,6 +61,8 @@ export class ContagemRevisaoComponent implements OnInit {
   }
 
   confirmarAplicacao() {
+    if (!this.podeAplicar) return;
+
     const itens = this.preview()?.itens ?? [];
     const selecionados = itens
       .map((item, indice) => ({ item, indice }))

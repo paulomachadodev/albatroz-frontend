@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { EnvioDeImagem, EnvioImagensProdutoService } from '../../services/envio-imagens-produto.service';
@@ -24,6 +25,7 @@ const TAMANHO_MAXIMO_BYTES = 20 * 1024 * 1024;
 export class ThumbImagemProdutoComponent {
   private readonly envioImagens = inject(EnvioImagensProdutoService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
   idProduto = input.required<number>();
   nome = input.required<string>();
@@ -37,13 +39,15 @@ export class ThumbImagemProdutoComponent {
   produtoDoLink = signal<ProdutoDoLink | null>(null);
   link = '';
 
-  dica = computed(() =>
-    `${this.quantidade()} de ${MAXIMO_IMAGENS} imagens. Clique para abrir, arraste para enviar ou use o botão direito para colar um link.`);
+  podeEnviar = computed(() => this.auth.temPermissao('produtos_web:editar'));
+  dica = computed(() => this.podeEnviar()
+    ? `${this.quantidade()} de ${MAXIMO_IMAGENS} imagens. Clique para abrir, arraste para enviar ou use o botão direito para colar um link.`
+    : `${this.quantidade()} de ${MAXIMO_IMAGENS} imagens. Clique para abrir.`);
 
   aoArrastarSobre(evento: DragEvent) {
     evento.preventDefault();
     evento.stopPropagation();
-    if (!this.enviando()) this.arrastando.set(true);
+    if (this.podeEnviar() && !this.enviando()) this.arrastando.set(true);
   }
 
   aoSair() {
@@ -54,7 +58,7 @@ export class ThumbImagemProdutoComponent {
     evento.preventDefault();
     evento.stopPropagation();
     this.arrastando.set(false);
-    if (this.enviando()) return;
+    if (!this.podeEnviar() || this.enviando()) return;
 
     const arquivos = Array.from(evento.dataTransfer?.files ?? []);
     if (arquivos.length > 0) {
@@ -68,6 +72,7 @@ export class ThumbImagemProdutoComponent {
   }
 
   abrirColarLink(evento: Event) {
+    if (!this.podeEnviar()) return;
     evento.preventDefault();
     evento.stopPropagation();
     if (this.enviando()) return;

@@ -22,5 +22,9 @@ export const publicoGuard: CanActivateFn = () => {
 export const dashboardAccessGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.podeAcessarDashboard() ? true : router.createUrlTree(['/cadastros/contatos']);
+  if (auth.podeAcessarDashboard()) {
+    return true;
+  }
+
+  return router.createUrlTree([auth.temPermissao('contatos:ler') ? '/cadastros/contatos' : '/meu-perfil']);
 };

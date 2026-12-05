@@ -21,14 +21,23 @@ import { CampoHintComponent } from '../../../../shared/components/campo-hint/cam
 import { GraficoBarrasComponent, DatasetGraficoBarras } from '../../../../shared/components/grafico-barras/grafico-barras.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { ThemeService } from '../../../../core/theme/theme.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ThumbImagemProdutoComponent } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
 import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../services/envio-imagens-produto.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ehArquivoDeImagem } from '../../utils/arquivo-de-imagem';
 
 type Aba = 'geral' | 'complementos' | 'web' | 'fiscal' | 'preco' | 'fornecedores' | 'analise' | 'variacoes' | 'estoque';
+type AbaEditavel = 'complementos' | 'web' | 'fiscal' | 'fornecedores';
 type GranularidadeVendas = 'dia' | 'mes' | 'ano';
 type SaidaEscolha = 'cancelar' | 'descartar' | 'salvar';
+
+const ABAS: readonly Aba[] = ['geral', 'complementos', 'web', 'fiscal', 'preco', 'fornecedores', 'analise', 'variacoes', 'estoque'];
+const ABAS_EDITAVEIS: readonly AbaEditavel[] = ['complementos', 'web', 'fiscal', 'fornecedores'];
+const ROTULOS_ABA: Record<Aba, string> = {
+  geral: 'Geral', complementos: 'Complementos', web: 'Web', fiscal: 'Fiscal', preco: 'Preço',
+  fornecedores: 'Fornecedores', analise: 'Análise', variacoes: 'Variações', estoque: 'Estoque'
+};
 
 @Component({
   selector: 'app-produtos-detalhe',
@@ -43,10 +52,21 @@ type SaidaEscolha = 'cancelar' | 'descartar' | 'salvar';
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class ProdutosDetalheComponent implements OnInit {
+  private readonly auth = inject(AuthService);
+
   idProduto!: number;
   carregando = signal(true);
   produto = signal<ProdutoDetalhe | null>(null);
-  abaAtiva = signal<Aba>('geral');
+  abaAtiva = signal<Aba | null>(null);
+  private abaSolicitada: Aba | null = null;
+  abasVisiveis = computed<Aba[]>(() => {
+    const tipo = this.produto()?.tipo;
+    return ABAS.filter(aba => this.podeLer(aba) && (aba !== 'variacoes' || tipo !== 'simples'));
+  });
+
+  private originalDadosErp: string | null = null;
+  private originalEnriquecimento: string | null = null;
+  private originalTributacao: string | null = null;
 
   modoEdicao = signal(false);
   sujo = signal(false);
@@ -139,8 +159,8 @@ export class ProdutosDetalheComponent implements OnInit {
     this.route.paramMap.subscribe(params => {
       this.idProduto = Number(params.get('id'));
       this.resetarEstadoNavegacao();
-      const abaQuery = this.route.snapshot.queryParamMap.get('aba') as Aba | null;
-      this.abaAtiva.set(abaQuery ?? 'geral');
+      this.abaSolicitada = this.route.snapshot.queryParamMap.get('aba') as Aba | null;
+      this.abaAtiva.set(null);
       this.origemCompras = this.route.snapshot.queryParamMap.get('origem') === 'compras';
       this.carregar();
     });
@@ -159,6 +179,47 @@ export class ProdutosDetalheComponent implements OnInit {
     this.marketplaces.set([]);
     this.tributacao.set(null);
     this.analise.set(null);
+    this.originalDadosErp = null;
+    this.originalEnriquecimento = null;
+    this.originalTributacao = null;
+  }
+
+  podeLer(aba: Aba): boolean {
+    return this.auth.temPermissao(`produtos_${aba}:ler`);
+  }
+
+  podeEditar(aba: AbaEditavel): boolean {
+    return this.podeLer(aba) && this.auth.temPermissao(`produtos_${aba}:editar`);
+  }
+
+  editando(aba: AbaEditavel): boolean {
+    return this.modoEdicao() && this.podeEditar(aba);
+  }
+
+  temAbaEditavel(): boolean {
+    return ABAS_EDITAVEIS.some(aba => this.podeEditar(aba));
+  }
+
+  podeVerPainelEstoque(): boolean {
+    return this.auth.temPermissao('painel_estoque:ler');
+  }
+
+  rotuloAba(aba: Aba): string {
+    if (aba === 'variacoes' && this.produto()?.tipo === 'kit') return 'Kit';
+    return ROTULOS_ABA[aba];
+  }
+
+  private selecionarAbaPermitida(desejada: Aba | null) {
+    const visiveis = this.abasVisiveis();
+    this.abaAtiva.set(desejada && visiveis.includes(desejada) ? desejada : visiveis[0] ?? null);
+  }
+
+  private carregarDadosDaAba(aba: Aba | null) {
+    if (aba === 'estoque' && !this.estoque()) this.carregarEstoque();
+    if (aba === 'preco' && this.listasPreco().length === 0) this.carregarListasPreco();
+    if (aba === 'web' && !this.enriquecimento()) { this.carregarEnriquecimento(); this.carregarMarketplaces(); }
+    if (aba === 'fiscal' && !this.tributacao()) this.carregarTributacao();
+    if (aba === 'analise' && !this.analise()) this.carregarAnalise();
   }
 
   abrirSubProduto(id: number, aba?: Aba) {
@@ -175,13 +236,9 @@ export class ProdutosDetalheComponent implements OnInit {
         this.codigoPorFornecedor = {};
         (dados?.fornecedores ?? []).forEach(f => { this.codigoPorFornecedor[f.id] = f.codigoNoFornecedor ?? ''; });
 
-        if (dados?.tipo === 'simples' && this.abaAtiva() === 'variacoes') {
-          this.abaAtiva.set('geral');
-        }
-        if (this.abaAtiva() === 'estoque' && !this.estoque()) this.carregarEstoque();
-        if (this.abaAtiva() === 'preco' && this.listasPreco().length === 0) this.carregarListasPreco();
-        if (this.abaAtiva() === 'web' && !this.enriquecimento()) { this.carregarEnriquecimento(); this.carregarMarketplaces(); }
-        if (this.abaAtiva() === 'fiscal' && !this.tributacao()) this.carregarTributacao();
+        this.originalDadosErp = JSON.stringify(this.dadosErpDaTela());
+        this.selecionarAbaPermitida(this.abaAtiva() ?? this.abaSolicitada);
+        this.carregarDadosDaAba(this.abaAtiva());
 
         this.carregando.set(false);
       },
@@ -219,15 +276,14 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   trocarAba(aba: Aba) {
+    if (!this.abasVisiveis().includes(aba)) return;
     this.abaAtiva.set(aba);
     this.router.navigate([], { relativeTo: this.route, queryParams: { aba }, queryParamsHandling: 'merge', replaceUrl: true });
-    if (aba === 'preco' && this.listasPreco().length === 0) this.carregarListasPreco();
-    if (aba === 'web' && !this.enriquecimento()) { this.carregarEnriquecimento(); this.carregarMarketplaces(); }
-    if (aba === 'fiscal' && !this.tributacao()) this.carregarTributacao();
-    if (aba === 'analise' && !this.analise()) this.carregarAnalise();
+    this.carregarDadosDaAba(aba);
   }
 
   ativarEdicao() {
+    if (!this.temAbaEditavel()) return;
     this.modoEdicao.set(true);
   }
 
@@ -268,18 +324,44 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   private async salvarTudo(): Promise<boolean> {
-    const okDados = await this.salvarDadosErpAsync();
-    const okEnriquecimento = await this.salvarEnriquecimentoAsync();
-    const okFornecedores = await this.salvarCodigosFornecedorAsync();
-    const okTributacao = await this.salvarTributacaoAsync();
-    if (okDados && okEnriquecimento && okFornecedores && okTributacao) {
-      this.sujo.set(false);
-      this.modoEdicao.set(false);
+    const gravacoes: (() => Promise<boolean>)[] = [];
+    if (this.podeEditar('complementos') && this.dadosErpAlterados()) gravacoes.push(() => this.salvarDadosErpAsync());
+    if (this.podeEditar('web') && this.enriquecimentoAlterado()) gravacoes.push(() => this.salvarEnriquecimentoAsync());
+    if (this.podeEditar('fornecedores') && this.fornecedoresAlterados().length > 0) gravacoes.push(() => this.salvarCodigosFornecedorAsync());
+    if (this.podeEditar('fiscal') && this.tributacaoAlterada()) gravacoes.push(() => this.salvarTributacaoAsync());
+
+    let ok = true;
+    for (const gravar of gravacoes) ok = await gravar() && ok;
+    if (!ok) return false;
+
+    this.sujo.set(false);
+    this.modoEdicao.set(false);
+    if (gravacoes.length > 0) {
       this.toast.sucesso('Alterações salvas.');
       this.recarregarSilencioso();
-      return true;
     }
-    return false;
+    return true;
+  }
+
+  private dadosErpDaTela() {
+    return { quantidadePorCaixa: this.quantidadePorCaixa };
+  }
+
+  private dadosErpAlterados(): boolean {
+    return this.originalDadosErp !== null && JSON.stringify(this.dadosErpDaTela()) !== this.originalDadosErp;
+  }
+
+  private enriquecimentoAlterado(): boolean {
+    return this.originalEnriquecimento !== null && JSON.stringify(this.enriquecimentoDaTela()) !== this.originalEnriquecimento;
+  }
+
+  private tributacaoAlterada(): boolean {
+    return this.originalTributacao !== null && JSON.stringify(this.tributacaoDaTela()) !== this.originalTributacao;
+  }
+
+  private fornecedoresAlterados(): ProdutoFornecedor[] {
+    return (this.produto()?.fornecedores ?? []).filter(fornecedor =>
+      (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() !== (fornecedor.codigoNoFornecedor ?? '').trim());
   }
 
   rotuloTipo(tipo: string): string {
@@ -295,8 +377,9 @@ export class ProdutosDetalheComponent implements OnInit {
   private salvarDadosErpAsync(): Promise<boolean> {
     return new Promise(resolve => {
       this.salvandoDadosErp.set(true);
-      this.produtosService.atualizarDadosErp(this.idProduto, { quantidadePorCaixa: this.quantidadePorCaixa }).subscribe({
-        next: () => { this.salvandoDadosErp.set(false); resolve(true); },
+      const dados = this.dadosErpDaTela();
+      this.produtosService.atualizarDadosErp(this.idProduto, dados).subscribe({
+        next: () => { this.originalDadosErp = JSON.stringify(dados); this.salvandoDadosErp.set(false); resolve(true); },
         error: err => {
           this.salvandoDadosErp.set(false);
           this.toast.erroServidor(err, 'Não foi possível salvar a quantidade por caixa.');
@@ -334,6 +417,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   aoSelecionarArquivosSlot(event: Event, slot: number) {
+    if (!this.podeEditar('web')) return;
     const input = event.target as HTMLInputElement;
     const arquivos = input.files;
     if (arquivos && arquivos.length > 0) this.processarArquivosNoSlot(Array.from(arquivos), slot);
@@ -341,7 +425,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   aoArrastarSobreSlot(event: DragEvent, slot: number) {
-    if (!this.slotAceitaDrop(slot)) return;
+    if (!this.podeEditar('web') || !this.slotAceitaDrop(slot)) return;
     event.preventDefault();
     this.slotArrastadoSobre.set(slot);
   }
@@ -352,7 +436,7 @@ export class ProdutosDetalheComponent implements OnInit {
 
   aoSoltarNoSlot(event: DragEvent, slot: number) {
     this.slotArrastadoSobre.set(null);
-    if (!this.slotAceitaDrop(slot)) return;
+    if (!this.podeEditar('web') || !this.slotAceitaDrop(slot)) return;
     event.preventDefault();
 
     const arquivos = event.dataTransfer?.files;
@@ -366,6 +450,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   private processarArquivosNoSlot(arquivos: File[], slot: number) {
+    if (!this.podeEditar('web')) return;
     const imagens = arquivos.filter(ehArquivoDeImagem);
     if (imagens.length === 0) {
       this.toast.erro('Selecione apenas arquivos de imagem.');
@@ -417,6 +502,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   enviarPorUrl() {
+    if (!this.podeEditar('web')) return;
     const url = this.urlImagem.trim();
     if (!url) return;
 
@@ -442,6 +528,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   private substituirImagem(existente: ProdutoImagem, arquivo: File) {
+    if (!this.podeEditar('web')) return;
     this.enviandoImagem.set(true);
     this.imagensConcluidas.set(0);
     this.imagensTotal.set(1);
@@ -469,7 +556,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   async excluirImagem(imagem: ProdutoImagem) {
-    if (this.excluindoImagemId() !== null) return;
+    if (!this.podeEditar('web') || this.excluindoImagemId() !== null) return;
     const idProduto = this.idProduto;
     const confirmado = await this.confirm.confirmar(
       'Excluir essa imagem?',
@@ -509,6 +596,7 @@ export class ProdutosDetalheComponent implements OnInit {
     });
   }
   async excluirTodasImagens() {
+    if (!this.podeEditar('web')) return;
     const confirmado = await this.confirm.confirmar(
       'Excluir todas as imagens deste produto?',
       undefined,
@@ -526,6 +614,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   aoIniciarArrasteImagem(imagem: ProdutoImagem) {
+    if (!this.podeEditar('web')) return;
     this.imagemArrastadaId.set(imagem.id);
   }
 
@@ -538,6 +627,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   aoSoltarImagemSobre(imagemAlvo: ProdutoImagem) {
+    if (!this.podeEditar('web')) return;
     const origemId = this.imagemArrastadaId();
     this.imagemArrastadaId.set(null);
     if (origemId == null || origemId === imagemAlvo.id) return;
@@ -583,6 +673,7 @@ export class ProdutosDetalheComponent implements OnInit {
         this.publicoFaixaTexto = (e?.publicoFaixa ?? []).join(', ');
         this.publicoGeneroTexto = (e?.publicoGenero ?? []).join(', ');
         this.categoriaGoogleSelecionada.set(e?.googleProductCategory ? { id: 0, nome: e.googleProductCategory } : null);
+        this.originalEnriquecimento = e ? JSON.stringify(this.enriquecimentoDaTela()) : null;
         this.carregandoEnriquecimento.set(false);
       },
       error: err => {
@@ -593,6 +684,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   aoSelecionarCategoriaGoogle(opcao: OpcaoSelectBusca | null) {
+    if (!this.podeEditar('web')) return;
     this.categoriaGoogleSelecionada.set(opcao);
     const e = this.enriquecimento();
     if (e) e.googleProductCategory = opcao ? String(opcao.nome) : undefined;
@@ -603,33 +695,36 @@ export class ProdutosDetalheComponent implements OnInit {
     return texto.split(',').map(t => t.trim()).filter(t => t.length > 0);
   }
 
-  private salvarEnriquecimentoAsync(): Promise<boolean> {
-    const e = this.enriquecimento();
-    if (!e) return Promise.resolve(true);
+  private enriquecimentoDaTela() {
+    const e = this.enriquecimento()!;
+    return {
+      seoTitle: e.seoTitle ?? null,
+      seoDescription: e.seoDescription ?? null,
+      seoSlug: e.seoSlug ?? null,
+      seoLinkVideo: e.seoLinkVideo ?? null,
+      googleProductCategory: e.googleProductCategory ?? null,
+      googleBrand: e.googleBrand ?? null,
+      googleGtin: e.googleGtin ?? null,
+      condicao: e.condicao ?? null,
+      tag: this.listaTexto(this.tagTexto),
+      sinonimos: this.listaTexto(this.sinonimosTexto),
+      descricaoEnriquecida: e.descricaoEnriquecida ?? null,
+      descricaoLonga: e.descricaoLonga ?? null,
+      descricaoUso: e.descricaoUso ?? null,
+      publicoFaixa: this.listaTexto(this.publicoFaixaTexto),
+      publicoGenero: this.listaTexto(this.publicoGeneroTexto),
+      cor: e.cor ?? null,
+      tamanho: e.tamanho ?? null,
+      material: e.material ?? null
+    };
+  }
 
+  private salvarEnriquecimentoAsync(): Promise<boolean> {
     return new Promise(resolve => {
       this.salvandoEnriquecimento.set(true);
-      this.produtosService.atualizarEnriquecimento(this.idProduto, {
-        seoTitle: e.seoTitle ?? null,
-        seoDescription: e.seoDescription ?? null,
-        seoSlug: e.seoSlug ?? null,
-        seoLinkVideo: e.seoLinkVideo ?? null,
-        googleProductCategory: e.googleProductCategory ?? null,
-        googleBrand: e.googleBrand ?? null,
-        googleGtin: e.googleGtin ?? null,
-        condicao: e.condicao ?? null,
-        tag: this.listaTexto(this.tagTexto),
-        sinonimos: this.listaTexto(this.sinonimosTexto),
-        descricaoEnriquecida: e.descricaoEnriquecida ?? null,
-        descricaoLonga: e.descricaoLonga ?? null,
-        descricaoUso: e.descricaoUso ?? null,
-        publicoFaixa: this.listaTexto(this.publicoFaixaTexto),
-        publicoGenero: this.listaTexto(this.publicoGeneroTexto),
-        cor: e.cor ?? null,
-        tamanho: e.tamanho ?? null,
-        material: e.material ?? null
-      }).subscribe({
-        next: () => { this.salvandoEnriquecimento.set(false); resolve(true); },
+      const dados = this.enriquecimentoDaTela();
+      this.produtosService.atualizarEnriquecimento(this.idProduto, dados).subscribe({
+        next: () => { this.originalEnriquecimento = JSON.stringify(dados); this.salvandoEnriquecimento.set(false); resolve(true); },
         error: err => {
           this.salvandoEnriquecimento.set(false);
           this.toast.erroServidor(err, 'Não foi possível salvar os dados de SEO/enriquecimento.');
@@ -640,6 +735,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   async reenriquecerViaIa() {
+    if (!this.podeEditar('web')) return;
     const confirmado = await this.confirm.confirmar(
       'Reenriquecer via IA?',
       'A IA vai gerar de novo SEO, Google Shopping, tags, sinônimos e descrições desse produto — os valores atuais desses campos serão apagados e substituídos. O embedding de busca também é regenerado automaticamente ao final.',
@@ -688,6 +784,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   alternarMarketplace(marketplace: MarketplaceProduto) {
+    if (!this.podeEditar('web')) return;
     this.alterandoMarketplace.set(marketplace.codigo);
     this.produtosService.definirMarketplace(this.idProduto, marketplace.codigo, !marketplace.habilitado).subscribe({
       next: () => { this.alterandoMarketplace.set(null); this.carregarMarketplaces(); },
@@ -710,6 +807,7 @@ export class ProdutosDetalheComponent implements OnInit {
         this.tribAliquotaCofins = t?.tribAliquotaCofins ?? null;
         this.tribCfop = t?.tribCfop ?? '';
         this.tribCodigoBeneficio = t?.tribCodigoBeneficio ?? '';
+        this.originalTributacao = JSON.stringify(this.tributacaoDaTela());
         this.carregandoTributacao.set(false);
       },
       error: err => {
@@ -719,23 +817,26 @@ export class ProdutosDetalheComponent implements OnInit {
     });
   }
 
-  private salvarTributacaoAsync(): Promise<boolean> {
-    if (this.abaAtiva() !== 'fiscal' && !this.tributacao()) return Promise.resolve(true);
+  private tributacaoDaTela() {
+    return {
+      tribCsosn: this.tribCsosn.trim() || null,
+      tribCstIcms: this.tribCstIcms.trim() || null,
+      tribAliquotaIcms: this.tribAliquotaIcms,
+      tribCstPis: this.tribCstPis.trim() || null,
+      tribAliquotaPis: this.tribAliquotaPis,
+      tribCstCofins: this.tribCstCofins.trim() || null,
+      tribAliquotaCofins: this.tribAliquotaCofins,
+      tribCfop: this.tribCfop.trim() || null,
+      tribCodigoBeneficio: this.tribCodigoBeneficio.trim() || null
+    };
+  }
 
+  private salvarTributacaoAsync(): Promise<boolean> {
     return new Promise(resolve => {
       this.salvandoTributacao.set(true);
-      this.produtosService.atualizarTributacao(this.idProduto, {
-        tribCsosn: this.tribCsosn.trim() || null,
-        tribCstIcms: this.tribCstIcms.trim() || null,
-        tribAliquotaIcms: this.tribAliquotaIcms,
-        tribCstPis: this.tribCstPis.trim() || null,
-        tribAliquotaPis: this.tribAliquotaPis,
-        tribCstCofins: this.tribCstCofins.trim() || null,
-        tribAliquotaCofins: this.tribAliquotaCofins,
-        tribCfop: this.tribCfop.trim() || null,
-        tribCodigoBeneficio: this.tribCodigoBeneficio.trim() || null
-      }).subscribe({
-        next: () => { this.salvandoTributacao.set(false); resolve(true); },
+      const dados = this.tributacaoDaTela();
+      this.produtosService.atualizarTributacao(this.idProduto, dados).subscribe({
+        next: () => { this.originalTributacao = JSON.stringify(dados); this.salvandoTributacao.set(false); resolve(true); },
         error: err => {
           this.salvandoTributacao.set(false);
           this.toast.erroServidor(err, 'Não foi possível salvar os dados fiscais.');
@@ -832,11 +933,6 @@ export class ProdutosDetalheComponent implements OnInit {
     return this.produto()?.precos.find(p => p.idLista === idLista) ?? null;
   }
 
-  abrirAbaEstoque() {
-    this.trocarAba('estoque');
-    if (!this.estoque()) this.carregarEstoque();
-  }
-
   carregarEstoque() {
     this.carregandoEstoque.set(true);
     this.produtosService.obterEstoque(this.idProduto, this.paginaEstoque(), this.tamanhoPaginaEstoque()).subscribe({
@@ -872,6 +968,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   adicionarFornecedor() {
+    if (!this.podeEditar('fornecedores')) return;
     const opcao = this.novoFornecedorSelecionado();
     if (!opcao) { this.toast.erro('Busque e selecione um fornecedor.'); return; }
 
@@ -891,24 +988,23 @@ export class ProdutosDetalheComponent implements OnInit {
     });
   }
 
-  private codigosFornecedorPendentes = new Set<number>();
-
-  aoMudarCodigoFornecedor(idFornecedorErp: number) {
-    this.codigosFornecedorPendentes.add(idFornecedorErp);
+  aoMudarCodigoFornecedor() {
     this.marcarSujo();
   }
 
   private async salvarCodigosFornecedorAsync(): Promise<boolean> {
-    if (this.codigosFornecedorPendentes.size === 0) return true;
-
     this.salvandoFornecedorCodigo.set(-1);
-    const ids = Array.from(this.codigosFornecedorPendentes);
     try {
-      await Promise.all(ids.map(id => {
-        const valor = (this.codigoPorFornecedor[id] ?? '').trim();
-        return firstValueFrom(this.produtosService.atualizarFornecedor(this.idProduto, id, { codigoNoFornecedor: valor || null }));
+      await Promise.all(this.fornecedoresAlterados().map(async fornecedor => {
+        const codigoNoFornecedor = (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() || null;
+        await firstValueFrom(this.produtosService.atualizarFornecedor(this.idProduto, fornecedor.id, { codigoNoFornecedor }));
+        this.produto.update(produto => produto && {
+          ...produto,
+          fornecedores: produto.fornecedores.map(item => item.id === fornecedor.id
+            ? { ...item, codigoNoFornecedor: codigoNoFornecedor ?? undefined }
+            : item)
+        });
       }));
-      this.codigosFornecedorPendentes.clear();
       this.salvandoFornecedorCodigo.set(null);
       return true;
     } catch (err) {
@@ -919,7 +1015,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   definirPrincipal(fornecedor: ProdutoFornecedor) {
-    if (fornecedor.principal) return;
+    if (!this.podeEditar('fornecedores') || fornecedor.principal) return;
     this.definindoPrincipal.set(fornecedor.id);
     this.produtosService.definirFornecedorPrincipal(this.idProduto, fornecedor.id).subscribe({
       next: () => { this.definindoPrincipal.set(null); this.toast.sucesso('Fornecedor principal atualizado.'); this.recarregarSilencioso(); },
@@ -928,6 +1024,7 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   async removerFornecedor(fornecedor: ProdutoFornecedor) {
+    if (!this.podeEditar('fornecedores')) return;
     const confirmado = await this.confirm.confirmar(
       'Remover esse fornecedor do produto?',
       `${fornecedor.nomeFornecedor} deixa de aparecer vinculado a esse produto.`,

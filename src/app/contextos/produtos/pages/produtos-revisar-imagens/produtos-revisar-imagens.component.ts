@@ -1,8 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProdutosService } from '../../services/produtos.service';
 import { ImagemCandidata, STATUS_IMAGEM_CANDIDATA } from '../../models/produto.model';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
@@ -18,6 +19,7 @@ import { BtnIconeComponent } from '../../../../shared/components/btn-icone/btn-i
 })
 export class ProdutosRevisarImagensComponent implements OnInit {
   readonly STATUS = STATUS_IMAGEM_CANDIDATA;
+  readonly podeDecidir = inject(AuthService).temPermissao('produtos_massa:editar');
 
   carregando = signal(true);
   itens = signal<ImagemCandidata[]>([]);
@@ -85,6 +87,7 @@ export class ProdutosRevisarImagensComponent implements OnInit {
   }
 
   aprovar(item: ImagemCandidata) {
+    if (!this.podeDecidir) return;
     this.processandoId.set(item.id);
     this.produtosService.aprovarImagemCandidata(item.id).subscribe({
       next: () => {
@@ -100,10 +103,12 @@ export class ProdutosRevisarImagensComponent implements OnInit {
   }
 
   rejeitar(item: ImagemCandidata) {
+    if (!this.podeDecidir) return;
     this.alterarStatus(item, this.STATUS.REJEITADA, 'Imagem rejeitada.');
   }
 
   reabrir(item: ImagemCandidata) {
+    if (!this.podeDecidir) return;
     this.alterarStatus(item, this.STATUS.PENDENTE, 'Imagem reaberta para revisão.');
   }
 

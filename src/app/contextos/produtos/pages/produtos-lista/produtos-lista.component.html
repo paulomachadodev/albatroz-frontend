@@ -4,50 +4,60 @@
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Cadastros'},{label:'Produtos'}]"></app-breadcrumb>
 
     <app-page-header titulo="Produtos" subtitulo="Produtos sincronizados do Tiny — ajuste dados complementares e imagens.">
-      <app-menu-dropdown acoes>
-        <span rotulo>Ações em massa</span>
-        <div itens>
-          <button type="button" (click)="irParaImportar()"
-                  class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-            <span class="material-symbols-outlined text-base">upload_file</span>
-            Importar Imagens
-          </button>
-          <a routerLink="/produtos/revisar-imagens"
-             class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-            <span class="material-symbols-outlined text-base">rate_review</span>
-            Revisar imagens
-          </a>
-          <a routerLink="/produtos/marcas"
-             class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-            <span class="material-symbols-outlined text-base">sell</span>
-            Marcas
-          </a>
-          <button type="button" (click)="abrirAlterarEmMassa()"
-                  class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-            <span class="material-symbols-outlined text-base">edit_note</span>
-            Alterar em massa
-          </button>
-          <button type="button" (click)="abrirImportarFornecedores()"
-                  class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-            <span class="material-symbols-outlined text-base">local_shipping</span>
-            Importar fornecedores
-          </button>
-          <button type="button" (click)="abrirMarketplaceEmMassa()"
-                  class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-            <span class="material-symbols-outlined text-base">storefront</span>
-            Habilitar/desabilitar marketplace
-          </button>
-          <button type="button" (click)="migrarImagensTinyParaR2()"
-                  class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors border-t border-slate-100 dark:border-slate-700"
-                  title="Migração histórica única — imagens do Tiny para o R2">
-            <span class="material-symbols-outlined text-base">cloud_sync</span>
-            Migrar imagens (Tiny → R2)
-          </button>
-        </div>
-      </app-menu-dropdown>
+      @if (podeAlterarEmMassa || podeRevisarImagens || podeVerMarcas) {
+        <app-menu-dropdown acoes>
+          <span rotulo>Ações em massa</span>
+          <div itens>
+            @if (podeAlterarEmMassa) {
+              <button type="button" (click)="irParaImportar()"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="material-symbols-outlined text-base">upload_file</span>
+                Importar Imagens
+              </button>
+            }
+            @if (podeRevisarImagens) {
+              <a routerLink="/produtos/revisar-imagens"
+                 class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="material-symbols-outlined text-base">rate_review</span>
+                Revisar imagens
+              </a>
+            }
+            @if (podeVerMarcas) {
+              <a routerLink="/produtos/marcas"
+                 class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="material-symbols-outlined text-base">sell</span>
+                Marcas
+              </a>
+            }
+            @if (podeAlterarEmMassa) {
+              <button type="button" (click)="abrirAlterarEmMassa()"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="material-symbols-outlined text-base">edit_note</span>
+                Alterar em massa
+              </button>
+              <button type="button" (click)="abrirImportarFornecedores()"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="material-symbols-outlined text-base">local_shipping</span>
+                Importar fornecedores
+              </button>
+              <button type="button" (click)="abrirMarketplaceEmMassa()"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="material-symbols-outlined text-base">storefront</span>
+                Habilitar/desabilitar marketplace
+              </button>
+              <button type="button" (click)="migrarImagensTinyParaR2()"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors border-t border-slate-100 dark:border-slate-700"
+                      title="Migração histórica única — imagens do Tiny para o R2">
+                <span class="material-symbols-outlined text-base">cloud_sync</span>
+                Migrar imagens (Tiny → R2)
+              </button>
+            }
+          </div>
+        </app-menu-dropdown>
+      }
     </app-page-header>
 
-    @if (qtdSelecionados() > 0) {
+    @if (podeAlterarEmMassa && qtdSelecionados() > 0) {
       <div style="animation: fade-in 200ms ease-out" class="flex items-center justify-between bg-primary/10 border border-primary/20 rounded-xl px-4 py-3">
         <p class="text-sm font-bold text-primary">{{ qtdSelecionados() }} produto(s) selecionado(s)</p>
         <div class="flex gap-2">
@@ -191,13 +201,15 @@
 
       <ng-template #cabecalho>
         <tr>
-          <th class="px-6 py-4 w-10">
-            <p-toggleSwitch [ngModel]="todosSelecionados()" (onChange)="aoAlternarTodos($event.checked)"
-              [disabled]="selecionandoTodos()"
-              ariaLabel="Selecionar todos os produtos do filtro"
-              [unstyled]="true"
-              [pt]="ptToggleTodos"></p-toggleSwitch>
-          </th>
+          @if (podeAlterarEmMassa) {
+            <th class="px-6 py-4 w-10">
+              <p-toggleSwitch [ngModel]="todosSelecionados()" (onChange)="aoAlternarTodos($event.checked)"
+                [disabled]="selecionandoTodos()"
+                ariaLabel="Selecionar todos os produtos do filtro"
+                [unstyled]="true"
+                [pt]="ptToggleTodos"></p-toggleSwitch>
+            </th>
+          }
           <th class="px-6 py-4 w-16"></th>
           <th class="px-6 py-4">
             <app-th-ordenavel campo="nome" [ordenacaoAtual]="ordenacaoAtual()" (ordenar)="aoOrdenar($event)">Nome / Código</app-th-ordenavel>
@@ -230,12 +242,14 @@
       <ng-template #linha let-item>
         <tr (click)="abrirDetalhe(item)"
             class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer">
-          <td class="px-6 py-4" (click)="$event.stopPropagation()">
-            <p-toggleSwitch [ngModel]="estaSelecionado(item)" (onChange)="aoAlternarSelecao(item, $event.checked)"
-              [ariaLabel]="'Selecionar ' + item.nome"
-              [unstyled]="true"
-              [pt]="ptToggleTodos"></p-toggleSwitch>
-          </td>
+          @if (podeAlterarEmMassa) {
+            <td class="px-6 py-4" (click)="$event.stopPropagation()">
+              <p-toggleSwitch [ngModel]="estaSelecionado(item)" (onChange)="aoAlternarSelecao(item, $event.checked)"
+                [ariaLabel]="'Selecionar ' + item.nome"
+                [unstyled]="true"
+                [pt]="ptToggleTodos"></p-toggleSwitch>
+            </td>
+          }
           <td class="px-6 py-4" (click)="$event.stopPropagation(); abrirDetalheAba(item, 'web')">
             <app-thumb-imagem-produto [idProduto]="item.id" [nome]="item.nome" [url]="item.urlImagemPrincipal"
               [quantidade]="item.quantidadeImagens" />
@@ -272,7 +286,7 @@
           <td class="px-6 py-4 text-right text-sm">{{ formatarNumero(item.estoqueAtual) }}</td>
           <td class="px-6 py-4 text-right text-sm font-bold">{{ formatarReais(item.preco) }}</td>
           <td class="px-6 py-4" (click)="$event.stopPropagation()">
-            @if (item.temImagem) {
+            @if (podeEditarFotos && item.temImagem) {
               <app-btn-icone icone="delete_sweep" titulo="Excluir todas as imagens do produto" variante="perigo"
                              (clicar)="excluirTodasImagens(item)"></app-btn-icone>
             }

@@ -42,7 +42,7 @@ export class AgenteAtendimentoComponent extends ConfiguracaoFormularioBase imple
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
-  protected override permissaoEdicao = 'atendimento:editar';
+  protected override permissaoEdicao = 'agente_atendimento:editar';
 
   readonly togglePt = PT_TOGGLE;
   readonly classeBadge = CLASSE_BADGE;
@@ -56,7 +56,7 @@ export class AgenteAtendimentoComponent extends ConfiguracaoFormularioBase imple
   readonly modalBloqueado = signal(false);
   readonly emEdicao = signal<ContatoBloqueado | null>(null);
   readonly tipoIdentificador = signal<TipoIdentificador>('telefone');
-  readonly podeExcluir = computed(() => this.contextoValido() && this.auth.temPermissao('atendimento:excluir'));
+  readonly podeExcluir = computed(() => this.contextoValido() && this.auth.temPermissao('agente_atendimento:excluir'));
   readonly maximoEspera = ESPERA_RESPOSTA_MAXIMA_SEG;
   readonly maximoPausa = PAUSA_HUMANO_MAXIMA_MIN;
 

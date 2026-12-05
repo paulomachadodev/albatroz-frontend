@@ -16,11 +16,25 @@ describe('Navegação autorizada', () => {
   });
 
   it('remove recursivamente destinos negados e grupos vazios', () => {
-    const menu = filtrarMenu(MENU_CATALOGO, chave => chave === 'compras:ler', false, false);
+    const menu = filtrarMenu(MENU_CATALOGO, chave => chave === 'compras_notas:ler', false, false);
     const paginas = listarPaginas(menu);
     expect(paginas.some(p => p.item.id === 'notas-entrada')).toBeTrue();
     expect(paginas.some(p => p.item.id === 'usuarios')).toBeFalse();
     expect(menu.some(item => item.id === 'administracao')).toBeFalse();
+  });
+
+  it('exige permissão própria para Albia, Escolas e Visão do estoque', () => {
+    const negadas = ['albia:ler', 'escolas:ler', 'painel_estoque:ler'];
+    const paginas = listarPaginas(filtrarMenu(MENU_CATALOGO, chave => !negadas.includes(chave), true, true));
+    for (const rota of ['/albia', '/cadastros/escolas', '/estoque']) {
+      expect(paginas.some(p => p.item.rota === rota)).toBeFalse();
+    }
+    expect(paginas.some(p => p.item.rota === '/balanco')).toBeTrue();
+  });
+
+  it('não usa os recursos genéricos extintos', () => {
+    const permissoes = listarPaginas(MENU_CATALOGO).map(p => p.item.permissao ?? '');
+    expect(permissoes.filter(chave => /^(cadastros|compras|financeiro|estoque):/.test(chave))).toEqual([]);
   });
 
   it('não herda Tiny nem dashboard quando a empresa não tem acesso', () => {

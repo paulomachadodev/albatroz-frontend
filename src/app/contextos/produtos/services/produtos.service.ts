@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiService } from '../../../core/http/api.service';
@@ -178,8 +179,8 @@ export class ProdutosService {
     return this.api.put<void>(`${this.endpoint}/listas-preco/${idLista}`, requisicao);
   }
 
-  obterEnriquecimento(id: number): Observable<Resultado<ProdutoEnriquecimento>> {
-    return this.api.get<ProdutoEnriquecimento>(`${this.endpoint}/${id}/enriquecimento`);
+  obterEnriquecimento(id: number, context?: HttpContext): Observable<Resultado<ProdutoEnriquecimento>> {
+    return this.api.get<ProdutoEnriquecimento>(`${this.endpoint}/${id}/enriquecimento`, undefined, context);
   }
 
   atualizarEnriquecimento(id: number, requisicao: AtualizarEnriquecimentoProdutoRequisicao): Observable<Resultado<void>> {
@@ -204,8 +205,8 @@ export class ProdutosService {
     );
   }
 
-  listarMarketplaces(id: number): Observable<Resultado<MarketplaceProduto[]>> {
-    return this.api.get<MarketplaceProduto[]>(`${this.endpoint}/${id}/marketplaces`);
+  listarMarketplaces(id: number, context?: HttpContext): Observable<Resultado<MarketplaceProduto[]>> {
+    return this.api.get<MarketplaceProduto[]>(`${this.endpoint}/${id}/marketplaces`, undefined, context);
   }
 
   definirMarketplace(id: number, codigo: string, habilitado: boolean): Observable<Resultado<void>> {

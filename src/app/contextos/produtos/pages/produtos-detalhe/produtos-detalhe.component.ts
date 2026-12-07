@@ -1,7 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, NgZone, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { firstValueFrom } from 'rxjs';
+import { HttpContext, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { EMPTY, Observable, Subject, Subscription, catchError, exhaustMap, filter, firstValueFrom, fromEvent, interval, map, merge, of, switchMap, takeUntil, throwError, timeout } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProdutosService } from '../../services/produtos.service';
@@ -27,6 +28,7 @@ import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../ser
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ehArquivoDeImagem } from '../../utils/arquivo-de-imagem';
 import { HistoricoProdutoComponent } from '../../components/historico-produto/historico-produto.component';
+import { SEM_CARREGAMENTO_DE_PAGINA } from '../../../../core/carregamento/carregamento-pagina.interceptor';
 
 type Aba = 'geral' | 'complementos' | 'web' | 'fiscal' | 'preco' | 'fornecedores' | 'analise' | 'variacoes' | 'estoque' | 'historico';
 type AbaEditavel = 'complementos' | 'web' | 'fiscal' | 'fornecedores';
@@ -39,6 +41,87 @@ const ROTULOS_ABA: Record<Aba, string> = {
   geral: 'Geral', complementos: 'Complementos', web: 'Web', fiscal: 'Fiscal', preco: 'Preço',
   fornecedores: 'Fornecedores', analise: 'Análise', variacoes: 'Variações', estoque: 'Estoque', historico: 'Histórico'
 };
+
+export const INTERVALO_CONFERENCIA_ENRIQUECIMENTO_MS = 7000;
+export const TEMPO_LIMITE_CONFERENCIA_ENRIQUECIMENTO_MS = 15000;
+
+const METADADOS_ENRIQUECIMENTO = ['fonteEnriquecimento', 'statusEmbedding', 'enriquecidoEm'] as const;
+const CAMPOS_DE_LISTA = ['tag', 'sinonimos', 'publicoFaixa', 'publicoGenero'] as const;
+
+type DadosEnriquecimento = ReturnType<typeof dadosEditaveisDoEnriquecimento>;
+type CampoEnriquecimento = keyof DadosEnriquecimento;
+type CampoDeLista = typeof CAMPOS_DE_LISTA[number];
+type TextosEnriquecimento = Record<CampoDeLista, string>;
+interface RetratoEnriquecimento {
+  dados: DadosEnriquecimento;
+  textos: TextosEnriquecimento;
+}
+interface CodigoDeFornecedor {
+  idFornecedor: number;
+  codigoNoFornecedor: string | null;
+}
+
+function listaDeTexto(texto: string): string[] {
+  return texto.split(',').map(item => item.trim()).filter(item => item.length > 0);
+}
+
+function textoDaLista(itens?: string[]): string {
+  return (itens ?? []).join(', ');
+}
+
+function dadosEditaveisDoEnriquecimento(e: ProdutoEnriquecimento) {
+  return {
+    seoTitle: e.seoTitle ?? null,
+    seoDescription: e.seoDescription ?? null,
+    seoSlug: e.seoSlug ?? null,
+    seoLinkVideo: e.seoLinkVideo ?? null,
+    googleProductCategory: e.googleProductCategory ?? null,
+    googleBrand: e.googleBrand ?? null,
+    googleGtin: e.googleGtin ?? null,
+    condicao: e.condicao ?? null,
+    tag: listaDeTexto(textoDaLista(e.tag)),
+    sinonimos: listaDeTexto(textoDaLista(e.sinonimos)),
+    descricaoEnriquecida: e.descricaoEnriquecida ?? null,
+    descricaoLonga: e.descricaoLonga ?? null,
+    descricaoUso: e.descricaoUso ?? null,
+    publicoFaixa: listaDeTexto(textoDaLista(e.publicoFaixa)),
+    publicoGenero: listaDeTexto(textoDaLista(e.publicoGenero)),
+    cor: e.cor ?? null,
+    tamanho: e.tamanho ?? null,
+    material: e.material ?? null
+  };
+}
+
+function mesmoValorDeCampo(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+}
+
+function textosDasListas(e?: ProdutoEnriquecimento | null): TextosEnriquecimento {
+  return {
+    tag: textoDaLista(e?.tag),
+    sinonimos: textoDaLista(e?.sinonimos),
+    publicoFaixa: textoDaLista(e?.publicoFaixa),
+    publicoGenero: textoDaLista(e?.publicoGenero)
+  };
+}
+
+function ehCampoDeLista(campo: CampoEnriquecimento): campo is CampoDeLista {
+  return (CAMPOS_DE_LISTA as readonly string[]).includes(campo);
+}
+
+function campoEditado(campo: CampoEnriquecimento, tela: RetratoEnriquecimento, original: RetratoEnriquecimento): boolean {
+  return ehCampoDeLista(campo)
+    ? tela.textos[campo] !== original.textos[campo]
+    : !mesmoValorDeCampo(tela.dados[campo], original.dados[campo]);
+}
+
+function dadosParaGravar(tela: RetratoEnriquecimento, original: RetratoEnriquecimento, servidor: ProdutoEnriquecimento): DadosEnriquecimento {
+  const dados = dadosEditaveisDoEnriquecimento(servidor);
+  (Object.keys(dados) as CampoEnriquecimento[])
+    .filter(campo => campoEditado(campo, tela, original))
+    .forEach(campo => Object.assign(dados, { [campo]: tela.dados[campo] }));
+  return dados;
+}
 
 @Component({
   selector: 'app-produtos-detalhe',
@@ -54,6 +137,16 @@ const ROTULOS_ABA: Record<Aba, string> = {
 })
 export class ProdutosDetalheComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly zona = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly conferenciaSuperada = new Subject<void>();
+  private buscaEnriquecimento?: Subscription;
+  private buscaMarketplaces?: Subscription;
+  private atualizacaoMarketplaces?: Subscription;
+  private enriquecimentoConsultado = false;
+  private textosOriginais = textosDasListas();
+  private visita = 0;
+  private salvamentoEmAndamento?: { visita: number; resultado: Promise<boolean> };
 
   idProduto!: number;
   carregando = signal(true);
@@ -167,11 +260,20 @@ export class ProdutosDetalheComponent implements OnInit {
       this.origemCompras = this.route.snapshot.queryParamMap.get('origem') === 'compras';
       this.carregar();
     });
+    this.iniciarConferenciaDoEnriquecimento();
   }
 
   private origemCompras = false;
 
   private resetarEstadoNavegacao() {
+    this.visita++;
+    this.conferenciaSuperada.next();
+    this.buscaEnriquecimento?.unsubscribe();
+    this.buscaMarketplaces?.unsubscribe();
+    this.atualizacaoMarketplaces?.unsubscribe();
+    this.carregandoEnriquecimento.set(false);
+    this.carregandoMarketplaces.set(false);
+    this.enriquecimentoConsultado = false;
     this.excluindoImagemId.set(null);
     this.modoEdicao.set(false);
     this.sujo.set(false);
@@ -281,6 +383,7 @@ export class ProdutosDetalheComponent implements OnInit {
 
   trocarAba(aba: Aba) {
     if (!this.abasVisiveis().includes(aba)) return;
+    this.conferenciaSuperada.next();
     this.abaAtiva.set(aba);
     this.router.navigate([], { relativeTo: this.route, queryParams: { aba }, queryParamsHandling: 'merge', replaceUrl: true });
     this.carregarDadosDaAba(aba);
@@ -327,26 +430,49 @@ export class ProdutosDetalheComponent implements OnInit {
     this.resolverSaida = undefined;
   }
 
-  private async salvarTudo(): Promise<boolean> {
+  private salvarTudo(): Promise<boolean> {
+    const visita = this.visita;
+    if (this.salvamentoEmAndamento?.visita === visita) return this.salvamentoEmAndamento.resultado;
+
+    const resultado: Promise<boolean> = this.gravarAlteracoes(this.idProduto, visita).finally(() => {
+      if (this.salvamentoEmAndamento?.resultado === resultado) this.salvamentoEmAndamento = undefined;
+    });
+    this.salvamentoEmAndamento = { visita, resultado };
+    return resultado;
+  }
+
+  private async gravarAlteracoes(idProduto: number, visita: number): Promise<boolean> {
     const gravacoes: (() => Promise<boolean>)[] = [];
-    if (this.podeEditar('complementos') && this.dadosErpAlterados()) gravacoes.push(() => this.salvarDadosErpAsync());
-    if (this.podeEditar('web') && this.enriquecimentoAlterado()) gravacoes.push(() => this.salvarEnriquecimentoAsync());
-    if (this.podeEditar('fornecedores') && this.fornecedoresAlterados().length > 0) gravacoes.push(() => this.salvarCodigosFornecedorAsync());
-    if (this.podeEditar('fiscal') && this.tributacaoAlterada()) gravacoes.push(() => this.salvarTributacaoAsync());
+    if (this.podeEditar('complementos') && this.dadosErpAlterados()) {
+      const dados = this.dadosErpDaTela();
+      gravacoes.push(() => this.salvarDadosErpAsync(idProduto, visita, dados));
+    }
+    if (this.podeEditar('web') && this.enriquecimentoAlterado()) {
+      const tela = this.retratoDaTela();
+      const original = this.retratoOriginal();
+      gravacoes.push(() => this.salvarEnriquecimentoAsync(idProduto, visita, tela, original));
+    }
+    const codigos = this.podeEditar('fornecedores') ? this.codigosDeFornecedorAlterados() : [];
+    if (codigos.length > 0) gravacoes.push(() => this.salvarCodigosFornecedorAsync(idProduto, visita, codigos));
+    if (this.podeEditar('fiscal') && this.tributacaoAlterada()) {
+      const dados = this.tributacaoDaTela();
+      gravacoes.push(() => this.salvarTributacaoAsync(idProduto, visita, dados));
+    }
 
     const resultados: boolean[] = [];
     for (const gravar of gravacoes) resultados.push(await gravar());
+    const continuaNoProduto = visita === this.visita;
     if (resultados.includes(false)) {
-      if (resultados.includes(true)) this.atualizarHistorico();
+      if (continuaNoProduto && resultados.includes(true)) this.atualizarHistorico();
       return false;
     }
 
+    if (gravacoes.length > 0) this.toast.sucesso('Alterações salvas.');
+    if (!continuaNoProduto) return true;
+
     this.sujo.set(false);
     this.modoEdicao.set(false);
-    if (gravacoes.length > 0) {
-      this.toast.sucesso('Alterações salvas.');
-      this.recarregarSilencioso();
-    }
+    if (gravacoes.length > 0) this.recarregarSilencioso();
     return true;
   }
 
@@ -370,9 +496,13 @@ export class ProdutosDetalheComponent implements OnInit {
     return this.originalTributacao !== null && JSON.stringify(this.tributacaoDaTela()) !== this.originalTributacao;
   }
 
-  private fornecedoresAlterados(): ProdutoFornecedor[] {
-    return (this.produto()?.fornecedores ?? []).filter(fornecedor =>
-      (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() !== (fornecedor.codigoNoFornecedor ?? '').trim());
+  private codigosDeFornecedorAlterados(): CodigoDeFornecedor[] {
+    return (this.produto()?.fornecedores ?? [])
+      .filter(fornecedor => (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() !== (fornecedor.codigoNoFornecedor ?? '').trim())
+      .map(fornecedor => ({
+        idFornecedor: fornecedor.id,
+        codigoNoFornecedor: (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() || null
+      }));
   }
 
   rotuloTipo(tipo: string): string {
@@ -385,12 +515,15 @@ export class ProdutosDetalheComponent implements OnInit {
     return mapa[situacao] ?? situacao;
   }
 
-  private salvarDadosErpAsync(): Promise<boolean> {
+  private salvarDadosErpAsync(idProduto: number, visita: number, dados: { quantidadePorCaixa: number | null }): Promise<boolean> {
     return new Promise(resolve => {
       this.salvandoDadosErp.set(true);
-      const dados = this.dadosErpDaTela();
-      this.produtosService.atualizarDadosErp(this.idProduto, dados).subscribe({
-        next: () => { this.originalDadosErp = JSON.stringify(dados); this.salvandoDadosErp.set(false); resolve(true); },
+      this.produtosService.atualizarDadosErp(idProduto, dados).subscribe({
+        next: () => {
+          if (visita === this.visita) this.originalDadosErp = JSON.stringify(dados);
+          this.salvandoDadosErp.set(false);
+          resolve(true);
+        },
         error: err => {
           this.salvandoDadosErp.set(false);
           this.toast.erroServidor(err, 'Não foi possível salvar a quantidade por caixa.');
@@ -675,17 +808,13 @@ export class ProdutosDetalheComponent implements OnInit {
   }
 
   carregarEnriquecimento() {
+    this.conferenciaSuperada.next();
+    this.buscaEnriquecimento?.unsubscribe();
     this.carregandoEnriquecimento.set(true);
-    this.produtosService.obterEnriquecimento(this.idProduto).subscribe({
-      next: res => {
-        const e = res.dados ?? null;
-        this.enriquecimento.set(e);
-        this.tagTexto = (e?.tag ?? []).join(', ');
-        this.sinonimosTexto = (e?.sinonimos ?? []).join(', ');
-        this.publicoFaixaTexto = (e?.publicoFaixa ?? []).join(', ');
-        this.publicoGeneroTexto = (e?.publicoGenero ?? []).join(', ');
-        this.categoriaGoogleSelecionada.set(e?.googleProductCategory ? { id: 0, nome: e.googleProductCategory } : null);
-        this.originalEnriquecimento = e ? JSON.stringify(this.enriquecimentoDaTela()) : null;
+    this.buscaEnriquecimento = this.consultarEnriquecimento(this.idProduto).subscribe({
+      next: dados => {
+        this.exibirEnriquecimento(dados);
+        this.enriquecimentoConsultado = true;
         this.carregandoEnriquecimento.set(false);
       },
       error: err => {
@@ -693,6 +822,103 @@ export class ProdutosDetalheComponent implements OnInit {
         this.toast.erroServidor(err, 'Não foi possível carregar os dados de SEO/enriquecimento.');
       }
     });
+  }
+
+  private consultarEnriquecimento(idProduto: number, contexto?: HttpContext): Observable<ProdutoEnriquecimento | null> {
+    return this.produtosService.obterEnriquecimento(idProduto, contexto).pipe(
+      map(res => res.dados ?? null),
+      catchError(err => err instanceof HttpErrorResponse && err.status === HttpStatusCode.NotFound
+        ? of(null)
+        : throwError(() => err))
+    );
+  }
+
+  private exibirEnriquecimento(e: ProdutoEnriquecimento | null) {
+    this.enriquecimento.set(e);
+    this.textosOriginais = textosDasListas(e);
+    this.tagTexto = this.textosOriginais.tag;
+    this.sinonimosTexto = this.textosOriginais.sinonimos;
+    this.publicoFaixaTexto = this.textosOriginais.publicoFaixa;
+    this.publicoGeneroTexto = this.textosOriginais.publicoGenero;
+    this.exibirCategoriaGoogle(e?.googleProductCategory);
+    this.originalEnriquecimento = e ? JSON.stringify(this.enriquecimentoDaTela()) : null;
+  }
+
+  private exibirCategoriaGoogle(categoria?: string) {
+    this.categoriaGoogleSelecionada.set(categoria ? { id: 0, nome: categoria } : null);
+  }
+
+  private iniciarConferenciaDoEnriquecimento() {
+    this.zona.runOutsideAngular(() => {
+      merge(interval(INTERVALO_CONFERENCIA_ENRIQUECIMENTO_MS), fromEvent(document, 'visibilitychange')).pipe(
+        filter(() => this.podeConferirEnriquecimento()),
+        exhaustMap(() => this.buscarEnriquecimentoEmSegundoPlano()),
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe(dados => {
+        if (dados) this.zona.run(() => this.incorporarEnriquecimentoDoServidor(dados));
+      });
+    });
+  }
+
+  private podeConferirEnriquecimento(): boolean {
+    return document.visibilityState === 'visible' && this.abaAtiva() === 'web' && this.podeLer('web')
+      && !this.carregando() && !this.carregandoEnriquecimento() && !this.salvandoEnriquecimento() && !this.reenriquecendo();
+  }
+
+  private buscarEnriquecimentoEmSegundoPlano() {
+    const contexto = new HttpContext().set(SEM_CARREGAMENTO_DE_PAGINA, true);
+    return this.consultarEnriquecimento(this.idProduto, contexto).pipe(
+      timeout(TEMPO_LIMITE_CONFERENCIA_ENRIQUECIMENTO_MS),
+      catchError(() => EMPTY),
+      takeUntil(this.conferenciaSuperada)
+    );
+  }
+
+  private incorporarEnriquecimentoDoServidor(servidor: ProdutoEnriquecimento) {
+    const atual = this.enriquecimento();
+    const enriquecimentoConcluido = this.enriquecimentoConsultado
+      && !!servidor.enriquecidoEm && servidor.enriquecidoEm !== atual?.enriquecidoEm;
+
+    if (atual) {
+      if (!this.mesclarEnriquecimento(atual, servidor)) return;
+    } else {
+      this.exibirEnriquecimento(servidor);
+    }
+
+    this.enriquecimentoConsultado = true;
+    this.atualizarHistorico();
+    this.atualizarMarketplacesEmSegundoPlano();
+    if (enriquecimentoConcluido) this.toast.sucesso('Enriquecimento por IA concluído.');
+  }
+
+  private mesclarEnriquecimento(atual: ProdutoEnriquecimento, servidor: ProdutoEnriquecimento): boolean {
+    const original = this.retratoOriginal();
+    const novos = dadosEditaveisDoEnriquecimento(servidor);
+    const mudaramNoServidor = (Object.keys(novos) as CampoEnriquecimento[])
+      .filter(campo => !mesmoValorDeCampo(novos[campo], original.dados[campo]));
+    const metadadosMudaram = METADADOS_ENRIQUECIMENTO.some(campo => !mesmoValorDeCampo(servidor[campo], atual[campo]));
+    if (mudaramNoServidor.length === 0 && !metadadosMudaram) return false;
+
+    const tela = this.retratoDaTela();
+    const naoEditados = mudaramNoServidor.filter(campo => !campoEditado(campo, tela, original));
+    const mesclado: ProdutoEnriquecimento = {
+      ...atual,
+      fonteEnriquecimento: servidor.fonteEnriquecimento,
+      statusEmbedding: servidor.statusEmbedding,
+      enriquecidoEm: servidor.enriquecidoEm
+    };
+    naoEditados.forEach(campo => Object.assign(mesclado, { [campo]: servidor[campo] }));
+
+    this.enriquecimento.set(mesclado);
+    if (naoEditados.includes('tag')) this.tagTexto = textoDaLista(servidor.tag);
+    if (naoEditados.includes('sinonimos')) this.sinonimosTexto = textoDaLista(servidor.sinonimos);
+    if (naoEditados.includes('publicoFaixa')) this.publicoFaixaTexto = textoDaLista(servidor.publicoFaixa);
+    if (naoEditados.includes('publicoGenero')) this.publicoGeneroTexto = textoDaLista(servidor.publicoGenero);
+    if (naoEditados.includes('googleProductCategory')) this.exibirCategoriaGoogle(servidor.googleProductCategory);
+    const textosDoServidor = textosDasListas(servidor);
+    mudaramNoServidor.filter(ehCampoDeLista).forEach(campo => this.textosOriginais = { ...this.textosOriginais, [campo]: textosDoServidor[campo] });
+    this.originalEnriquecimento = JSON.stringify(novos);
+    return true;
   }
 
   aoSelecionarCategoriaGoogle(opcao: OpcaoSelectBusca | null) {
@@ -703,40 +929,57 @@ export class ProdutosDetalheComponent implements OnInit {
     this.marcarSujo();
   }
 
-  private listaTexto(texto: string): string[] {
-    return texto.split(',').map(t => t.trim()).filter(t => t.length > 0);
+  private enriquecimentoDaTela(): DadosEnriquecimento {
+    return dadosEditaveisDoEnriquecimento({
+      ...this.enriquecimento()!,
+      tag: listaDeTexto(this.tagTexto),
+      sinonimos: listaDeTexto(this.sinonimosTexto),
+      publicoFaixa: listaDeTexto(this.publicoFaixaTexto),
+      publicoGenero: listaDeTexto(this.publicoGeneroTexto)
+    });
   }
 
-  private enriquecimentoDaTela() {
-    const e = this.enriquecimento()!;
+  private retratoDaTela(): RetratoEnriquecimento {
     return {
-      seoTitle: e.seoTitle ?? null,
-      seoDescription: e.seoDescription ?? null,
-      seoSlug: e.seoSlug ?? null,
-      seoLinkVideo: e.seoLinkVideo ?? null,
-      googleProductCategory: e.googleProductCategory ?? null,
-      googleBrand: e.googleBrand ?? null,
-      googleGtin: e.googleGtin ?? null,
-      condicao: e.condicao ?? null,
-      tag: this.listaTexto(this.tagTexto),
-      sinonimos: this.listaTexto(this.sinonimosTexto),
-      descricaoEnriquecida: e.descricaoEnriquecida ?? null,
-      descricaoLonga: e.descricaoLonga ?? null,
-      descricaoUso: e.descricaoUso ?? null,
-      publicoFaixa: this.listaTexto(this.publicoFaixaTexto),
-      publicoGenero: this.listaTexto(this.publicoGeneroTexto),
-      cor: e.cor ?? null,
-      tamanho: e.tamanho ?? null,
-      material: e.material ?? null
+      dados: this.enriquecimentoDaTela(),
+      textos: {
+        tag: this.tagTexto,
+        sinonimos: this.sinonimosTexto,
+        publicoFaixa: this.publicoFaixaTexto,
+        publicoGenero: this.publicoGeneroTexto
+      }
     };
   }
 
-  private salvarEnriquecimentoAsync(): Promise<boolean> {
+  private retratoOriginal(): RetratoEnriquecimento {
+    return { dados: JSON.parse(this.originalEnriquecimento!) as DadosEnriquecimento, textos: this.textosOriginais };
+  }
+
+  private salvarEnriquecimentoAsync(
+    idProduto: number, visita: number, tela: RetratoEnriquecimento, original: RetratoEnriquecimento
+  ): Promise<boolean> {
     return new Promise(resolve => {
+      let dados = tela.dados;
       this.salvandoEnriquecimento.set(true);
-      const dados = this.enriquecimentoDaTela();
-      this.produtosService.atualizarEnriquecimento(this.idProduto, dados).subscribe({
-        next: () => { this.originalEnriquecimento = JSON.stringify(dados); this.salvandoEnriquecimento.set(false); resolve(true); },
+      this.conferenciaSuperada.next();
+      this.consultarEnriquecimento(idProduto).pipe(
+        timeout(TEMPO_LIMITE_CONFERENCIA_ENRIQUECIMENTO_MS),
+        switchMap(servidor => {
+          if (servidor) {
+            dados = dadosParaGravar(tela, original, servidor);
+            if (visita === this.visita) this.incorporarEnriquecimentoDoServidor(servidor);
+          }
+          return this.produtosService.atualizarEnriquecimento(idProduto, dados);
+        })
+      ).subscribe({
+        next: () => {
+          if (visita === this.visita) {
+            this.originalEnriquecimento = JSON.stringify(dados);
+            this.textosOriginais = tela.textos;
+          }
+          this.salvandoEnriquecimento.set(false);
+          resolve(true);
+        },
         error: err => {
           this.salvandoEnriquecimento.set(false);
           this.toast.erroServidor(err, 'Não foi possível salvar os dados de SEO/enriquecimento.');
@@ -756,6 +999,7 @@ export class ProdutosDetalheComponent implements OnInit {
     if (!confirmado) return;
 
     this.reenriquecendo.set(true);
+    this.conferenciaSuperada.next();
     this.produtosService.reenriquecer(this.idProduto).subscribe({
       next: () => {
         this.reenriquecendo.set(false);
@@ -788,9 +1032,22 @@ export class ProdutosDetalheComponent implements OnInit {
     return url;
   }
 
+  private atualizarMarketplacesEmSegundoPlano() {
+    if (this.marketplaces().length === 0 || this.carregandoMarketplaces()) return;
+    this.atualizacaoMarketplaces?.unsubscribe();
+    const contexto = new HttpContext().set(SEM_CARREGAMENTO_DE_PAGINA, true);
+    this.atualizacaoMarketplaces = this.produtosService.listarMarketplaces(this.idProduto, contexto).pipe(
+      timeout(TEMPO_LIMITE_CONFERENCIA_ENRIQUECIMENTO_MS),
+      catchError(() => EMPTY),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(res => { if (res.dados) this.marketplaces.set(res.dados); });
+  }
+
   carregarMarketplaces() {
+    this.atualizacaoMarketplaces?.unsubscribe();
+    this.buscaMarketplaces?.unsubscribe();
     this.carregandoMarketplaces.set(true);
-    this.produtosService.listarMarketplaces(this.idProduto).subscribe({
+    this.buscaMarketplaces = this.produtosService.listarMarketplaces(this.idProduto).subscribe({
       next: res => { this.marketplaces.set(res.dados ?? []); this.carregandoMarketplaces.set(false); },
       error: err => { this.carregandoMarketplaces.set(false); this.toast.erroServidor(err, 'Não foi possível carregar os marketplaces.'); }
     });
@@ -858,12 +1115,15 @@ export class ProdutosDetalheComponent implements OnInit {
     };
   }
 
-  private salvarTributacaoAsync(): Promise<boolean> {
+  private salvarTributacaoAsync(idProduto: number, visita: number, dados: ReturnType<ProdutosDetalheComponent['tributacaoDaTela']>): Promise<boolean> {
     return new Promise(resolve => {
       this.salvandoTributacao.set(true);
-      const dados = this.tributacaoDaTela();
-      this.produtosService.atualizarTributacao(this.idProduto, dados).subscribe({
-        next: () => { this.originalTributacao = JSON.stringify(dados); this.salvandoTributacao.set(false); resolve(true); },
+      this.produtosService.atualizarTributacao(idProduto, dados).subscribe({
+        next: () => {
+          if (visita === this.visita) this.originalTributacao = JSON.stringify(dados);
+          this.salvandoTributacao.set(false);
+          resolve(true);
+        },
         error: err => {
           this.salvandoTributacao.set(false);
           this.toast.erroServidor(err, 'Não foi possível salvar os dados fiscais.');
@@ -1019,15 +1279,15 @@ export class ProdutosDetalheComponent implements OnInit {
     this.marcarSujo();
   }
 
-  private async salvarCodigosFornecedorAsync(): Promise<boolean> {
+  private async salvarCodigosFornecedorAsync(idProduto: number, visita: number, codigos: CodigoDeFornecedor[]): Promise<boolean> {
     this.salvandoFornecedorCodigo.set(-1);
     try {
-      const gravacoes = this.fornecedoresAlterados().map(async fornecedor => {
-        const codigoNoFornecedor = (this.codigoPorFornecedor[fornecedor.id] ?? '').trim() || null;
-        await firstValueFrom(this.produtosService.atualizarFornecedor(this.idProduto, fornecedor.id, { codigoNoFornecedor }));
+      const gravacoes = codigos.map(async ({ idFornecedor, codigoNoFornecedor }) => {
+        await firstValueFrom(this.produtosService.atualizarFornecedor(idProduto, idFornecedor, { codigoNoFornecedor }));
+        if (visita !== this.visita) return;
         this.produto.update(produto => produto && {
           ...produto,
-          fornecedores: produto.fornecedores.map(item => item.id === fornecedor.id
+          fornecedores: produto.fornecedores.map(item => item.id === idFornecedor
             ? { ...item, codigoNoFornecedor: codigoNoFornecedor ?? undefined }
             : item)
         });
@@ -1035,7 +1295,7 @@ export class ProdutosDetalheComponent implements OnInit {
       const resultados = await Promise.allSettled(gravacoes);
       const falha = resultados.find(resultado => resultado.status === 'rejected');
       if (falha) {
-        if (resultados.some(resultado => resultado.status === 'fulfilled')) this.atualizarHistorico();
+        if (visita === this.visita && resultados.some(resultado => resultado.status === 'fulfilled')) this.atualizarHistorico();
         throw falha.reason;
       }
       this.salvandoFornecedorCodigo.set(null);

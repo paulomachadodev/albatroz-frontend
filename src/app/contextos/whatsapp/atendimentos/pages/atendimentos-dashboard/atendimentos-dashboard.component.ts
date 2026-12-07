@@ -1,4 +1,7 @@
-import { Component, OnInit, signal, computed, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, signal, computed, ViewChild, ElementRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpContext } from '@angular/common/http';
+import { Observable, Subject, Subscription, catchError, exhaustMap, filter, forkJoin, fromEvent, interval, merge, of, switchMap, takeUntil, timeout } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -11,6 +14,8 @@ import {
   AtendimentoWhatsappStatus,
   SituacaoContagemAtendimento
 } from '../../models/atendimento-whatsapp.model';
+import { SEM_CARREGAMENTO_DE_PAGINA } from '../../../../../core/carregamento/carregamento-pagina.interceptor';
+import { Resultado, Paginacao } from '../../../../../core/models';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { ConfirmService } from '../../../../../core/feedback/confirm.service';
 import { AgenteAtendimentoService } from '../../../../administracao/configuracoes/services/agente-atendimento.service';
@@ -26,6 +31,15 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 
 const ORDENACAO_INICIAL: Ordenacao = { campo: 'ultimaMensagem', direcao: 'desc' };
+
+export const INTERVALO_ATUALIZACAO_MS = 30000;
+export const TEMPO_LIMITE_ATUALIZACAO_MS = 20000;
+
+interface ConsultaListagem {
+  filtro: AtendimentoWhatsappFiltro;
+  pagina: number;
+  tamanho: number;
+}
 
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
@@ -130,6 +144,16 @@ export class AtendimentosDashboardComponent implements OnInit {
 
   bloqueando = signal<string | null>(null);
 
+  readonly idDoAtendimento = (item: AtendimentoWhatsappResumo) => item.id;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly acaoDoUsuario = new Subject<void>();
+  private consultaExibida!: ConsultaListagem;
+  private buscaDaListagem?: Subscription;
+  private buscaDasListasAguardando?: Subscription;
+  private buscaMensal?: Subscription;
+  private buscaDiaria?: Subscription;
+
   constructor(
     private atendimentosService: AtendimentosWhatsappService,
     private contatosService: ContatosService,
@@ -143,16 +167,21 @@ export class AtendimentosDashboardComponent implements OnInit {
     this.carregarMensal();
     this.carregarDiario();
     this.carregar();
+    this.iniciarAtualizacaoAutomatica();
   }
 
   carregarMensal() {
-    this.atendimentosService.porMes(this.anoMensal).subscribe({
+    this.acaoDoUsuario.next();
+    this.buscaMensal?.unsubscribe();
+    this.buscaMensal = this.atendimentosService.porMes(this.anoMensal).subscribe({
       next: res => this.mensal.set(res.dados ?? [])
     });
   }
 
   carregarDiario() {
-    this.atendimentosService.porDia(this.anoDiario, this.mesDiario).subscribe({
+    this.acaoDoUsuario.next();
+    this.buscaDiaria?.unsubscribe();
+    this.buscaDiaria = this.atendimentosService.porDia(this.anoDiario, this.mesDiario).subscribe({
       next: res => this.diario.set(res.dados ?? [])
     });
   }
@@ -164,7 +193,8 @@ export class AtendimentosDashboardComponent implements OnInit {
   }
 
   carregarListasAguardando() {
-    this.atendimentosService.listar({ pagina: 1, tamanho: 1 }, { tipo: 'lista_pendente' }).subscribe({
+    this.buscaDasListasAguardando?.unsubscribe();
+    this.buscaDasListasAguardando = this.buscarListasAguardando().subscribe({
       next: res => this.listasAguardando.set(res.dados?.totalRegistros ?? 0)
     });
   }
@@ -176,22 +206,83 @@ export class AtendimentosDashboardComponent implements OnInit {
   }
 
   carregar(pagina = 1) {
+    this.acaoDoUsuario.next();
     this.carregando.set(true);
     this.carregarListasAguardando();
-    const filtro = { ...this.filtro, de: this.filtro.de || undefined, ate: this.filtro.ate || undefined };
-    this.atendimentosService.listar({ pagina, tamanho: this.tamanhoPagina() }, filtro).subscribe({
+    const consulta: ConsultaListagem = {
+      filtro: { ...this.filtro, de: this.filtro.de || undefined, ate: this.filtro.ate || undefined },
+      pagina,
+      tamanho: this.tamanhoPagina()
+    };
+    this.consultaExibida ??= consulta;
+    this.buscaDaListagem?.unsubscribe();
+    this.buscaDaListagem = this.buscarListagem(consulta).subscribe({
       next: res => {
-        this.itens.set(res.dados?.dados ?? []);
-        this.totalRegistros.set(res.dados?.totalRegistros ?? 0);
-        this.paginaAtual.set(res.dados?.paginaAtual ?? 1);
-        this.totalPaginas.set(res.dados?.totalPaginas ?? 1);
+        this.consultaExibida = consulta;
+        this.exibirListagem(res.dados);
         this.carregando.set(false);
       },
       error: err => {
         this.toast.erroServidor(err, 'Não foi possível carregar os atendimentos.');
+        this.restaurarEscolhasExibidas();
         this.carregando.set(false);
       }
     });
+  }
+
+  private iniciarAtualizacaoAutomatica() {
+    merge(interval(INTERVALO_ATUALIZACAO_MS), fromEvent(document, 'visibilitychange')).pipe(
+      filter(() => document.visibilityState === 'visible' && !this.carregando()),
+      exhaustMap(() => this.buscarEmSegundoPlano().pipe(takeUntil(this.acaoDoUsuario))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ listagem, listasAguardando, mensal, diario }) => {
+      if (listagem?.dados) this.exibirListagem(listagem.dados);
+      if (listasAguardando?.dados) this.listasAguardando.set(listasAguardando.dados.totalRegistros);
+      if (mensal?.dados) this.mensal.set(mensal.dados);
+      if (diario?.dados) this.diario.set(diario.dados);
+    });
+  }
+
+  private buscarEmSegundoPlano() {
+    this.atualizarMesAtual();
+    const contexto = new HttpContext().set(SEM_CARREGAMENTO_DE_PAGINA, true);
+    const ignorarFalha = <T>(busca: Observable<T>) =>
+      busca.pipe(timeout(TEMPO_LIMITE_ATUALIZACAO_MS), catchError(() => of(null)));
+    return forkJoin({
+      listagem: ignorarFalha(this.buscarListagem(this.consultaExibida, contexto)),
+      listasAguardando: ignorarFalha(this.buscarListasAguardando(contexto)),
+      mensal: ignorarFalha(this.atendimentosService.porMes(this.anoMensal, contexto)),
+      diario: ignorarFalha(this.atendimentosService.porDia(this.anoDiario, this.mesDiario, contexto))
+    });
+  }
+
+  private buscarListagem(consulta: ConsultaListagem, contexto?: HttpContext): Observable<Resultado<Paginacao<AtendimentoWhatsappResumo>>> {
+    const buscar = (pagina: number) =>
+      this.atendimentosService.listar({ pagina, tamanho: consulta.tamanho }, consulta.filtro, contexto);
+    return buscar(consulta.pagina).pipe(
+      switchMap(res => consulta.pagina > 1 && res.dados?.dados.length === 0 ? buscar(1) : of(res))
+    );
+  }
+
+  private buscarListasAguardando(contexto?: HttpContext): Observable<Resultado<Paginacao<AtendimentoWhatsappResumo>>> {
+    return this.atendimentosService.listar({ pagina: 1, tamanho: 1 }, { tipo: 'lista_pendente' }, contexto);
+  }
+
+  private exibirListagem(listagem: Paginacao<AtendimentoWhatsappResumo> | null | undefined) {
+    this.itens.set(listagem?.dados ?? []);
+    this.totalRegistros.set(listagem?.totalRegistros ?? 0);
+    this.paginaAtual.set(listagem?.paginaAtual ?? 1);
+    this.totalPaginas.set(listagem?.totalPaginas ?? 1);
+    this.consultaExibida = { ...this.consultaExibida, pagina: this.paginaAtual() };
+  }
+
+  private restaurarEscolhasExibidas() {
+    const { filtro, tamanho } = this.consultaExibida;
+    this.tamanhoPagina.set(tamanho);
+    if (!filtro.ordenarPor || !filtro.direcao) return;
+    this.ordenacaoAtual.set({ campo: filtro.ordenarPor, direcao: filtro.direcao });
+    this.filtro.ordenarPor = filtro.ordenarPor;
+    this.filtro.direcao = filtro.direcao;
   }
 
   aoOrdenar(ordenacao: Ordenacao) {
@@ -210,21 +301,64 @@ export class AtendimentosDashboardComponent implements OnInit {
   }
 
   limparFiltros() {
+    const graficosAvancados = this.atualizarMesAtual();
+    if (graficosAvancados.mensal) this.carregarMensal();
+    if (graficosAvancados.diario) this.carregarDiario();
     this.filtro = this.filtroDoMes();
     this.ordenacaoAtual.set({ ...ORDENACAO_INICIAL });
     this.carregar(1);
   }
 
+  private agora(): Date {
+    return new Date();
+  }
+
+  private atualizarMesAtual(): { mensal: boolean; diario: boolean } {
+    const hoje = this.agora();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth() + 1;
+    if (ano === this.anoAtual && mes === this.mesAtual) return { mensal: false, diario: false };
+
+    const periodoAnterior = this.periodoDoMes();
+    const diarioNoPadrao = this.anoDiario == this.anoAtual && this.mesDiario == this.mesAtual;
+    const mensalNoPadrao = this.anoMensal == this.anoAtual;
+    const anoMudou = ano !== this.anoAtual;
+    this.anoAtual = ano;
+    this.mesAtual = mes;
+
+    if (diarioNoPadrao) {
+      this.anoDiario = ano;
+      this.mesDiario = mes;
+    }
+    if (mensalNoPadrao) this.anoMensal = ano;
+
+    const ehPeriodoAnterior = (filtro: AtendimentoWhatsappFiltro) =>
+      filtro.de === periodoAnterior.de && filtro.ate === periodoAnterior.ate;
+    if (ehPeriodoAnterior(this.consultaExibida.filtro)) {
+      const periodoNovo = this.periodoDoMes();
+      this.consultaExibida = { ...this.consultaExibida, filtro: { ...this.consultaExibida.filtro, ...periodoNovo } };
+      if (ehPeriodoAnterior(this.filtro)) Object.assign(this.filtro, periodoNovo);
+    }
+
+    return { mensal: mensalNoPadrao && anoMudou, diario: diarioNoPadrao };
+  }
+
   private filtroDoMes(): AtendimentoWhatsappFiltro {
+    return {
+      ...this.periodoDoMes(),
+      contagem: SituacaoContagemAtendimento.Atendimento,
+      ordenarPor: ORDENACAO_INICIAL.campo,
+      direcao: ORDENACAO_INICIAL.direcao
+    };
+  }
+
+  private periodoDoMes(): { de: string; ate: string } {
     const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
     const ultimoDia = new Date(this.anoAtual, this.mesAtual, 0).getDate();
     const prefixo = `${this.anoAtual}-${doisDigitos(this.mesAtual)}`;
     return {
       de: `${prefixo}-01`,
-      ate: `${prefixo}-${doisDigitos(ultimoDia)}`,
-      contagem: SituacaoContagemAtendimento.Atendimento,
-      ordenarPor: ORDENACAO_INICIAL.campo,
-      direcao: ORDENACAO_INICIAL.direcao
+      ate: `${prefixo}-${doisDigitos(ultimoDia)}`
     };
   }
 

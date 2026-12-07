@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
@@ -30,16 +31,16 @@ export class AtendimentosWhatsappService {
 
   constructor(private api: ApiService) {}
 
-  listar(paginacao: ParametrosPaginacao, filtros?: AtendimentoWhatsappFiltro): Observable<Resultado<Paginacao<AtendimentoWhatsappResumo>>> {
-    return this.api.getPaginado<AtendimentoWhatsappResumo>(this.endpoint, paginacao, filtros);
+  listar(paginacao: ParametrosPaginacao, filtros?: AtendimentoWhatsappFiltro, contexto?: HttpContext): Observable<Resultado<Paginacao<AtendimentoWhatsappResumo>>> {
+    return this.api.getPaginado<AtendimentoWhatsappResumo>(this.endpoint, paginacao, filtros, contexto);
   }
 
-  porMes(ano: number): Observable<Resultado<AtendimentoWhatsappMensal[]>> {
-    return this.api.get<AtendimentoWhatsappMensal[]>(`${this.endpoint}/por-mes`, { ano });
+  porMes(ano: number, contexto?: HttpContext): Observable<Resultado<AtendimentoWhatsappMensal[]>> {
+    return this.api.get<AtendimentoWhatsappMensal[]>(`${this.endpoint}/por-mes`, { ano }, contexto);
   }
 
-  porDia(ano: number, mes: number): Observable<Resultado<AtendimentoWhatsappDiario[]>> {
-    return this.api.get<AtendimentoWhatsappDiario[]>(`${this.endpoint}/por-dia`, { ano, mes });
+  porDia(ano: number, mes: number, contexto?: HttpContext): Observable<Resultado<AtendimentoWhatsappDiario[]>> {
+    return this.api.get<AtendimentoWhatsappDiario[]>(`${this.endpoint}/por-dia`, { ano, mes }, contexto);
   }
 
   mensagens(atendimentoId: number): Observable<Resultado<AtendimentoWhatsappMensagem[]>> {

@@ -12,6 +12,7 @@ const ALTURA_MAX_UMA_LINHA_PX = 100;
 })
 export class ListagemPaginadaComponent<T> implements AfterViewInit {
   itens = input.required<T[]>();
+  identificarPor = input<((item: T) => unknown) | null>(null);
   carregando = input<boolean>(false);
   totalRegistros = input<number>(0);
   paginaAtual = input<number>(1);
@@ -37,6 +38,10 @@ export class ListagemPaginadaComponent<T> implements AfterViewInit {
   ngAfterViewInit() {
     const altura = this.filtrosWrapper()?.nativeElement.scrollHeight ?? 0;
     this.filtrosCabemNumaLinha.set(altura > 0 && altura <= ALTURA_MAX_UMA_LINHA_PX);
+  }
+
+  chaveDoItem(indice: number, item: T): unknown {
+    return this.identificarPor()?.(item) ?? indice;
   }
 
   alternarFiltros() {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Resultado } from '../models/resultado.model';
@@ -13,7 +13,7 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  get<T>(path: string, params?: any): Observable<Resultado<T>> {
+  get<T>(path: string, params?: any, context?: HttpContext): Observable<Resultado<T>> {
     let httpParams = new HttpParams();
     if (params) {
       Object.keys(params).forEach(key => {
@@ -26,7 +26,7 @@ export class ApiService {
         }
       });
     }
-    return this.http.get<Resultado<T>>(`${this.baseUrl}${path}`, { params: httpParams });
+    return this.http.get<Resultado<T>>(`${this.baseUrl}${path}`, { params: httpParams, context });
   }
 
   post<T>(path: string, body: any): Observable<Resultado<T>> {
@@ -48,7 +48,8 @@ export class ApiService {
   getPaginado<T>(
     path: string,
     paginacao: ParametrosPaginacao,
-    filtros?: any
+    filtros?: any,
+    context?: HttpContext
   ): Observable<Resultado<Paginacao<T>>> {
     let params = {
       pagina: paginacao.pagina,
@@ -57,6 +58,6 @@ export class ApiService {
       ...(paginacao.direcao && { direcao: paginacao.direcao }),
       ...filtros
     };
-    return this.get<Paginacao<T>>(path, params);
+    return this.get<Paginacao<T>>(path, params, context);
   }
 }

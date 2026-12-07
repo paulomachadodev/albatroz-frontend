@@ -7,6 +7,7 @@ import { Cartao } from '../models/cartao.model';
 import { CartoesService } from '../services/cartoes.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
+import { ToastService } from '../../../../core/feedback/toast.service';
 
 interface CartaoFormItem {
   portadorNome: string | null;
@@ -36,6 +37,7 @@ export class CartaoNaoCadastradoModalComponent implements OnInit {
   confirmar = output<Map<string, number>>();
 
   private cartoesService = inject(CartoesService);
+  private toast = inject(ToastService);
 
   itens = signal<CartaoFormItem[]>([]);
 
@@ -105,7 +107,7 @@ export class CartaoNaoCadastradoModalComponent implements OnInit {
       item.cartaoIdResolvido = res.dados!.id;
       item.salvo = true;
     } catch (e: any) {
-      item.erro = e?.error?.mensagem ?? 'Erro ao cadastrar cartão.';
+      item.erro = this.toast.mensagemServidor(e, 'Erro ao cadastrar cartão.');
     } finally {
       item.salvando = false;
       this.itens.update(l => [...l]);

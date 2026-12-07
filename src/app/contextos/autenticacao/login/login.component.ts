@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { consumirAviso, ehForaDoHorario, extrairAviso, textoDoAviso } from '../../../core/auth/fora-do-horario';
+import { ToastService } from '../../../core/feedback/toast.service';
 import { LogoBadgeComponent } from '../../../shared/components/logo-badge/logo-badge.component';
 
 @Component({
@@ -17,6 +18,7 @@ export class LoginComponent {
   private fb       = inject(FormBuilder);
   private auth     = inject(AuthService);
   private router   = inject(Router);
+  private toast    = inject(ToastService);
 
   carregando = signal(false);
   erro       = signal<string | null>(null);
@@ -59,8 +61,9 @@ export class LoginComponent {
           this.erro.set(textoDoAviso(extrairAviso(err)));
           return;
         }
-        const msg = err?.error?.mensagem ?? err?.error?.erro ?? null;
-        this.erro.set(msg ?? 'Usuário/e-mail ou senha incorretos. Tente novamente.');
+        this.erro.set(err?.status === 401
+          ? 'Usuário/e-mail ou senha incorretos. Tente novamente.'
+          : this.toast.mensagemServidor(err, 'Não foi possível entrar. Tente de novo.'));
       }
     });
   }

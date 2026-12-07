@@ -109,7 +109,7 @@ export class NotaEntradaConferenciaComponent implements OnInit {
       },
       error: err => {
         estado.salvando = false;
-        const msg = err?.error?.erro ?? 'Não foi possível salvar o item.';
+        const msg = this.toast.mensagemServidor(err, 'Não foi possível salvar o item.');
         this.toast.erro(msg);
       }
     });
@@ -125,7 +125,7 @@ export class NotaEntradaConferenciaComponent implements OnInit {
       },
       error: err => {
         this.registrandoChegada.set(false);
-        const msg = err?.error?.erro ?? 'Não foi possível registrar a chegada.';
+        const msg = this.toast.mensagemServidor(err, 'Não foi possível registrar a chegada.');
         this.toast.erro(msg);
       }
     });
@@ -141,7 +141,7 @@ export class NotaEntradaConferenciaComponent implements OnInit {
       },
       error: err => {
         this.confirmando.set(false);
-        const msg = err?.error?.erro ?? 'Não foi possível confirmar a entrada.';
+        const msg = this.toast.mensagemServidor(err, 'Não foi possível confirmar a entrada.');
         this.toast.erro(msg);
       }
     });

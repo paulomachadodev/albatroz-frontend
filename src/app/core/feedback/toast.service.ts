@@ -3,6 +3,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 export type TipoToast = 'sucesso' | 'erro' | 'aviso' | 'info';
 
+const SEM_CONEXAO = 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+
+const AVISOS_POR_STATUS: Record<number, string> = {
+  403: 'Você não tem permissão para fazer isso.',
+  413: 'O arquivo é grande demais.',
+  429: 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.',
+};
+
+const TEXTO_TECNICO = /exception|http failure|status code|sqlstate|violates|duplicate key|null value|npgsql|stack trace|one or more|field is required|object reference|timeout expired|unexpected token|[{}]/i;
+
 export interface Toast {
   id: number;
   tipo: TipoToast;
@@ -25,11 +35,14 @@ export class ToastService {
   }
 
   mensagemServidor(err: unknown, fallback = 'Ocorreu um erro inesperado.'): string {
-    if (err instanceof HttpErrorResponse) {
-      const corpo = err.error;
-      return corpo?.erro?.mensagem ?? corpo?.detail ?? corpo?.mensagem ?? corpo?.title ?? err.message ?? fallback;
-    }
-    return fallback;
+    if (!(err instanceof HttpErrorResponse)) return fallback;
+    if (err.status === 0) return SEM_CONEXAO;
+
+    const corpo = err.error;
+    const texto: unknown = corpo?.erro?.mensagem ?? corpo?.erro ?? corpo?.detail ?? corpo?.mensagem;
+    const explicativo = typeof texto === 'string' && texto.trim() !== '' && corpo?.title !== 'Erro interno' && !TEXTO_TECNICO.test(texto);
+
+    return explicativo ? (texto as string) : AVISOS_POR_STATUS[err.status] ?? fallback;
   }
 
   remover(id: number) {

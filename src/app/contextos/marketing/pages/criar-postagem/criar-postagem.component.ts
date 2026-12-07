@@ -44,6 +44,8 @@ const TITULOS_PASSO = ['Tipo de postagem', 'Onde publicar', 'Produtos', 'Texto',
 const ESPERA_GERACAO_MS = 3000;
 const TENTATIVAS_GERACAO = 60;
 
+class FalhaDoAssistente extends Error {}
+
 @Component({
   selector: 'app-criar-postagem', standalone: true,
   imports: [FormsModule, RouterLink, DatePipe, SelectModule, MultiSelectModule, BreadcrumbComponent, PageHeaderComponent, SelectBuscaMultiComponent],
@@ -278,7 +280,7 @@ export class CriarPostagemComponent {
       if (!this.geracaoId()) await this.gerarTexto();
       if (!this.peca()) await this.criarPeca();
     } catch (falha) {
-      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível preparar o texto.');
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível preparar o texto.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
@@ -296,16 +298,16 @@ export class CriarPostagemComponent {
       let corrente = atual;
       if (this.mudouTexto(corrente)) {
         const salva = await firstValueFrom(this.pecas.salvarConteudo(corrente.id, this.conteudoAtual(), corrente.versao));
-        if (!salva.sucesso || !salva.dados) throw new Error('Não foi possível salvar o texto.');
+        if (!salva.sucesso || !salva.dados) throw new FalhaDoAssistente('Não foi possível salvar o texto.');
         corrente = salva.dados;
       }
       const aprovada = await firstValueFrom(this.pecas.aprovar(corrente.id, corrente.versao, corrente.versaoAtual));
-      if (!aprovada.sucesso || !aprovada.dados) throw new Error('Não foi possível aprovar o texto.');
+      if (!aprovada.sucesso || !aprovada.dados) throw new FalhaDoAssistente('Não foi possível aprovar o texto.');
       this.peca.set(aprovada.dados);
       this.passo.set(5);
       await this.prepararArtes();
     } catch (falha) {
-      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível aprovar o texto.');
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível aprovar o texto.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
@@ -323,14 +325,14 @@ export class CriarPostagemComponent {
         const titulo = this.tituloDaArte();
         if (this.produtos().length > 0) {
           const criacao = await firstValueFrom(this.artesService.gerarCarrosselProdutos(atual.id, { formato: 2, modelo: 1, titulo, subtitulo: '' }));
-          if (!criacao.sucesso) throw new Error('Não foi possível criar as artes.');
+          if (!criacao.sucesso) throw new FalhaDoAssistente('Não foi possível criar as artes.');
         } else {
           await this.criarArteDeFrase(atual.id, titulo);
         }
       }
       await this.recarregarArtes();
     } catch (falha) {
-      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível criar as artes.');
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível criar as artes.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
@@ -353,12 +355,11 @@ export class CriarPostagemComponent {
     this.mensagemTrabalho.set('Enviando a sua arte...');
     try {
       const envio = await firstValueFrom(this.artesService.enviar(atual.id, arquivos));
-      if (!envio.sucesso) throw new Error('Não foi possível enviar a arte.');
+      if (!envio.sucesso) throw new FalhaDoAssistente('Não foi possível enviar a arte.');
       for (const arte of this.artesAtivas().filter(a => a.modelo !== MODELO_ARTE_ENVIADA)) await firstValueFrom(this.artesService.descartar(atual.id, arte.id, arte.versao));
       await this.recarregarArtes();
     } catch (falha) {
-      const mensagem = (falha as { error?: { erro?: { mensagem?: string } } })?.error?.erro?.mensagem;
-      this.erro.set(mensagem || (falha instanceof Error ? falha.message : 'Não foi possível enviar a arte.'));
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível enviar a arte.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
@@ -377,7 +378,7 @@ export class CriarPostagemComponent {
       }
     }
     const semFoto = await firstValueFrom(this.artesService.gerar(pecaId, base));
-    if (!semFoto.sucesso) throw new Error('Não foi possível criar as artes.');
+    if (!semFoto.sucesso) throw new FalhaDoAssistente('Não foi possível criar as artes.');
   }
 
   async trocarFundo(comFoto: boolean): Promise<void> {
@@ -391,7 +392,7 @@ export class CriarPostagemComponent {
       await this.criarArteDeFrase(atual.id, this.tituloDaArte());
       await this.recarregarArtes();
     } catch (falha) {
-      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível trocar o fundo.');
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível trocar o fundo.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
@@ -423,14 +424,14 @@ export class CriarPostagemComponent {
     try {
       for (const arte of lista) {
         const res = await firstValueFrom(this.artesService.aprovar(atual.id, arte.id, arte.versao));
-        if (!res.sucesso) throw new Error('Não foi possível aprovar uma das artes.');
+        if (!res.sucesso) throw new FalhaDoAssistente('Não foi possível aprovar uma das artes.');
       }
       await this.recarregarArtes();
-      if (this.artesAprovadas().length === 0) throw new Error('Nenhuma arte aprovada.');
+      if (this.artesAprovadas().length === 0) throw new FalhaDoAssistente('Nenhuma arte aprovada.');
       this.passo.set(6);
       await this.carregarSugestaoHorario();
     } catch (falha) {
-      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível aprovar as artes.');
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível aprovar as artes.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
@@ -452,28 +453,32 @@ export class CriarPostagemComponent {
       const marcar = this.oferecerMarcacao() && this.marcarProdutos();
       if (agendar) {
         const res = await firstValueFrom(this.agendamentos.agendar(atual.id, { ativoIds: escolhidos.map(d => d.id), agendadaPara: data.toISOString(), marcarProdutos: marcar }));
-        if (!res.sucesso) throw new Error('Não foi possível agendar.');
+        if (!res.sucesso) throw new FalhaDoAssistente('Não foi possível agendar.');
         const lista = await firstValueFrom(this.agendamentos.listar(atual.id));
         const mapa = new Set(escolhidos.map(d => d.id));
         this.agendadas.set((lista.dados?.itens ?? []).filter(a => a.status === 1 && mapa.has(a.ativoId)));
-        if (this.agendadas().length === 0) throw new Error('O agendamento não foi encontrado depois de salvar. Confira em Peças.');
+        if (this.agendadas().length === 0) throw new FalhaDoAssistente('O agendamento não foi encontrado depois de salvar. Confira em Peças.');
       } else {
         const artes = this.artesAprovadas().slice(0, 10).map(a => a.id);
         for (const destino of escolhidos) {
           const res = await firstValueFrom(this.publicacoes.publicar(atual.id, { ativoId: destino.id, arteIds: artes, marcarProdutos: marcar && destino.tipo === 2 }));
           for (const aviso of res.dados?.avisos ?? []) { this.toast.aviso(aviso); this.avisosPublicacao.update(lista => [...lista, aviso]); }
-          if (!res.sucesso) throw new Error('Não foi possível publicar em ' + destino.rotulo + '.');
+          if (!res.sucesso) throw new FalhaDoAssistente('Não foi possível publicar em ' + destino.rotulo + '.');
         }
         const lista = await firstValueFrom(this.publicacoes.listar(atual.id));
         this.publicadas.set((lista.dados?.itens ?? []).slice(0, escolhidos.length));
       }
       this.concluido.set(true);
     } catch (falha) {
-      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível concluir.');
+      this.erro.set(this.mensagemDaFalha(falha, 'Não foi possível concluir.'));
     } finally {
       this.trabalhando.set(false);
       this.mensagemTrabalho.set('');
     }
+  }
+
+  private mensagemDaFalha(falha: unknown, fallback: string): string {
+    return falha instanceof FalhaDoAssistente ? falha.message : this.toast.mensagemServidor(falha, fallback);
   }
 
   nomeDestino(ativoId: number): string {
@@ -512,32 +517,32 @@ export class CriarPostagemComponent {
     };
     this.mensagemTrabalho.set('Preparando o pedido...');
     const criado = await firstValueFrom(this.marketing.criarBriefing(dados));
-    if (!criado.sucesso || !criado.dados) throw new Error('Não foi possível criar o pedido.');
+    if (!criado.sucesso || !criado.dados) throw new FalhaDoAssistente('Não foi possível criar o pedido.');
     const { id, versao } = criado.dados;
     const confirmado = await firstValueFrom(this.marketing.atualizarBriefing(id, { ...dados, status: 2, versaoEsperada: versao }));
-    if (!confirmado.sucesso) throw new Error('Não foi possível confirmar o pedido.');
+    if (!confirmado.sucesso) throw new FalhaDoAssistente('Não foi possível confirmar o pedido.');
     this.briefingId.set(id);
   }
 
   private async gerarTexto(): Promise<void> {
     this.mensagemTrabalho.set('A IA está escrevendo o texto...');
     const inicio = await firstValueFrom(this.geracoes.gerar(this.briefingId(), crypto.randomUUID()));
-    if (!inicio.sucesso || !inicio.dados) throw new Error('Não foi possível pedir o texto à IA.');
+    if (!inicio.sucesso || !inicio.dados) throw new FalhaDoAssistente('Não foi possível pedir o texto à IA.');
     let atual = inicio.dados;
     for (let i = 0; i < TENTATIVAS_GERACAO && atual.status !== 3; i++) {
-      if (atual.status >= 4) throw new Error(atual.erro || 'A IA não conseguiu escrever o texto. Tente de novo.');
+      if (atual.status >= 4) throw new FalhaDoAssistente(atual.erro || 'A IA não conseguiu escrever o texto. Tente de novo.');
       await new Promise(resolver => setTimeout(resolver, ESPERA_GERACAO_MS));
       const consulta = await firstValueFrom(this.geracoes.obter(atual.id));
       if (consulta.sucesso && consulta.dados) atual = consulta.dados;
     }
-    if (atual.status !== 3 || !atual.resultado) throw new Error('O texto demorou demais. Tente de novo.');
+    if (atual.status !== 3 || !atual.resultado) throw new FalhaDoAssistente('O texto demorou demais. Tente de novo.');
     this.geracaoId.set(atual.id);
   }
 
   private async criarPeca(): Promise<void> {
     this.mensagemTrabalho.set('Montando a postagem...');
     const res = await firstValueFrom(this.pecas.criar(this.geracaoId()));
-    if (!res.sucesso || !res.dados) throw new Error('Não foi possível montar a postagem.');
+    if (!res.sucesso || !res.dados) throw new FalhaDoAssistente('Não foi possível montar a postagem.');
     this.peca.set(res.dados);
     this.legenda.set(res.dados.conteudo.legenda);
     this.cta.set(res.dados.conteudo.cta);
@@ -563,7 +568,7 @@ export class CriarPostagemComponent {
     const atual = this.peca();
     if (!atual) return;
     const res = await firstValueFrom(this.artesService.listar(atual.id));
-    if (!res.sucesso || !res.dados) throw new Error('Não foi possível carregar as artes.');
+    if (!res.sucesso || !res.dados) throw new FalhaDoAssistente('Não foi possível carregar as artes.');
     this.artes.set(res.dados.itens);
   }
 

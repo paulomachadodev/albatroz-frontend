@@ -85,7 +85,7 @@ export class CtesListaComponent implements OnInit {
       },
       error: err => {
         this.importando.set(false);
-        this.toast.erro(err?.error?.erro ?? 'Não foi possível importar o XML.');
+        this.toast.erro(this.toast.mensagemServidor(err, 'Não foi possível importar o XML.'));
       }
     });
   }
@@ -119,7 +119,7 @@ export class CtesListaComponent implements OnInit {
       },
       error: err => {
         this.salvandoManual.set(false);
-        this.toast.erro(err?.error?.erro ?? 'Não foi possível criar o CT-e.');
+        this.toast.erro(this.toast.mensagemServidor(err, 'Não foi possível criar o CT-e.'));
       }
     });
   }

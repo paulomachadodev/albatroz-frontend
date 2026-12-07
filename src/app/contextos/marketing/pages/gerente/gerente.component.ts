@@ -85,9 +85,9 @@ export class GerenteMarketingComponent {
       },
       error: erro => {
         this.carregando.set(false);
-        const mensagem = erro?.error?.erro?.mensagem;
-        if (typeof mensagem === 'string' && mensagem) this.erro.set(mensagem);
-        else { this.erro.set('Não foi possível montar o plano.'); this.toast.erroServidor(erro, 'Não foi possível montar o plano.'); }
+        const mensagem = this.toast.mensagemServidor(erro, 'Não foi possível montar o plano.');
+        this.erro.set(mensagem);
+        if (mensagem === 'Não foi possível montar o plano.') this.toast.erroServidor(erro, mensagem);
       }
     });
   }

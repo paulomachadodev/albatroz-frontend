@@ -108,7 +108,7 @@ export class NotaEntradaDetalheComponent implements OnInit {
       },
       error: err => {
         this.confirmando.set(false);
-        const mensagem = err?.error?.erro ?? 'Não foi possível confirmar a entrada.';
+        const mensagem = this.toast.mensagemServidor(err, 'Não foi possível confirmar a entrada.');
         this.toast.erro(mensagem);
       }
     });
@@ -161,7 +161,7 @@ export class NotaEntradaDetalheComponent implements OnInit {
       },
       error: err => {
         this.criandoProduto.set(false);
-        const mensagem = err?.error?.erro ?? 'Não foi possível criar o produto.';
+        const mensagem = this.toast.mensagemServidor(err, 'Não foi possível criar o produto.');
         this.toast.erro(mensagem);
       }
     });
@@ -236,7 +236,7 @@ export class NotaEntradaDetalheComponent implements OnInit {
       },
       error: err => {
         this.registrandoChegada.set(false);
-        const mensagem = err?.error?.erro ?? 'Não foi possível registrar a chegada.';
+        const mensagem = this.toast.mensagemServidor(err, 'Não foi possível registrar a chegada.');
         this.toast.erro(mensagem);
       }
     });

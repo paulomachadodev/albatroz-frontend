@@ -54,9 +54,9 @@ export class InsightsMarketingComponent {
       },
       error: erro => {
         this.carregando.set(false);
-        const mensagem = erro?.error?.erro?.mensagem;
-        if (typeof mensagem === 'string' && mensagem) this.erro.set(mensagem);
-        else { this.erro.set('Não foi possível carregar os insights.'); this.toast.erroServidor(erro, 'Não foi possível carregar os insights.'); }
+        const mensagem = this.toast.mensagemServidor(erro, 'Não foi possível carregar os insights.');
+        this.erro.set(mensagem);
+        if (mensagem === 'Não foi possível carregar os insights.') this.toast.erroServidor(erro, mensagem);
       }
     });
   }

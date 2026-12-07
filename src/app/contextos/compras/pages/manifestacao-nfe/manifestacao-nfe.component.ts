@@ -58,7 +58,7 @@ export class ManifestacaoNfeComponent implements OnInit {
       },
       error: err => {
         this.chaveEmAcao.set(null);
-        const msg = err?.error?.erro ?? 'Falha ao registrar ciência.';
+        const msg = this.toast.mensagemServidor(err, 'Falha ao registrar ciência.');
         this.toast.erro(msg);
       }
     });
@@ -74,7 +74,7 @@ export class ManifestacaoNfeComponent implements OnInit {
       },
       error: err => {
         this.chaveEmAcao.set(null);
-        const msg = err?.error?.erro ?? 'Falha ao registrar confirmação.';
+        const msg = this.toast.mensagemServidor(err, 'Falha ao registrar confirmação.');
         this.toast.erro(msg);
       }
     });
@@ -105,7 +105,7 @@ export class ManifestacaoNfeComponent implements OnInit {
       },
       error: err => {
         this.chaveEmAcao.set(null);
-        const msg = err?.error?.erro ?? 'Falha ao registrar operação não realizada.';
+        const msg = this.toast.mensagemServidor(err, 'Falha ao registrar operação não realizada.');
         this.toast.erro(msg);
       }
     });

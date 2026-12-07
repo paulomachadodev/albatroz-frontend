@@ -108,7 +108,7 @@ export class CteDetalheComponent implements OnInit {
       },
       error: err => {
         this.vinculando.set(false);
-        this.toast.erro(err?.error?.erro ?? 'Não foi possível vincular a nota.');
+        this.toast.erro(this.toast.mensagemServidor(err, 'Não foi possível vincular a nota.'));
       }
     });
   }
@@ -125,7 +125,7 @@ export class CteDetalheComponent implements OnInit {
       },
       error: err => {
         this.desvinculando.set(null);
-        this.toast.erro(err?.error?.erro ?? 'Não foi possível desvincular a nota.');
+        this.toast.erro(this.toast.mensagemServidor(err, 'Não foi possível desvincular a nota.'));
       }
     });
   }
@@ -142,7 +142,7 @@ export class CteDetalheComponent implements OnInit {
       },
       error: err => {
         this.confirmando.set(false);
-        const mensagem = err?.error?.erro ?? 'Não foi possível confirmar o CT-e.';
+        const mensagem = this.toast.mensagemServidor(err, 'Não foi possível confirmar o CT-e.');
         this.toast.erro(mensagem);
       }
     });

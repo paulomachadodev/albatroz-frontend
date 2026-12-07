@@ -6,6 +6,7 @@ import { Cartao } from '../models/cartao.model';
 import { CartaoRequisicao } from '../dtos/cartao-requisicao.dto';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
+import { ToastService } from '../../../../core/feedback/toast.service';
 
 @Component({
   selector: 'app-cartao-modal',
@@ -33,7 +34,7 @@ export class CartaoModalComponent implements OnInit {
     idCartaoPrincipal: null
   };
 
-  constructor(private service: CartoesService) {}
+  constructor(private service: CartoesService, private toast: ToastService) {}
 
   ngOnInit() {
     const c = this.cartao();
@@ -89,7 +90,7 @@ export class CartaoModalComponent implements OnInit {
       next: () => { this.salvando.set(false); this.fechar.emit(true); },
       error: err => {
         this.salvando.set(false);
-        this.erro.set(err?.error?.mensagem ?? 'Erro ao salvar cartão.');
+        this.erro.set(this.toast.mensagemServidor(err, 'Erro ao salvar cartão.'));
       }
     });
   }

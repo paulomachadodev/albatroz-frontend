@@ -14,6 +14,7 @@ import { ProjecaoModalComponent } from '../projecao-modal/projecao-modal.compone
 import { CategoriaSelectComponent } from '../categoria-select/categoria-select.component';
 import { CartaoNaoCadastradoModalComponent } from '../cartao-nao-cadastrado-modal/cartao-nao-cadastrado-modal.component';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
+import { ToastService } from '../../../../core/feedback/toast.service';
 
 @Component({
   selector: 'app-fatura-upload',
@@ -29,6 +30,7 @@ export class FaturaUploadComponent implements OnInit, OnDestroy {
   private faturasService = inject(FaturasService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private toast = inject(ToastService);
 
   cartoes     = signal<Cartao[]>([]);
   categorias  = signal<CategoriaDespesa[]>([]);
@@ -108,7 +110,7 @@ export class FaturaUploadComponent implements OnInit, OnDestroy {
         this.iniciarPolling();
       },
       error: err => {
-        this.erro.set(err?.error?.mensagem ?? 'Erro ao enviar PDF.');
+        this.erro.set(this.toast.mensagemServidor(err, 'Erro ao enviar PDF.'));
         this.statusExtracao.set('idle');
         this.extraindo.set(false);
       }
@@ -213,7 +215,7 @@ export class FaturaUploadComponent implements OnInit, OnDestroy {
         d.idCategoriaDespesa = cat.id;
         this.despesas.update(list => [...list]);
       },
-      error: err => this.erro.set(err?.error?.mensagem ?? 'Erro ao criar categoria.')
+      error: err => this.erro.set(this.toast.mensagemServidor(err, 'Erro ao criar categoria.'))
     });
   }
 
@@ -265,7 +267,7 @@ export class FaturaUploadComponent implements OnInit, OnDestroy {
       this.salvando.set(false);
       this.router.navigate(['..'], { relativeTo: this.route });
     } catch (e: any) {
-      this.erro.set(e?.error?.mensagem ?? 'Erro ao salvar despesas.');
+      this.erro.set(this.toast.mensagemServidor(e, 'Erro ao salvar despesas.'));
       this.salvando.set(false);
     }
   }

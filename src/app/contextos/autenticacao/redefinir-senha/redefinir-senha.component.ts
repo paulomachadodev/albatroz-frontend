@@ -2,8 +2,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ToastService } from '../../../core/feedback/toast.service';
 import { LogoBadgeComponent } from '../../../shared/components/logo-badge/logo-badge.component';
 
 function senhasIguaisValidator(control: AbstractControl): ValidationErrors | null {
@@ -23,6 +23,7 @@ export class RedefinirSenhaComponent {
   private auth   = inject(AuthService);
   private route  = inject(ActivatedRoute);
   private router = inject(Router);
+  private toast  = inject(ToastService);
 
   private token = this.route.snapshot.queryParamMap.get('token') ?? '';
 
@@ -59,9 +60,9 @@ export class RedefinirSenhaComponent {
         this.concluido.set(true);
         setTimeout(() => this.router.navigate(['/login']), 2500);
       },
-      error: (err: HttpErrorResponse) => {
+      error: err => {
         this.carregando.set(false);
-        this.erro.set(err.error?.detail ?? 'Não foi possível redefinir a senha. O link pode ter expirado.');
+        this.erro.set(this.toast.mensagemServidor(err, 'Não foi possível redefinir a senha. O link pode ter expirado.'));
       }
     });
   }

@@ -98,7 +98,7 @@ export class NotasEntradaListaComponent implements OnInit {
       },
       error: err => {
         this.importando.set(false);
-        const mensagem = err?.error?.erro ?? 'Não foi possível importar o XML.';
+        const mensagem = this.toast.mensagemServidor(err, 'Não foi possível importar o XML.');
         this.toast.erro(mensagem);
       }
     });
@@ -126,7 +126,7 @@ export class NotasEntradaListaComponent implements OnInit {
       },
       error: err => {
         this.registrandoChegada.set(null);
-        const msg = err?.error?.erro ?? 'Não foi possível registrar a chegada.';
+        const msg = this.toast.mensagemServidor(err, 'Não foi possível registrar a chegada.');
         this.toast.erro(msg);
       }
     });

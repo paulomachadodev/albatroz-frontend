@@ -82,6 +82,8 @@ Uso:
 - `#cabecalho` e `#linha` são `TemplateRef` projetados via `@ContentChild` — o componente cuida da estrutura `<table>`, do loading e do empty state.
 - Use sempre que a tela for uma listagem com filtro + tabela + paginação Prev/Next. Não recriar esse shell manualmente.
 
+**Sem rolagem lateral (2026-12-07):** a listagem cabe em 1366px e 1920px com o menu aberto; o componente já reduz o respiro abaixo de 1600px. Na tela, junte colunas afins (uma em cima da outra), use `whitespace-nowrap` só em datas, valores e selos curtos e nunca esconda dado nem ação.
+
 ## `app-th-ordenavel` — cabeçalho de coluna ordenável
 
 `shared/components/th-ordenavel/` — helper visual pra ordenação por coluna, pensado pra ser usado DENTRO do `<th>` que a própria tela já projeta em `#cabecalho` do `app-listagem-paginada`. O `app-listagem-paginada` em si não muda nada — ele não sabe (e não precisa saber) quais colunas são ordenáveis, isso é decisão de cada tela.

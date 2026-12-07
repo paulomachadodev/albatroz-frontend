@@ -32,11 +32,11 @@
     </div>
   }
   <div [ngClass]="linhaMobileTpl ? 'hidden min-[480px]:block overflow-x-auto' : 'overflow-x-auto'">
-    <table class="w-full text-left border-collapse">
+    <table class="tabela-listagem w-full text-left border-collapse">
       <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 text-xs font-semibold">
         <ng-container [ngTemplateOutlet]="cabecalhoTpl ?? null"></ng-container>
       </thead>
-      <tbody [style.overflow-anchor]="identificarPor() ? 'none' : null" class="divide-y divide-slate-100 dark:divide-slate-800">
+      <tbody #corpoTabela [style.overflow-anchor]="identificarPor() ? 'none' : null" class="divide-y divide-slate-100 dark:divide-slate-800">
         @if (carregando()) {
           <tr><td colspan="100" class="px-6 py-8 text-center text-slate-400">Carregando...</td></tr>
         } @else {

@@ -13,6 +13,7 @@ export const ARTIGO_ATENDIMENTOS_WHATSAPP: ArtigoAjuda = {
     'A tela se atualiza sozinha a cada meio minuto. Você não precisa fazer nada para as conversas novas aparecerem.',
     'Ao abrir, aparecem as conversas deste mês. Quem escreveu por último fica no alto.',
     'Albia é o nome da atendente automática da loja, que responde os clientes sozinha.',
+    'Na coluna "Início / Fim", a data de cima é quando a conversa começou e a de baixo é quando terminou.',
     'Os nomes e telefones das imagens são inventados, só para servir de exemplo.',
     'No celular, a tela pode ficar um pouco diferente das imagens. Os nomes dos botões são os mesmos.'
   ],
@@ -124,9 +125,9 @@ export const ARTIGO_ATENDIMENTOS_WHATSAPP: ArtigoAjuda = {
           descricaoDaImagem: 'Aviso amarelo de lista aguardando separação, com o botão Ver pedidos destacado.'
         },
         {
-          texto: 'Clique no cliente que tem a etiqueta "Lista aguardando separação".',
+          texto: 'Clique no cliente que tem a etiqueta "Lista a separar".',
           print: PRINTS.seloLista,
-          descricaoDaImagem: 'Lista com a etiqueta Lista aguardando separação destacada.'
+          descricaoDaImagem: 'Lista com a etiqueta Lista a separar destacada.'
         },
         {
           texto: 'Leia o pedido do cliente.',
@@ -192,11 +193,12 @@ export const ARTIGO_ATENDIMENTOS_WHATSAPP: ArtigoAjuda = {
   palavras: [
     { palavra: 'Ativo', significado: 'A conversa está acontecendo.' },
     { palavra: 'Aguardando', significado: 'Falta o cliente confirmar a lista dele.' },
-    { palavra: 'Com atendente', significado: 'Alguém da loja respondeu há pouco tempo.' },
+    { palavra: 'Atendente', significado: 'Alguém da loja respondeu há pouco tempo.' },
     { palavra: 'Encerrado', significado: 'A conversa terminou.' },
     { palavra: 'Sem resposta', significado: 'O cliente escreveu e a conversa terminou sem resposta.' },
-    { palavra: 'Sem mensagem do cliente', significado: 'O cliente ainda não escreveu nada.' },
-    { palavra: 'Só arquivo', significado: 'O cliente só mandou foto ou documento.' }
+    { palavra: 'Sem mensagem', significado: 'O cliente ainda não escreveu nada.' },
+    { palavra: 'Só arquivo', significado: 'O cliente só mandou foto ou documento.' },
+    { palavra: 'Aberto', significado: 'Aparece no lugar da data de fim enquanto a conversa não terminou.' }
   ],
   problemas: [
     {

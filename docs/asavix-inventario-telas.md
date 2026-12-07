@@ -101,7 +101,7 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/usuarios` | `src/app/contextos/administracao/usuarios/pages/usuarios-lista/usuarios-lista.component.ts` | Pendente |
 | `/vendas/por-forma-pagamento` | `src/app/contextos/vendas/pages/vendas-por-forma-pagamento/vendas-por-forma-pagamento.component.ts` | Pendente |
 | `/vendas/relatorio-produtos` | `src/app/contextos/vendas/pages/relatorio-vendas-produtos/relatorio-vendas-produtos.component.ts` | Pendente |
-| `/whatsapp/atendimentos` | `src/app/contextos/whatsapp/atendimentos/pages/atendimentos-dashboard/atendimentos-dashboard.component.ts` | Tela inteira pendente. Só o [botão Ajuda no cabeçalho](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-96) foi desenhado; opção e selo "Só arquivo" anotados no mesmo quadro |
+| `/whatsapp/atendimentos` | `src/app/contextos/whatsapp/atendimentos/pages/atendimentos-dashboard/atendimentos-dashboard.component.ts` | Tela inteira pendente. Só o [botão Ajuda no cabeçalho](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-96) foi desenhado; opção e selo "Só arquivo" anotados no mesmo quadro. Ajuste de layout de 2026-12-07 (filtro no padrão de Produtos, gráficos do dashboard, Início/Fim em uma coluna, selos curtos, lista no celular, listagem sem rolagem lateral) implementado sem desenho no Figma: reconciliar |
 
 ## Protótipo piloto: produtos
 

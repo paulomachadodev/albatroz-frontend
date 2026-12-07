@@ -50,6 +50,25 @@ const STATUS_CLASSES: Record<AtendimentoWhatsappStatus, string> = {
   'Encerrado': 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
 };
 
+const ROTULOS_STATUS: Record<AtendimentoWhatsappStatus, string> = {
+  'Ativo': 'Ativo',
+  'Aguardando': 'Aguardando',
+  'Com atendente': 'Atendente',
+  'Encerrado': 'Encerrado'
+};
+
+const COR_GRAFICO = '#1754cf';
+
+interface GraficoAtendimentos {
+  labels: string[];
+  datasets: DatasetGraficoBarras[];
+  detalhes: string[];
+}
+
+function mesmoGrafico(atual: GraficoAtendimentos, novo: GraficoAtendimentos): boolean {
+  return JSON.stringify(atual) === JSON.stringify(novo);
+}
+
 const REMETENTE_ROTULO_CLASSES: Record<string, string> = {
   'Cliente': 'bg-slate-300 text-slate-700 dark:bg-slate-600 dark:text-slate-200',
   'Albia': 'bg-amber-200 text-amber-800 dark:bg-amber-800/60 dark:text-amber-200',
@@ -66,6 +85,8 @@ const REMETENTE_BOLHA_CLASSES: Record<string, string> = {
 import { MascaraPipe } from '../../../../../shared/pipes/formatacao.pipes';
 import { BotaoAjudaComponent } from '../../../../../shared/components/botao-ajuda/botao-ajuda.component';
 
+import { DatasetGraficoBarras, GraficoBarrasComponent } from '../../../../../shared/components/grafico-barras/grafico-barras.component';
+
 @Component({
   selector: 'app-atendimentos-dashboard',
   standalone: true,
@@ -78,7 +99,8 @@ import { BotaoAjudaComponent } from '../../../../../shared/components/botao-ajud
     ListagemPaginadaComponent,
     DrawerComponent,
     ThOrdenavelComponent,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    GraficoBarrasComponent
   ],
   templateUrl: './atendimentos-dashboard.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
@@ -124,8 +146,15 @@ export class AtendimentosDashboardComponent implements OnInit {
 
   @ViewChild('fimMensagens') fimMensagens?: ElementRef<HTMLDivElement>;
 
-  maxMensal = computed(() => Math.max(1, ...this.mensal().map(m => m.totalAtendimentos)));
-  maxDiario = computed(() => Math.max(1, ...this.diario().map(d => d.totalAtendimentos)));
+  readonly rotulosStatus = ROTULOS_STATUS;
+
+  graficoMensal = computed(() => this.montarGrafico(
+    this.mensal().map(m => ({ rotulo: this.labelMes(m.mes), total: m.totalAtendimentos, semResposta: m.totalSemResposta }))
+  ), { equal: mesmoGrafico });
+
+  graficoDiario = computed(() => this.montarGrafico(
+    this.diario().map(d => ({ rotulo: String(d.dia), total: d.totalAtendimentos, semResposta: d.totalSemResposta }))
+  ), { equal: mesmoGrafico });
 
   listasAguardando = signal(0);
 
@@ -185,6 +214,11 @@ export class AtendimentosDashboardComponent implements OnInit {
     this.buscaDiaria = this.atendimentosService.porDia(this.anoDiario, this.mesDiario).subscribe({
       next: res => this.diario.set(res.dados ?? [])
     });
+  }
+
+  aoClicarBarraMensal(barra: { index: number }) {
+    const mes = this.mensal()[barra.index];
+    if (mes) this.aoClicarMesMensal(mes);
   }
 
   aoClicarMesMensal(m: AtendimentoWhatsappMensal) {
@@ -502,30 +536,24 @@ export class AtendimentosDashboardComponent implements OnInit {
     this.termoBuscaMensagem.set('');
   }
 
-  dicaMes(m: AtendimentoWhatsappMensal): string {
-    const base = `Ver dias de ${this.labelMes(m.mes)}/${m.ano}`;
-    return m.totalSemResposta > 0 ? `${base}. Sem resposta: ${m.totalSemResposta}` : base;
-  }
-
-  dicaDia(d: AtendimentoWhatsappDiario): string {
-    const base = `${d.dia}: ${d.totalAtendimentos}`;
-    return d.totalSemResposta > 0 ? `${base}. Sem resposta: ${d.totalSemResposta}` : base;
+  private montarGrafico(pontos: { rotulo: string; total: number; semResposta: number }[]): GraficoAtendimentos {
+    return {
+      labels: pontos.map(p => p.rotulo),
+      datasets: [{ label: 'Atendimentos', data: pontos.map(p => p.total), color: COR_GRAFICO }],
+      detalhes: pontos.map(p => p.semResposta > 0 ? `Sem resposta: ${p.semResposta}` : '')
+    };
   }
 
   labelMes(mes: number): string {
     return MESES[mes - 1] ?? String(mes);
   }
 
-  barraAltura(total: number): string {
-    return `${Math.max(4, (total / this.maxMensal()) * 100)}%`;
-  }
-
-  barraAlturaDia(total: number): string {
-    return `${Math.max(4, (total / this.maxDiario()) * 100)}%`;
-  }
-
   classeStatus(status: AtendimentoWhatsappStatus): string {
     return STATUS_CLASSES[status] ?? STATUS_CLASSES['Encerrado'];
+  }
+
+  rotuloStatus(status: AtendimentoWhatsappStatus): string {
+    return ROTULOS_STATUS[status] ?? status;
   }
 
   classeRotuloRemetente(quem: string): string {

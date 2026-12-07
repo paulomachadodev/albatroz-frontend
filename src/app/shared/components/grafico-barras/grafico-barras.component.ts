@@ -25,6 +25,9 @@ export class GraficoBarrasComponent {
   esconderLabelsEixo = input<boolean>(false);
   formatoValor = input<'numero' | 'reais'>('numero');
   altura = input<string>('192px');
+  somenteInteiros = input<boolean>(false);
+  detalhes = input<string[]>([]);
+  cliquePorColuna = input<boolean>(false);
 
   barraClicada = output<{ label: string; index: number }>();
 
@@ -33,7 +36,10 @@ export class GraficoBarrasComponent {
   }
 
   aoSelecionarDado(evento: { element?: { index: number } }): void {
-    const indice = evento.element?.index;
+    if (!this.cliquePorColuna()) this.emitirBarra(evento.element?.index);
+  }
+
+  private emitirBarra(indice: number | undefined): void {
     if (indice == null) return;
     const label = this.labels()[indice];
     if (label == null) return;
@@ -46,6 +52,16 @@ export class GraficoBarrasComponent {
       return `R$${Math.round(valor)}`;
     }
     return valor.toLocaleString('pt-BR');
+  }
+
+  private acoesDaColuna() {
+    return {
+      onClick: (_: unknown, elementos: { index: number }[]) => this.emitirBarra(elementos[0]?.index),
+      onHover: (evento: { native: Event | null }, elementos: unknown[]) => {
+        const tela = evento.native?.target as HTMLElement | undefined;
+        if (tela) tela.style.cursor = elementos.length ? 'pointer' : 'default';
+      }
+    };
   }
 
   chartData = computed(() => ({
@@ -69,7 +85,12 @@ export class GraficoBarrasComponent {
     const eixoCategoria = { stacked: this.stacked(), ticks: { color: corTexto, font: { size: 10 }, display: !this.esconderLabelsEixo() }, grid: { display: false } };
     const eixoValor = {
       stacked: this.stacked(),
-      ticks: { color: corTexto, font: { size: 10 }, callback: (valor: number) => this.formatar(valor) },
+      ticks: {
+        color: corTexto,
+        font: { size: 10 },
+        precision: this.somenteInteiros() ? 0 : undefined,
+        callback: (valor: number) => this.formatar(valor)
+      },
       grid: { color: corGrade }
     };
 
@@ -80,6 +101,7 @@ export class GraficoBarrasComponent {
       animation: { duration: 300 },
       interaction: { mode: 'index' as const, intersect: false },
       hover: { mode: 'index' as const, intersect: false },
+      ...(this.cliquePorColuna() ? this.acoesDaColuna() : {}),
       plugins: {
         legend: {
           display: mostrarLegenda,
@@ -88,7 +110,8 @@ export class GraficoBarrasComponent {
         tooltip: {
           callbacks: {
             label: (ctx: { dataset: { label?: string }; parsed: { x: number; y: number } }) =>
-              `${ctx.dataset.label ?? ''}: ${this.formatar(this.horizontal() ? ctx.parsed.x : ctx.parsed.y)}`
+              `${ctx.dataset.label ?? ''}: ${this.formatar(this.horizontal() ? ctx.parsed.x : ctx.parsed.y)}`,
+            afterBody: (itens: { dataIndex: number }[]) => this.detalhes()[itens[0]?.dataIndex] || []
           }
         }
       },

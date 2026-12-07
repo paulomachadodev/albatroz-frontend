@@ -1,7 +1,8 @@
-import { AfterViewInit, Component, ContentChild, ElementRef, TemplateRef, input, output, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ContentChild, ElementRef, OnDestroy, TemplateRef, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 
 const ALTURA_MAX_UMA_LINHA_PX = 100;
+const TRECHO_LONGO_SEM_ESPACO = /\S{21,}/;
 
 @Component({
   selector: 'app-listagem-paginada',
@@ -10,7 +11,7 @@ const ALTURA_MAX_UMA_LINHA_PX = 100;
   templateUrl: './listagem-paginada.component.html',
   host: { class: 'block' }
 })
-export class ListagemPaginadaComponent<T> implements AfterViewInit {
+export class ListagemPaginadaComponent<T> implements AfterViewInit, OnDestroy {
   itens = input.required<T[]>();
   identificarPor = input<((item: T) => unknown) | null>(null);
   carregando = input<boolean>(false);
@@ -31,6 +32,8 @@ export class ListagemPaginadaComponent<T> implements AfterViewInit {
   @ContentChild('linhaMobile', { read: TemplateRef }) linhaMobileTpl?: TemplateRef<unknown>;
 
   filtrosWrapper = viewChild<ElementRef<HTMLDivElement>>('filtrosWrapper');
+  corpoTabela = viewChild<ElementRef<HTMLTableSectionElement>>('corpoTabela');
+  private observadorDoCorpo?: MutationObserver;
   filtrosExpandidos = signal(false);
   filtrosCabemNumaLinha = signal(false);
   buscaEmFoco = signal(false);
@@ -38,6 +41,27 @@ export class ListagemPaginadaComponent<T> implements AfterViewInit {
   ngAfterViewInit() {
     const altura = this.filtrosWrapper()?.nativeElement.scrollHeight ?? 0;
     this.filtrosCabemNumaLinha.set(altura > 0 && altura <= ALTURA_MAX_UMA_LINHA_PX);
+    this.observarTextosLongos();
+  }
+
+  ngOnDestroy() {
+    this.observadorDoCorpo?.disconnect();
+  }
+
+  private observarTextosLongos() {
+    const corpo = this.corpoTabela()?.nativeElement;
+    if (!corpo) return;
+    this.observadorDoCorpo = new MutationObserver(() => this.marcarTextosLongos(corpo));
+    this.observadorDoCorpo.observe(corpo, { childList: true, characterData: true, subtree: true });
+    this.marcarTextosLongos(corpo);
+  }
+
+  private marcarTextosLongos(corpo: HTMLElement) {
+    corpo.querySelectorAll('.texto-longo').forEach(elemento => elemento.classList.remove('texto-longo'));
+    const textos = document.createTreeWalker(corpo, NodeFilter.SHOW_TEXT);
+    for (let texto = textos.nextNode(); texto; texto = textos.nextNode()) {
+      if (TRECHO_LONGO_SEM_ESPACO.test(texto.textContent ?? '')) texto.parentElement?.classList.add('texto-longo');
+    }
   }
 
   chaveDoItem(indice: number, item: T): unknown {

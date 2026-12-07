@@ -48,6 +48,41 @@ body {
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+.tabela-listagem th,
+.tabela-listagem td {
+  overflow-wrap: break-word;
+}
+
+.tabela-listagem .texto-longo {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1599px) {
+  .tabela-listagem th,
+  .tabela-listagem td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .tabela-listagem th:first-child,
+  .tabela-listagem td:first-child {
+    padding-left: 1rem;
+  }
+
+  .tabela-listagem th:last-child,
+  .tabela-listagem td:last-child {
+    padding-right: 1rem;
+  }
+}
+
+@media (max-width: 1359px) {
+  .tabela-listagem th,
+  .tabela-listagem td {
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+  }
+}
+
 /* Tipografia — títulos de tela sempre usam essa classe, nunca font-black solto */
 .text-page-title {
   @apply text-2xl font-semibold tracking-tight;

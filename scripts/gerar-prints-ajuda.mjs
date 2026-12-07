@@ -16,6 +16,7 @@ const ENDERECOS_DE_FONTES = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const AMPLIACAO = 1.5;
 const TELA_LARGA = { width: 2000, height: 950 };
 const TELA_ESTREITA = { width: 820, height: 950 };
+const TELA_DO_FILTRO = { width: 1100, height: 950 };
 
 const atendimento = (id, nome, telefone, extras = {}) => ({
   id,
@@ -257,6 +258,7 @@ async function capturarConversa(pagina) {
 }
 
 async function capturarDatas(pagina) {
+  await pagina.setViewportSize(TELA_DO_FILTRO);
   const de = pagina.locator('#atendimento-de').locator('..');
   const ate = pagina.locator('#atendimento-ate').locator('..');
   const filtrar = pagina.getByRole('button', { name: 'Filtrar', exact: true });
@@ -265,6 +267,7 @@ async function capturarDatas(pagina) {
   await fotografar(pagina, 'data-ate', { destaque: ate, numero: 2, enquadrar: [de, ate, filtrar, limpar], folga: 8 });
   await fotografar(pagina, 'filtrar', { destaque: filtrar, numero: 3, enquadrar: [de, ate, filtrar, limpar] });
   await fotografar(pagina, 'limpar', { destaque: limpar, numero: 4, enquadrar: [de, ate, filtrar, limpar] });
+  await pagina.setViewportSize(TELA_LARGA);
 }
 
 async function capturarSoArquivo(pagina) {
@@ -286,7 +289,9 @@ async function capturarSoArquivo(pagina) {
   const filtrar = pagina.getByRole('button', { name: 'Filtrar', exact: true });
   const limpar = pagina.getByRole('button', { name: 'Limpar', exact: true });
   const datas = [pagina.locator('#atendimento-de').locator('..'), pagina.locator('#atendimento-ate').locator('..')];
+  await pagina.setViewportSize(TELA_DO_FILTRO);
   await fotografar(pagina, 'filtrar-so-arquivo', { destaque: filtrar, numero: 2, enquadrar: [...datas, filtrar, limpar] });
+  await pagina.setViewportSize(TELA_LARGA);
   await filtrar.click();
   const linha = pagina.locator('tbody tr', { hasText: 'Carlos Amostra' });
   await linha.waitFor();

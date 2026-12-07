@@ -3,7 +3,8 @@ export type AtendimentoWhatsappStatus = 'Ativo' | 'Aguardando' | 'Com atendente'
 export enum SituacaoContagemAtendimento {
   Atendimento = 1,
   SemResposta = 2,
-  SemMensagemDoCliente = 3
+  SemMensagemDoCliente = 3,
+  SomenteArquivo = 4
 }
 
 export interface AtendimentoWhatsappResumo {

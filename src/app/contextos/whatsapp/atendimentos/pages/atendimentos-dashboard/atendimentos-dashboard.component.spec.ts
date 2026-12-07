@@ -11,6 +11,7 @@ import {
   INTERVALO_ATUALIZACAO_MS,
   TEMPO_LIMITE_ATUALIZACAO_MS
 } from './atendimentos-dashboard.component';
+import { SituacaoContagemAtendimento } from '../../models/atendimento-whatsapp.model';
 
 registerLocaleData(localePt);
 
@@ -73,6 +74,20 @@ describe('AtendimentosDashboardComponent: atualização automática', () => {
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
   });
+
+  it('marca o atendimento só com arquivo, oferece o filtro e leva à ajuda da tela', fakeAsync(() => {
+    abrir();
+    component.itens.set([{ ...component.itens()[0], situacaoContagem: SituacaoContagemAtendimento.SomenteArquivo }]);
+    fixture.detectChanges();
+
+    const opcoes = Array.from(fixture.nativeElement.querySelectorAll('#atendimento-contagem option')) as HTMLOptionElement[];
+    expect(opcoes.map(o => o.textContent?.trim())).toContain('Só arquivo (impressão)');
+    expect(linhas()[0].textContent).toContain('Só arquivo');
+    expect(component.filtro.contagem).toBe(SituacaoContagemAtendimento.Atendimento);
+    const ajuda = fixture.nativeElement.querySelector('app-botao-ajuda a') as HTMLAnchorElement;
+    expect(ajuda.getAttribute('href')).toBe('/central-ajuda/atendimentos-whatsapp');
+    fixture.destroy();
+  }));
 
   it('atualiza lista, contador e gráficos a cada 30 segundos, em silêncio e sem recriar linhas', fakeAsync(() => {
     abrir();

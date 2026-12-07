@@ -1,0 +1,89 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  @if (artigo(); as artigo) {
+    <div #conteudo class="w-full space-y-8 pb-20 md:pb-0">
+
+      <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Ajuda',rota:'/central-ajuda'},{label:artigo.titulo}]"></app-breadcrumb>
+
+      <app-page-header [titulo]="artigo.titulo">
+        <a acoes [routerLink]="artigo.tela.rota" class="btn-primary">{{ artigo.tela.rotuloDoBotao }}</a>
+      </app-page-header>
+
+      <section class="card p-6 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Para que serve</h2>
+        <p class="text-base text-slate-700 dark:text-slate-200">{{ artigo.paraQueServe }}</p>
+        <ul class="list-disc pl-5 space-y-2 text-base text-slate-600 dark:text-slate-300">
+          @for (frase of artigo.bomSaber; track frase) {
+            <li>{{ frase }}</li>
+          }
+        </ul>
+      </section>
+
+      <nav aria-label="O que você quer fazer?" class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">O que você quer fazer?</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          @for (secao of artigo.secoes; track secao.id) {
+            <li>
+              <button type="button" (click)="irPara(secao.id)" class="btn-ghost w-full h-full !justify-start text-left">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_downward</span>
+                {{ secao.titulo }}
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      @for (secao of artigo.secoes; track secao.id) {
+        <section [id]="'secao-' + secao.id" tabindex="-1" class="space-y-4 outline-none">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">{{ secao.titulo }}</h2>
+          @if (secao.explicacao) {
+            <p class="text-base text-slate-700 dark:text-slate-200">{{ secao.explicacao }}</p>
+          }
+          <ol class="space-y-4">
+            @for (passo of secao.passos; track passo.texto; let indice = $index) {
+              <li class="card p-5 flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-8">
+                <div class="flex gap-3 lg:w-2/5">
+                  <span class="size-9 shrink-0 flex items-center justify-center rounded-full bg-primary text-white text-base font-bold" aria-hidden="true">{{ indice + 1 }}</span>
+                  <div class="min-w-0 space-y-2">
+                    <p class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ passo.texto }}</p>
+                    @if (passo.detalhe) {
+                      <p class="text-base text-slate-600 dark:text-slate-300">{{ passo.detalhe }}</p>
+                    }
+                  </div>
+                </div>
+                <img [src]="passo.print.arquivo" [alt]="passo.descricaoDaImagem"
+                     [attr.width]="passo.print.largura" [attr.height]="passo.print.altura"
+                     loading="lazy" decoding="async"
+                     class="max-w-full h-auto min-w-0 self-start rounded-lg border border-slate-300 dark:border-slate-700" />
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      <section class="card p-6 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">O que querem dizer as palavras da lista</h2>
+        <dl class="space-y-3">
+          @for (item of artigo.palavras; track item.palavra) {
+            <div class="flex flex-col sm:flex-row sm:gap-4">
+              <dt class="text-base font-bold text-slate-900 dark:text-slate-100 sm:w-60 shrink-0">{{ item.palavra }}</dt>
+              <dd class="text-base text-slate-600 dark:text-slate-300">{{ item.significado }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">Deu errado?</h2>
+        <ul class="space-y-3">
+          @for (problema of artigo.problemas; track problema.situacao) {
+            <li class="rounded-xl border border-amber-300 bg-amber-50 p-5 space-y-1 dark:border-amber-700 dark:bg-amber-900/30">
+              <p class="text-base font-bold text-amber-900 dark:text-amber-100">{{ problema.situacao }}</p>
+              <p class="text-base text-slate-700 dark:text-slate-200">{{ problema.oQueFazer }}</p>
+            </li>
+          }
+        </ul>
+      </section>
+
+    </div>
+  }
+</div>

@@ -169,6 +169,11 @@ export const routes: Routes = [
           import('./contextos/administracao/configuracoes/configuracoes.routes').then(m => m.CONFIGURACOES_ROUTES)
       },
       {
+        path: 'central-ajuda',
+        loadChildren: () =>
+          import('./contextos/ajuda/ajuda.routes').then(m => m.AJUDA_ROUTES)
+      },
+      {
         path: 'meu-perfil',
         loadChildren: () =>
           import('./contextos/administracao/meu-perfil/meu-perfil.routes').then(m => m.MEU_PERFIL_ROUTES)

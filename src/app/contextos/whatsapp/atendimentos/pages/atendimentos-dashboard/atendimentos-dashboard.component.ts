@@ -64,11 +64,12 @@ const REMETENTE_BOLHA_CLASSES: Record<string, string> = {
   'Sistema': 'bg-slate-100 text-slate-500 dark:bg-slate-800/60 dark:text-slate-400'
 };
 import { MascaraPipe } from '../../../../../shared/pipes/formatacao.pipes';
+import { BotaoAjudaComponent } from '../../../../../shared/components/botao-ajuda/botao-ajuda.component';
 
 @Component({
   selector: 'app-atendimentos-dashboard',
   standalone: true,
-  imports: [MascaraPipe, BtnIconeComponent, 
+  imports: [MascaraPipe, BtnIconeComponent, BotaoAjudaComponent,
     CommonModule,
     FormsModule,
     ModalComponent,

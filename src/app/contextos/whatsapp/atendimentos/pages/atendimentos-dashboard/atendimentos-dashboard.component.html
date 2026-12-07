@@ -4,11 +4,14 @@
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'WhatsApp'},{label:'Atendimentos'}]"></app-breadcrumb>
 
     <app-page-header titulo="Atendimentos WhatsApp" subtitulo="Volume de atendimento da Albia e vínculo com clientes cadastrados.">
-      <button acoes (click)="processarVinculoAutomatico()" [disabled]="processandoVinculo()"
-              class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all disabled:opacity-50">
-        <span class="material-symbols-outlined text-sm">sync</span>
-        {{ processandoVinculo() ? 'Processando...' : 'Vincular automaticamente' }}
-      </button>
+      <div acoes class="flex flex-wrap items-center gap-2">
+        <app-botao-ajuda artigo="atendimentos-whatsapp"></app-botao-ajuda>
+        <button (click)="processarVinculoAutomatico()" [disabled]="processandoVinculo()"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all disabled:opacity-50">
+          <span class="material-symbols-outlined text-sm">sync</span>
+          {{ processandoVinculo() ? 'Processando...' : 'Vincular automaticamente' }}
+        </button>
+      </div>
     </app-page-header>
 
     @if (listasAguardando() > 0) {
@@ -138,6 +141,7 @@
           <select id="atendimento-contagem" [(ngModel)]="filtro.contagem"
                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
             <option [ngValue]="situacaoContagem.Atendimento">Atendimentos</option>
+            <option [ngValue]="situacaoContagem.SomenteArquivo">Só arquivo (impressão)</option>
             <option [ngValue]="situacaoContagem.SemResposta">Sem resposta</option>
             <option [ngValue]="situacaoContagem.SemMensagemDoCliente">Sem mensagem do cliente</option>
             <option [ngValue]="undefined">Todos</option>
@@ -198,6 +202,8 @@
               <span class="block w-fit mt-1 px-2 py-0.5 rounded-full font-sans text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">Sem resposta</span>
             } @else if (item.situacaoContagem === situacaoContagem.SemMensagemDoCliente) {
               <span class="block w-fit mt-1 px-2 py-0.5 rounded-full font-sans text-xs font-bold bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Sem mensagem do cliente</span>
+            } @else if (item.situacaoContagem === situacaoContagem.SomenteArquivo) {
+              <span class="block w-fit mt-1 px-2 py-0.5 rounded-full font-sans text-xs font-bold bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Só arquivo</span>
             }
           </td>
           <td class="px-6 py-4">
@@ -249,10 +255,8 @@
 
   </div>
 
-  <app-modal [aberto]="!!vinculandoWhatsappId()" titulo="Vincular contato" [subtitulo]="vinculandoWhatsappId() ?? ''" tamanho="sm" (fechar)="fecharVinculoManual()">
+  <app-modal [aberto]="!!vinculandoWhatsappId()" titulo="Vincular contato" [subtitulo]="vinculandoWhatsappId() | mascara:'telefone'" tamanho="sm" (fechar)="fecharVinculoManual()">
       <div class="space-y-4">
-        <h3 class="font-bold text-slate-900 dark:text-slate-100 mb-1">Vincular contato</h3>
-        <p class="text-xs text-slate-400 mb-4">{{ vinculandoWhatsappId() | mascara:'telefone' }}</p>
         <label class="text-xs font-semibold text-slate-500">Cliente cadastrado</label>
         <div class="relative">
           <input type="text" [ngModel]="termoContato" (ngModelChange)="aoDigitarContato($event)"

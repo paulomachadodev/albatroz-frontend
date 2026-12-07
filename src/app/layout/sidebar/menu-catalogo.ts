@@ -67,6 +67,7 @@ export const MENU_CATALOGO: ItemMenu[] = [
     { id: 'marketing-calendario', label: 'Calendário', rota: '/marketing/calendario', permissao: 'marketing_calendario:ler' }
   ] },
   { id: 'albia', label: 'Albia IA', icone: 'auto_awesome', rota: '/albia', permissao: 'albia:ler' },
+  { id: 'ajuda', label: 'Ajuda', icone: 'help', rota: '/central-ajuda' },
   { id: 'configuracoes', label: 'Configurações', icone: 'settings', rota: '/configuracoes', filhos: CONFIGURACOES_GRUPOS.map(grupo => ({
     id: `configuracoes-${grupo.id}`, label: grupo.titulo, filhos: grupo.destinos.map(destino => ({
       id: `configuracoes-${destino.id}`, label: destino.titulo, rota: destino.rota, permissao: destino.permissao, apenasComTiny: destino.apenasComTiny

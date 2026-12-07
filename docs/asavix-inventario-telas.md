@@ -7,6 +7,8 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | Rota | Componente | Figma |
 |---|---|---|
 | `/` | `src/app/contextos/landing/pages/landing/landing.component.ts` | Pendente |
+| `/central-ajuda` | `src/app/contextos/ajuda/pages/ajuda-lista/ajuda-lista.component.ts` | [Proposta](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-38) |
+| `/central-ajuda/:slug` | `src/app/contextos/ajuda/pages/ajuda-artigo/ajuda-artigo.component.ts` | [Desktop](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-48) e [celular](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-82) |
 | `/albia` | `src/app/contextos/albia/pages/chat/chat.component.ts` | Pendente |
 | `/ativar-conta` | `src/app/contextos/autenticacao/redefinir-senha/redefinir-senha.component.ts` | Pendente |
 | `/balanco` | `src/app/contextos/balanco/pages/balanco-dashboard/balanco-dashboard.component.ts` | Pendente |
@@ -99,11 +101,15 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/usuarios` | `src/app/contextos/administracao/usuarios/pages/usuarios-lista/usuarios-lista.component.ts` | Pendente |
 | `/vendas/por-forma-pagamento` | `src/app/contextos/vendas/pages/vendas-por-forma-pagamento/vendas-por-forma-pagamento.component.ts` | Pendente |
 | `/vendas/relatorio-produtos` | `src/app/contextos/vendas/pages/relatorio-vendas-produtos/relatorio-vendas-produtos.component.ts` | Pendente |
-| `/whatsapp/atendimentos` | `src/app/contextos/whatsapp/atendimentos/pages/atendimentos-dashboard/atendimentos-dashboard.component.ts` | Pendente |
+| `/whatsapp/atendimentos` | `src/app/contextos/whatsapp/atendimentos/pages/atendimentos-dashboard/atendimentos-dashboard.component.ts` | Tela inteira pendente. Só o [botão Ajuda no cabeçalho](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-96) foi desenhado; opção e selo "Só arquivo" anotados no mesmo quadro |
 
 ## Protótipo piloto: produtos
 
 Página `/produtos` prototipada em desktop (1440 × 1000), tablet (820 × 1000) e celular (390 × 844). Inclui marca vetorial Asavix, espaço da empresa, foto ilustrativa no perfil, fotos de catálogo, busca e filtros, seleção, ações em massa, remoção de fotos por linha e leitor de código de barras no mobile. Produtos, workspace e avatar são demonstrativos; substituir o avatar pela foto real do cliente antes de usar como referência final. Próximos passos: desenhar estados vazio/carregando/erro, detalhe do produto e revisar interações antes de implementar.
+
+## Piloto: Ajuda
+
+Proposta em 2026-12-07 para lista com busca, artigo passo a passo (desktop e celular), botão Ajuda no cabeçalho da tela e [estados](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-101). Os quadros ficam abaixo do protótipo de produtos, na página 02, porque o plano atual do Figma permite só 3 páginas.
 
 ## Cobertura pendente
 

@@ -32,6 +32,11 @@ describe('Navegação autorizada', () => {
     expect(paginas.some(p => p.item.rota === '/balanco')).toBeTrue();
   });
 
+  it('mostra a Ajuda a qualquer usuário logado', () => {
+    const paginas = listarPaginas(filtrarMenu(MENU_CATALOGO, () => false, false, false));
+    expect(paginas.some(p => p.item.rota === '/central-ajuda')).toBeTrue();
+  });
+
   it('não usa os recursos genéricos extintos', () => {
     const permissoes = listarPaginas(MENU_CATALOGO).map(p => p.item.permissao ?? '');
     expect(permissoes.filter(chave => /^(cadastros|compras|financeiro|estoque):/.test(chave))).toEqual([]);

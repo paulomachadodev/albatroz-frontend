@@ -32,6 +32,7 @@ Decidida pelo usuário em 2026-11-18, depois de dois erros seguidos na tela Estr
 | Valor ou documento só para mostrar | pipes `moeda` e `mascara` (`shared/pipes/formatacao.pipes.ts`) |
 | Validar CPF, CNPJ, CEP | `cpfValidator`, `cnpjValidator`, `cpfCnpjValidator`, `cepValidator` (`shared/utils/validadores-documento.ts`) |
 | Texto de ajuda de campo | `app-ajuda-campo`, `app-campo-hint` |
+| Botão "Ajuda" que abre o artigo da tela | `app-botao-ajuda` com `artigo="..."`; artigos em `contextos/ajuda/artigos/`, imagens com `npm run ajuda:prints` |
 | Dias da semana (chips D S T Q Q S S, máscara de bits, atalhos) | `app-seletor-dias-semana`; regras em `shared/utils/horario-acesso.util.ts` |
 | Lista de faixas de horário (dias, início, fim, 2 por dia) | `app-editor-faixas-horario` (`somenteLeitura` para só mostrar, `semDias` para só horas) |
 | Datas com horário especial ou fechado (dias especiais, liberações pontuais) | `app-excecoes-horario` (`compacto` no drawer) |

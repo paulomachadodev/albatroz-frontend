@@ -1,6 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, OnDestroy, computed, signal } from '@angular/core';
 
+import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { timeout } from 'rxjs';
 import { ProdutosService } from '../../services/produtos.service';
 import { ProdutoImportarImagensCorrespondido, ProdutoImportarImagensResposta } from '../../dtos/produto-resposta.dto';
@@ -13,21 +15,36 @@ import { ToggleComponent } from '../../../../shared/components/toggle/toggle.com
 import { DrawerComponent } from '../../../../shared/components/drawer/drawer.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../shared/components/btn-icone/btn-icone.component';
+import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { MiniaturasLocais } from './miniaturas-locais';
+import { dividirEmLotes } from './lotes-envio';
+
+interface FotoDoLote {
+  nomeArquivo: string;
+  produto: string;
+}
 
 interface ResumoImportacao {
   sucesso: number;
   ignoradas: ProdutoImportarImagensCorrespondido[];
   semCorrespondencia: string[];
+  naoConfirmadas: FotoDoLote[];
+}
+
+interface FalhaDeLote {
+  loteComFalha: File[];
+  naoEnviados: File[];
+  parcial: ProdutoImportarImagensResposta;
 }
 
 @Component({
   selector: 'app-produtos-importar-imagens',
   standalone: true,
-  imports: [BtnIconeComponent, PageHeaderComponent, ListagemPaginadaComponent, OverlayProgressoComponent, ToggleComponent, DrawerComponent, BreadcrumbComponent],
+  imports: [BtnIconeComponent, PageHeaderComponent, ListagemPaginadaComponent, OverlayProgressoComponent, ToggleComponent, DrawerComponent, BreadcrumbComponent, ModalComponent, NgTemplateOutlet],
   templateUrl: './produtos-importar-imagens.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
-export class ProdutosImportarImagensComponent {
+export class ProdutosImportarImagensComponent implements OnDestroy {
   modo = signal<'codigo_produto' | 'codigo_fornecedor'>('codigo_fornecedor');
   pularSeJaTemImagem = signal(true);
 
@@ -40,6 +57,13 @@ export class ProdutosImportarImagensComponent {
   resumoImportacao = signal<ResumoImportacao | null>(null);
   drawerIgnoradasAberto = signal(false);
   drawerSemCorrespondenciaAberto = signal(false);
+  drawerNaoConfirmadasAberto = signal(false);
+
+  readonly miniaturas = new MiniaturasLocais();
+  fotoAmpliada = signal<FotoDoLote | null>(null);
+  private fotosComFalha = new Set<string>();
+
+  readonly identificarPorArquivo = (item: ProdutoImportarImagensCorrespondido) => item.nomeArquivo;
 
   paginaAtual = signal(1);
   tamanhoPagina = signal(10);
@@ -61,6 +85,22 @@ export class ProdutosImportarImagensComponent {
     private confirm: ConfirmService,
     private router: Router
   ) {}
+
+  ngOnDestroy() {
+    this.miniaturas.liberar();
+  }
+
+  enderecoMiniatura(nomeArquivo: string): string | null {
+    return this.fotosComFalha.has(nomeArquivo) ? null : this.miniaturas.endereco(nomeArquivo);
+  }
+
+  aoFalharMiniatura(nomeArquivo: string) {
+    this.fotosComFalha.add(nomeArquivo);
+  }
+
+  ampliarFoto(nomeArquivo: string, produto = '') {
+    this.fotoAmpliada.set({ nomeArquivo, produto });
+  }
 
   voltar() {
     this.router.navigate(['/produtos']);
@@ -182,6 +222,9 @@ export class ProdutosImportarImagensComponent {
     }
 
     const semDuplicata = this.removerNomesDuplicados(imagens);
+    this.miniaturas.definir(semDuplicata);
+    this.fotosComFalha.clear();
+    this.fotoAmpliada.set(null);
     this.arquivos.set(semDuplicata);
     this.resultadoPreview.set(null);
     this.resumoImportacao.set(null);
@@ -190,6 +233,12 @@ export class ProdutosImportarImagensComponent {
   }
 
   limpar() {
+    this.miniaturas.manterSomente(this.nomesNoResumo(this.resumoImportacao()));
+    this.limparSelecao();
+  }
+
+  private limparSelecao() {
+    this.fotoAmpliada.set(null);
     this.arquivos.set([]);
     this.resultadoPreview.set(null);
     this.paginaAtual.set(1);
@@ -203,6 +252,7 @@ export class ProdutosImportarImagensComponent {
     );
     if (!confirmado) return;
 
+    this.miniaturas.remover(item.nomeArquivo);
     this.arquivos.set(this.arquivos().filter(a => a.name !== item.nomeArquivo));
     if (this.arquivos().length === 0) {
       this.limpar();
@@ -228,6 +278,11 @@ export class ProdutosImportarImagensComponent {
     this.drawerSemCorrespondenciaAberto.set(true);
   }
 
+  abrirDrawerNaoConfirmadas() {
+    if ((this.resumoImportacao()?.naoConfirmadas.length ?? 0) === 0) return;
+    this.drawerNaoConfirmadasAberto.set(true);
+  }
+
   aoMudarPagina(pagina: number) {
     this.paginaAtual.set(pagina);
   }
@@ -237,41 +292,20 @@ export class ProdutosImportarImagensComponent {
     this.paginaAtual.set(1);
   }
 
-  private static readonly TAMANHO_MAXIMO_LOTE_BYTES = 40 * 1024 * 1024;
-  private static readonly MAXIMO_ARQUIVOS_POR_LOTE = 15;
-  private static readonly TIMEOUT_LOTE_MS = 90_000;
-  private static readonly MAXIMO_TENTATIVAS_POR_LOTE = 3;
-
-  private dividirEmLotes(arquivos: File[]): File[][] {
-    const lotes: File[][] = [];
-    let loteAtual: File[] = [];
-    let tamanhoAtual = 0;
-
-    for (const arquivo of arquivos) {
-      const estourouLimite = loteAtual.length > 0 && (
-        tamanhoAtual + arquivo.size > ProdutosImportarImagensComponent.TAMANHO_MAXIMO_LOTE_BYTES ||
-        loteAtual.length >= ProdutosImportarImagensComponent.MAXIMO_ARQUIVOS_POR_LOTE
-      );
-      if (estourouLimite) {
-        lotes.push(loteAtual);
-        loteAtual = [];
-        tamanhoAtual = 0;
-      }
-      loteAtual.push(arquivo);
-      tamanhoAtual += arquivo.size;
-    }
-    if (loteAtual.length > 0) lotes.push(loteAtual);
-    return lotes;
-  }
+  private static readonly TIMEOUT_PREVIA_MS = 90_000;
+  private static readonly TIMEOUT_CONFIRMACAO_MS = 180_000;
+  private static readonly MAXIMO_TENTATIVAS_PREVIA = 3;
 
   private processandoLote = signal<{ atual: number; total: number } | null>(null);
   readonly progressoLotes = this.processandoLote.asReadonly();
 
   private execucaoLoteAtual = 0;
 
-  private executarEmLotes(confirmar: boolean, aoConcluir: (res: ProdutoImportarImagensResposta) => void, aoErro: (err: unknown) => void) {
+  private executarEmLotes(confirmar: boolean, aoConcluir: (res: ProdutoImportarImagensResposta) => void, aoErro: (err: unknown, falha: FalhaDeLote) => void) {
     const idExecucao = ++this.execucaoLoteAtual;
-    const lotes = this.dividirEmLotes(this.arquivos());
+    const produtoPorArquivo = new Map((this.resultadoPreview()?.correspondidos ?? []).map(i => [i.nomeArquivo, i.idProduto]));
+    const lotes = dividirEmLotes(this.arquivos(), produtoPorArquivo);
+    const limiteDeEspera = confirmar ? ProdutosImportarImagensComponent.TIMEOUT_CONFIRMACAO_MS : ProdutosImportarImagensComponent.TIMEOUT_PREVIA_MS;
     const acumulado: ProdutoImportarImagensResposta = { confirmado: confirmar, correspondidos: [], semCorrespondencia: [] };
 
     const proximo = (indice: number, tentativa = 1) => {
@@ -285,7 +319,7 @@ export class ProdutosImportarImagensComponent {
 
       this.processandoLote.set({ atual: indice + 1, total: lotes.length });
       this.produtosService.importarImagensLote(lotes[indice], confirmar, this.modo(), this.pularSeJaTemImagem())
-        .pipe(timeout(ProdutosImportarImagensComponent.TIMEOUT_LOTE_MS))
+        .pipe(timeout(limiteDeEspera))
         .subscribe({
           next: res => {
             if (idExecucao !== this.execucaoLoteAtual) return;
@@ -297,19 +331,19 @@ export class ProdutosImportarImagensComponent {
               proximo(indice + 1);
             } catch (ex) {
               this.processandoLote.set(null);
-              aoErro(ex);
+              aoErro(ex, { loteComFalha: [], naoEnviados: [], parcial: acumulado });
             }
           },
           error: err => {
             if (idExecucao !== this.execucaoLoteAtual) return;
-            const podeTentarDeNovo = (err?.status === 0 || err?.name === 'TimeoutError')
-              && tentativa < ProdutosImportarImagensComponent.MAXIMO_TENTATIVAS_POR_LOTE;
+            const podeTentarDeNovo = !confirmar && (err?.status === 0 || err?.name === 'TimeoutError')
+              && tentativa < ProdutosImportarImagensComponent.MAXIMO_TENTATIVAS_PREVIA;
             if (podeTentarDeNovo) {
               proximo(indice, tentativa + 1);
               return;
             }
             this.processandoLote.set(null);
-            aoErro(err);
+            aoErro(err, { loteComFalha: lotes[indice], naoEnviados: lotes.slice(indice + 1).flat(), parcial: acumulado });
           }
         });
     };
@@ -335,16 +369,71 @@ export class ProdutosImportarImagensComponent {
     this.executarEmLotes(
       true,
       res => {
-        this.confirmandoImportacao.set(false);
-        this.resumoImportacao.set({
-          sucesso: res.correspondidos.filter(i => !i.erro).length,
-          ignoradas: res.correspondidos.filter(i => !!i.erro),
-          semCorrespondencia: res.semCorrespondencia
-        });
+        this.registrarImportacao(res, [], []);
         this.toast.sucesso('Importado com sucesso!');
-        this.limpar();
       },
-      err => { this.confirmandoImportacao.set(false); this.toast.erroServidor(err, 'Não foi possível confirmar a importação.'); }
+      (err, falha) => this.tratarFalhaNaConfirmacao(err, falha)
     );
+  }
+
+  private tratarFalhaNaConfirmacao(err: unknown, { loteComFalha, naoEnviados, parcial }: FalhaDeLote) {
+    const recusadoSemGravar = err instanceof HttpErrorResponse && err.status >= 400 && err.status < 500;
+    if (!recusadoSemGravar) {
+      this.registrarImportacao(parcial, this.identificarFotos(loteComFalha), naoEnviados);
+      this.toast.aviso('Importação interrompida', 'Confira as fotos no cadastro antes de reenviar.');
+      return;
+    }
+
+    this.confirmandoImportacao.set(false);
+    if (parcial.correspondidos.length + parcial.semCorrespondencia.length > 0) {
+      this.registrarImportacao(parcial, [], [...loteComFalha, ...naoEnviados]);
+    }
+    this.toast.erroServidor(err, 'Não foi possível confirmar a importação.');
+  }
+
+  private identificarFotos(arquivos: File[]): FotoDoLote[] {
+    const correspondidos = new Map((this.resultadoPreview()?.correspondidos ?? []).map(i => [i.nomeArquivo, i]));
+    return arquivos.map(({ name }) => {
+      const item = correspondidos.get(name);
+      return { nomeArquivo: name, produto: item ? `${item.codigoProduto} · ${item.nomeProduto}` : '' };
+    });
+  }
+
+  private registrarImportacao(res: ProdutoImportarImagensResposta, naoConfirmadas: FotoDoLote[], pendentes: File[]) {
+    this.confirmandoImportacao.set(false);
+
+    const anterior = this.resumoImportacao();
+    const resumo: ResumoImportacao = {
+      sucesso: (anterior?.sucesso ?? 0) + res.correspondidos.filter(i => !i.erro).length,
+      ignoradas: [...(anterior?.ignoradas ?? []), ...res.correspondidos.filter(i => !!i.erro)],
+      semCorrespondencia: [...(anterior?.semCorrespondencia ?? []), ...res.semCorrespondencia],
+      naoConfirmadas: [...(anterior?.naoConfirmadas ?? []), ...naoConfirmadas]
+    };
+    const nomesPendentes = new Set(pendentes.map(a => a.name));
+
+    this.resumoImportacao.set(resumo);
+    this.miniaturas.manterSomente([...this.nomesNoResumo(resumo), ...nomesPendentes]);
+
+    if (pendentes.length === 0) {
+      this.limparSelecao();
+      return;
+    }
+
+    this.arquivos.set(pendentes);
+    this.paginaAtual.set(1);
+    this.resultadoPreview.update(previa => previa && {
+      ...previa,
+      correspondidos: previa.correspondidos.filter(i => nomesPendentes.has(i.nomeArquivo)),
+      semCorrespondencia: previa.semCorrespondencia.filter(nome => nomesPendentes.has(nome))
+    });
+  }
+
+  private nomesNoResumo(resumo: ResumoImportacao | null): string[] {
+    if (!resumo) return [];
+    return [
+      ...resumo.ignoradas.map(i => i.nomeArquivo),
+      ...resumo.semCorrespondencia,
+      ...resumo.naoConfirmadas.map(i => i.nomeArquivo)
+    ];
   }
 }

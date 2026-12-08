@@ -48,9 +48,9 @@
       <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Arraste as imagens aqui ou</p>
       <label class="mt-2 inline-block px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 cursor-pointer transition-all">
         Selecionar arquivos
-        <input type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.heic,image/*" multiple class="hidden" (change)="aoSelecionarArquivos($event)"/>
+        <input type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.gif" multiple class="hidden" (change)="aoSelecionarArquivos($event)"/>
       </label>
-      <p class="mt-2 text-xs text-slate-400">Formatos aceitos: JPG, PNG, WebP, BMP, TIFF, HEIC — mínimo 800px após o recorte.</p>
+      <p class="mt-2 text-xs text-slate-400">Formatos aceitos: JPG, PNG, WebP, BMP e GIF. Mínimo de 550 px após o recorte.</p>
       @if (arquivos().length > 0) {
         <p class="mt-3 text-xs text-slate-400">{{ arquivos().length }} arquivo(s) selecionado(s)</p>
       }
@@ -60,6 +60,7 @@
       <div class="space-y-4">
         <app-listagem-paginada
           [itens]="correspondidosPagina()"
+          [identificarPor]="identificarPorArquivo"
           [totalRegistros]="resultadoPreview()!.correspondidos.length"
           [paginaAtual]="paginaAtual()"
           [totalPaginas]="totalPaginas()"
@@ -76,9 +77,9 @@
 
           <ng-template #cabecalho>
             <tr>
+              <th class="px-6 py-4">Foto</th>
               <th class="px-6 py-4">Arquivo</th>
               <th class="px-6 py-4">Produto</th>
-              <th class="px-6 py-4 text-center">Índice</th>
               <th class="px-6 py-4">Status</th>
               <th class="px-6 py-4 text-right">Ações</th>
             </tr>
@@ -86,12 +87,17 @@
 
           <ng-template #linha let-item>
             <tr>
-              <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{{ item.nomeArquivo }}</td>
+              <td class="px-6 py-4">
+                <ng-container [ngTemplateOutlet]="miniatura" [ngTemplateOutletContext]="{ nome: item.nomeArquivo, produto: item.codigoProduto + ' · ' + item.nomeProduto }"></ng-container>
+              </td>
+              <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+                <p>{{ item.nomeArquivo }}</p>
+                <p class="text-xs text-slate-400">Índice {{ item.indice }}</p>
+              </td>
               <td class="px-6 py-4 text-sm">
                 <p class="font-bold text-slate-900 dark:text-slate-100">{{ item.nomeProduto }}</p>
                 <p class="text-xs text-slate-400">{{ item.codigoProduto }}</p>
               </td>
-              <td class="px-6 py-4 text-center text-sm">{{ item.indice }}</td>
               <td class="px-6 py-4 text-sm">
                 @if (item.erro) {
                   <span class="text-red-600">{{ item.erro }}</span>
@@ -124,13 +130,33 @@
     @if (resumoImportacao(); as resumo) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-emerald-500">check_circle</span>
+          @if (resumo.naoConfirmadas.length > 0) {
+            <span class="material-symbols-outlined text-amber-500">warning</span>
+          } @else {
+            <span class="material-symbols-outlined text-emerald-500">check_circle</span>
+          }
           <p class="text-sm font-bold text-slate-900 dark:text-slate-100">
             {{ resumo.sucesso }} imagem(ns) importada(s) com sucesso.
           </p>
         </div>
 
+        @if (resumo.naoConfirmadas.length > 0) {
+          <p role="alert" class="text-sm text-amber-800 dark:text-amber-300">
+            O servidor não respondeu. Parte das fotos a conferir pode ter sido gravada: veja no cadastro antes de reenviar.
+          </p>
+        }
+        @if (arquivos().length > 0) {
+          <p class="text-sm text-slate-500 dark:text-slate-400">{{ arquivos().length }} foto(s) ainda não enviada(s) continuam na lista.</p>
+        }
+
         <div class="flex gap-3 flex-wrap">
+          @if (resumo.naoConfirmadas.length > 0) {
+            <button (click)="abrirDrawerNaoConfirmadas()"
+                    class="px-4 py-3 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-left hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-all">
+              <p class="text-lg font-bold text-amber-700 dark:text-amber-400">{{ resumo.naoConfirmadas.length }}</p>
+              <p class="text-xs text-amber-700 dark:text-amber-400">A conferir</p>
+            </button>
+          }
           @if (resumo.ignoradas.length > 0) {
             <button (click)="abrirDrawerIgnoradas()"
                     class="px-4 py-3 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/20 text-left hover:bg-red-100 dark:hover:bg-red-900/30 transition-all">
@@ -149,7 +175,8 @@
 
         <div class="flex gap-2 pt-2">
           <button (click)="voltar()"
-                  class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all">
+                  class="px-5 py-2.5 rounded-lg font-bold text-sm transition-all"
+                  [class]="arquivos().length > 0 ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' : 'bg-primary text-white hover:bg-primary/90'">
             Voltar pra Produtos
           </button>
         </div>
@@ -160,20 +187,69 @@
 </div>
 
 <app-drawer [aberto]="drawerIgnoradasAberto()" titulo="Imagens ignoradas" (fechar)="drawerIgnoradasAberto.set(false)">
-  <ul class="text-sm text-slate-500 dark:text-slate-400 list-disc list-inside space-y-1">
-    @for (item of resumoImportacao()?.ignoradas ?? []; track item.nomeArquivo) {
-      <li>{{ item.nomeArquivo }} — {{ item.erro }}</li>
-    }
-  </ul>
+  @if (drawerIgnoradasAberto()) {
+    <ul class="text-sm text-slate-500 dark:text-slate-400 space-y-3">
+      @for (item of resumoImportacao()?.ignoradas ?? []; track item.nomeArquivo) {
+        <li class="flex items-center gap-3">
+          <ng-container [ngTemplateOutlet]="miniatura" [ngTemplateOutletContext]="{ nome: item.nomeArquivo, produto: item.codigoProduto + ' · ' + item.nomeProduto }"></ng-container>
+          <span class="min-w-0 break-words">{{ item.nomeArquivo }} — {{ item.erro }}</span>
+        </li>
+      }
+    </ul>
+  }
 </app-drawer>
 
 <app-drawer [aberto]="drawerSemCorrespondenciaAberto()" titulo="Sem correspondência" (fechar)="drawerSemCorrespondenciaAberto.set(false)">
-  <ul class="text-sm text-slate-500 dark:text-slate-400 list-disc list-inside space-y-1">
-    @for (nome of resumoImportacao()?.semCorrespondencia ?? []; track nome) {
-      <li>{{ nome }}</li>
-    }
-  </ul>
+  @if (drawerSemCorrespondenciaAberto()) {
+    <ul class="text-sm text-slate-500 dark:text-slate-400 space-y-3">
+      @for (nome of resumoImportacao()?.semCorrespondencia ?? []; track nome) {
+        <li class="flex items-center gap-3">
+          <ng-container [ngTemplateOutlet]="miniatura" [ngTemplateOutletContext]="{ nome: nome, produto: '' }"></ng-container>
+          <span class="min-w-0 break-words">{{ nome }}</span>
+        </li>
+      }
+    </ul>
+  }
 </app-drawer>
+
+<app-drawer [aberto]="drawerNaoConfirmadasAberto()" titulo="Fotos a conferir" (fechar)="drawerNaoConfirmadasAberto.set(false)">
+  @if (drawerNaoConfirmadasAberto()) {
+    <ul class="text-sm text-slate-500 dark:text-slate-400 space-y-3">
+      @for (item of resumoImportacao()?.naoConfirmadas ?? []; track item.nomeArquivo) {
+        <li class="flex items-center gap-3">
+          <ng-container [ngTemplateOutlet]="miniatura" [ngTemplateOutletContext]="{ nome: item.nomeArquivo, produto: item.produto }"></ng-container>
+          <span class="min-w-0 break-words">{{ item.nomeArquivo }} {{ item.produto ? '— ' + item.produto : '' }}</span>
+        </li>
+      }
+    </ul>
+  }
+</app-drawer>
+
+<app-modal [aberto]="!!fotoAmpliada()" [titulo]="fotoAmpliada()?.nomeArquivo ?? ''" [subtitulo]="fotoAmpliada()?.produto ?? ''"
+           tamanho="4xl" (fechar)="fotoAmpliada.set(null)">
+  @if (fotoAmpliada(); as foto) {
+    @if (enderecoMiniatura(foto.nomeArquivo); as endereco) {
+      <img [src]="endereco" [alt]="foto.nomeArquivo" (error)="aoFalharMiniatura(foto.nomeArquivo)"
+           class="mx-auto max-h-[70vh] max-w-full object-contain"/>
+    } @else {
+      <p class="py-8 text-center text-sm text-slate-400">Pré-visualização indisponível.</p>
+    }
+  }
+</app-modal>
+
+<ng-template #miniatura let-nome="nome" let-produto="produto">
+  @if (enderecoMiniatura(nome); as endereco) {
+    <button type="button" data-acao-informativa (click)="ampliarFoto(nome, produto)" title="Ampliar foto" [attr.aria-label]="'Ampliar foto ' + nome"
+            class="block size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <img [src]="endereco" alt="" loading="lazy" decoding="async" (error)="aoFalharMiniatura(nome)" class="size-full object-contain"/>
+    </button>
+  } @else {
+    <span role="img" title="Pré-visualização indisponível" [attr.aria-label]="'Pré-visualização indisponível de ' + nome"
+          class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+      <span aria-hidden="true" class="material-symbols-outlined text-slate-300 dark:text-slate-600">image_not_supported</span>
+    </span>
+  }
+</ng-template>
 
 <app-overlay-progresso [visivel]="processandoPreview() || confirmandoImportacao()"
                         [mensagem]="confirmandoImportacao() ? 'Confirmando importação...' : 'Processando preview...'"

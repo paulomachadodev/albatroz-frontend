@@ -94,7 +94,7 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/produtos` | `src/app/contextos/produtos/pages/produtos-lista/produtos-lista.component.ts` | [Prot?tipo piloto](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=10-5) |
 | `/produtos/:id` | `src/app/contextos/produtos/pages/produtos-detalhe/produtos-detalhe.component.ts` | Pendente (inclui a aba Histórico, criada em 2026-12-05 sem desenho no Figma, e a atualização automática do enriquecimento na aba Web, de 2026-12-07: campos preenchidos sozinhos e aviso "Enriquecimento por IA concluído.", sem mudança de layout; Figma pendente) |
 | `/produtos/busca-preco` | `src/app/contextos/produtos/pages/busca-preco/busca-preco.component.ts` | Pendente |
-| `/produtos/importar-imagens` | `src/app/contextos/produtos/pages/produtos-importar-imagens/produtos-importar-imagens.component.ts` | Pendente |
+| `/produtos/importar-imagens` | `src/app/contextos/produtos/pages/produtos-importar-imagens/produtos-importar-imagens.component.ts` | Pendente (inclui a miniatura de cada foto, a foto grande em janela e a união das colunas Arquivo e Índice, de 2026-12-08, implementadas sem desenho no Figma, e o estado de importação interrompida, com o contador e a gaveta A conferir, do mesmo dia: reconciliar) |
 | `/produtos/marcas` | `src/app/contextos/produtos/pages/marcas-lista/marcas-lista.component.ts` | Pendente |
 | `/produtos/revisar-imagens` | `src/app/contextos/produtos/pages/produtos-revisar-imagens/produtos-revisar-imagens.component.ts` | Pendente |
 | `/redefinir-senha` | `src/app/contextos/autenticacao/redefinir-senha/redefinir-senha.component.ts` | Pendente |

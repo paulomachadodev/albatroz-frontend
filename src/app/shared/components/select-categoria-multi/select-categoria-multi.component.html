@@ -12,10 +12,20 @@
   filterBy="rotulo"
   [placeholder]="placeholder()"
   [showToggleAll]="false"
-  [maxSelectedLabels]="1"
-  selectedItemsLabel="{0} categorias"
   appendTo="body"
   styleClass="w-full"
   [unstyled]="true"
   [pt]="ptSelectCategoria"
-  [loading]="carregando()"></p-multiSelect>
+  [loading]="carregando()">
+  <ng-template #selecteditems>
+    @for (valor of valoresSelecionados(); track valor) {
+      <span class="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md bg-primary/15 dark:bg-primary text-primary dark:text-white text-xs font-semibold max-w-full"
+            [title]="rotuloDe(valor)">
+        <span class="truncate">{{ rotuloDe(valor) }}</span>
+        <button type="button" (click)="remover(valor, $event)" class="shrink-0 hover:text-primary/70 dark:hover:text-white/70">
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </span>
+    }
+  </ng-template>
+</p-multiSelect>

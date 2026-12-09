@@ -13,6 +13,7 @@ export interface ProdutoPrioridadeContagem {
 export interface FiltroPrioridadeContagem {
   idMarca?: number;
   categoriaRaiz?: string;
+  categoriasRaiz?: string[];
   situacao?: string;
   comEstoque?: boolean;
   curvaAbc?: string;

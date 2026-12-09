@@ -35,6 +35,18 @@ export class ContagemEstoqueService {
     return this.api.getPaginado<ProdutoPrioridadeContagem>(`${this.endpoint}/prioritarios`, paginacao, filtros);
   }
 
+  listarTodosPrioritarios(
+    filtro?: FiltroPrioridadeContagem,
+    ordenacao?: OrdenacaoPrioridadeContagem | null
+  ): Observable<Resultado<ProdutoPrioridadeContagem[]>> {
+    const filtros: Record<string, unknown> = { ...filtro };
+    if (ordenacao) {
+      filtros['ordenarPor'] = ordenacao.campo;
+      filtros['direcao'] = ordenacao.direcao;
+    }
+    return this.api.get<ProdutoPrioridadeContagem[]>(`${this.endpoint}/prioritarios/todos`, filtros);
+  }
+
   listarCategorias(): Observable<Resultado<CategoriaArvoreNo[]>> {
     return this.api.get<CategoriaArvoreNo[]>(`${this.endpoint}/categorias`);
   }

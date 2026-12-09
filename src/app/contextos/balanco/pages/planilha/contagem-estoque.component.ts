@@ -1,13 +1,12 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { SelectModule } from 'primeng/select';
 import * as XLSX from 'xlsx';
 import { ContagemEstoqueService } from '../../services/contagem-estoque.service';
 import { FiltroPrioridadeContagem, OrdenacaoPrioridadeContagem, ProdutoPrioridadeContagem } from '../../models/contagem-estoque.model';
-import { montarGruposCategoriaSelect, PT_SELECT_CATEGORIA } from '../../utils/categoria-select.util';
 import { PT_TOGGLE_SELECIONAR } from '../../utils/pt-toggle-selecionar.util';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
@@ -15,6 +14,7 @@ import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/br
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { ThOrdenavelComponent } from '../../../../shared/components/th-ordenavel/th-ordenavel.component';
 import { SelectBuscaComponent, OpcaoSelectBusca } from '../../../../shared/components/select-busca/select-busca.component';
+import { SelectCategoriaMultiComponent } from '../../../../shared/components/select-categoria-multi/select-categoria-multi.component';
 import { MarcasService } from '../../../produtos/services/marcas.service';
 import { exportarPlanilha } from '../../../../shared/utils/exportar-planilha';
 
@@ -36,11 +36,11 @@ interface LinhaImportada {
 @Component({
   selector: 'app-contagem-estoque',
   standalone: true,
-  imports: [FormsModule, RouterLink, ToggleSwitchModule, SelectModule, PageHeaderComponent, BreadcrumbComponent, ListagemPaginadaComponent, ThOrdenavelComponent, SelectBuscaComponent],
+  imports: [FormsModule, RouterLink, ToggleSwitchModule, PageHeaderComponent, BreadcrumbComponent, ListagemPaginadaComponent, ThOrdenavelComponent, SelectBuscaComponent, SelectCategoriaMultiComponent],
   templateUrl: './contagem-estoque.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
-export class ContagemEstoqueComponent implements OnInit {
+export class ContagemEstoqueComponent implements OnInit, OnDestroy {
   carregando = signal(true);
   itens = signal<ProdutoPrioridadeContagem[]>([]);
   totalRegistros = signal(0);
@@ -52,15 +52,17 @@ export class ContagemEstoqueComponent implements OnInit {
   filtro: FiltroPrioridadeContagem = { situacao: 'A', comEstoque: true };
   marcaFiltro = signal<OpcaoSelectBusca | null>(null);
   buscarMarcas = (termo: string) => this.marcasService.buscar(termo);
-
-  gruposCategoriaSelect = signal<ReturnType<typeof montarGruposCategoriaSelect>>([]);
-  readonly ptSelectCategoria = PT_SELECT_CATEGORIA;
+  categoriasSelecionadas: string[] = [];
 
   selecionados = new Map<number, ProdutoPrioridadeContagem>();
   qtdSelecionados = signal(0);
   readonly ptToggleTodos = PT_TOGGLE_SELECIONAR;
 
   importando = signal(false);
+  selecionandoTodos = signal(false);
+  readonly idDoProduto = (item: ProdutoPrioridadeContagem) => item.idProduto;
+  readonly limiteSelecaoTodos = 20000;
+  private requisicao?: Subscription;
 
   constructor(
     private contagemService: ContagemEstoqueService,
@@ -71,20 +73,25 @@ export class ContagemEstoqueComponent implements OnInit {
 
   ngOnInit() {
     this.carregar(1);
-    this.carregarCategorias();
   }
 
-  private carregarCategorias() {
-    this.contagemService.listarCategorias().subscribe({
-      next: res => this.gruposCategoriaSelect.set(montarGruposCategoriaSelect(res.dados ?? [])),
-      error: () => this.gruposCategoriaSelect.set([])
-    });
+  ngOnDestroy() {
+    this.requisicao?.unsubscribe();
+  }
+
+  private montarFiltro(): FiltroPrioridadeContagem {
+    return {
+      ...this.filtro,
+      idMarca: this.marcaFiltro()?.id,
+      categoriasRaiz: this.categoriasSelecionadas.length > 0 ? this.categoriasSelecionadas : undefined
+    };
   }
 
   carregar(pagina: number) {
     this.carregando.set(true);
-    const filtroAtual: FiltroPrioridadeContagem = { ...this.filtro, idMarca: this.marcaFiltro()?.id };
-    this.contagemService.listarPrioritarios({ pagina, tamanho: this.tamanhoPagina() }, filtroAtual, this.ordenacaoAtual()).subscribe({
+    const filtroAtual = this.montarFiltro();
+    this.requisicao?.unsubscribe();
+    this.requisicao = this.contagemService.listarPrioritarios({ pagina, tamanho: this.tamanhoPagina() }, filtroAtual, this.ordenacaoAtual()).subscribe({
       next: res => {
         this.itens.set(res.dados?.dados ?? []);
         this.totalRegistros.set(res.dados?.totalRegistros ?? 0);
@@ -120,6 +127,7 @@ export class ContagemEstoqueComponent implements OnInit {
   limparFiltros() {
     this.filtro = { situacao: 'A', comEstoque: true };
     this.marcaFiltro.set(null);
+    this.categoriasSelecionadas = [];
     this.carregar(1);
   }
 
@@ -218,6 +226,30 @@ export class ContagemEstoqueComponent implements OnInit {
           this.toast.erroServidor(err, 'Não foi possível processar a planilha.');
         }
       });
+    });
+  }
+
+  podeOferecerSelecionarTodos(): boolean {
+    return this.todosDaPaginaSelecionados() && this.totalRegistros() > this.itens().length && this.qtdSelecionados() < this.totalRegistros();
+  }
+
+  selecionarTodosDoFiltro() {
+    if (this.totalRegistros() > this.limiteSelecaoTodos) {
+      this.toast.erro(`O filtro tem ${this.totalRegistros()} produtos e o limite é ${this.limiteSelecaoTodos}. Refine o filtro para selecionar todos.`);
+      return;
+    }
+    this.selecionandoTodos.set(true);
+    this.contagemService.listarTodosPrioritarios(this.montarFiltro(), this.ordenacaoAtual()).subscribe({
+      next: res => {
+        this.selecionados.clear();
+        for (const item of res.dados ?? []) this.selecionados.set(item.idProduto, item);
+        this.qtdSelecionados.set(this.selecionados.size);
+        this.selecionandoTodos.set(false);
+      },
+      error: err => {
+        this.selecionandoTodos.set(false);
+        this.toast.erroServidor(err, 'Não foi possível selecionar todos os produtos do filtro.');
+      }
     });
   }
 

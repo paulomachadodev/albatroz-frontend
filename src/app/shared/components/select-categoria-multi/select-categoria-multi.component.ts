@@ -16,7 +16,7 @@ interface GrupoCategoria {
 
 const PT_SELECT_CATEGORIA_MULTI = {
   root: 'relative block w-full',
-  label: 'block w-full px-3 py-3 min-[480px]:py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap',
+  label: 'flex flex-wrap items-center gap-1 w-full min-h-[38px] pl-3 pr-8 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm cursor-pointer',
   dropdown: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-400',
   overlay: 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg mt-1 z-50 overflow-hidden',
   header: 'p-2 border-b border-slate-100 dark:border-slate-700',
@@ -68,6 +68,15 @@ export class SelectCategoriaMultiComponent implements OnInit {
       },
       error: () => this.carregando.set(false)
     });
+  }
+
+  rotuloDe(valor: string): string {
+    return valor.split(' -> ').join(' > ');
+  }
+
+  remover(valor: string, evento: Event) {
+    evento.stopPropagation();
+    this.selecionadosChange.emit(this.valoresSelecionados().filter(v => v !== valor));
   }
 
   aoMudar(valores: string[]) {

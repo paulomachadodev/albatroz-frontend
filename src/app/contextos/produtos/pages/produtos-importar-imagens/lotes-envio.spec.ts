@@ -1,4 +1,4 @@
-import { LimitesLote, dividirEmLotes } from './lotes-envio';
+import { ARQUIVOS_POR_LOTE, LIMITES_LOTE, LimitesLote, dividirEmLotes } from './lotes-envio';
 
 describe('dividirEmLotes', () => {
   const limites: LimitesLote = { arquivos: 3, bytes: 100, bytesPorRequisicao: 200 };
@@ -48,9 +48,17 @@ describe('dividirEmLotes', () => {
     expect(nomes(lotes)).toEqual([['F1.jpg', 'F2.jpg', 'X.jpg'], ['Y.jpg']]);
   });
 
-  it('mantém os limites padrão de 15 arquivos por bloco', () => {
-    const arquivos = Array.from({ length: 8 }, (_, produto) => [arquivo(`P${produto}.jpg`), arquivo(`P${produto}_2.jpg`)]).flat();
+  it('mantém pares de fotos do mesmo produto juntos nos limites padrão', () => {
+    const arquivos = Array.from({ length: 26 }, (_, produto) => [arquivo(`P${produto}.jpg`), arquivo(`P${produto}_2.jpg`)]).flat();
 
-    expect(dividirEmLotes(arquivos).map(lote => lote.length)).toEqual([14, 2]);
+    expect(dividirEmLotes(arquivos).map(lote => lote.length)).toEqual([50, 2]);
+  });
+
+  it('usa lotes de 50 arquivos por padrão', () => {
+    const arquivos = Array.from({ length: 120 }, (_, i) => arquivo(`P${i}.jpg`));
+
+    expect(ARQUIVOS_POR_LOTE).toBe(50);
+    expect(LIMITES_LOTE.arquivos).toBe(ARQUIVOS_POR_LOTE);
+    expect(dividirEmLotes(arquivos).map(lote => lote.length)).toEqual([50, 50, 20]);
   });
 });

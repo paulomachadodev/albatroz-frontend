@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 
 @Component({
@@ -12,6 +12,9 @@ export class OverlayProgressoComponent {
   mensagem = input<string>('Processando...');
   concluidas = input<number>(0);
   total = input<number>(0);
+  cancelavel = input<boolean>(false);
+  cancelando = input<boolean>(false);
+  cancelar = output<void>();
 
   percentual = computed(() => this.total() > 0 ? Math.round((this.concluidas() / this.total()) * 100) : 0);
 }

@@ -31,10 +31,12 @@ interface ResumoImportacao {
   naoConfirmadas: FotoDoLote[];
 }
 
-interface FalhaDeLote {
-  loteComFalha: File[];
-  naoEnviados: File[];
-  parcial: ProdutoImportarImagensResposta;
+interface EstadoConfirmacao {
+  acumulado: ProdutoImportarImagensResposta;
+  naoConfirmados: File[];
+  recusados: File[];
+  falhasSeguidas: number;
+  ultimoErro: unknown;
 }
 
 @Component({
@@ -295,18 +297,33 @@ export class ProdutosImportarImagensComponent implements OnDestroy {
   private static readonly TIMEOUT_PREVIA_MS = 90_000;
   private static readonly TIMEOUT_CONFIRMACAO_MS = 180_000;
   private static readonly MAXIMO_TENTATIVAS_PREVIA = 3;
+  private static readonly MAXIMO_FALHAS_SEGUIDAS = 2;
 
   private processandoLote = signal<{ atual: number; total: number } | null>(null);
   readonly progressoLotes = this.processandoLote.asReadonly();
+  private cancelamentoSolicitado = signal(false);
+  readonly cancelandoEnvio = this.cancelamentoSolicitado.asReadonly();
+
+  readonly mensagemProgresso = computed(() => {
+    const progresso = this.processandoLote();
+    if (this.confirmandoImportacao()) {
+      if (this.cancelamentoSolicitado()) return 'Cancelando depois do lote atual...';
+      return progresso ? `Enviando lote ${progresso.atual} de ${progresso.total}` : 'Confirmando importação...';
+    }
+    return progresso && progresso.total > 1 ? `Processando preview, lote ${progresso.atual} de ${progresso.total}` : 'Processando preview...';
+  });
 
   private execucaoLoteAtual = 0;
 
-  private executarEmLotes(confirmar: boolean, aoConcluir: (res: ProdutoImportarImagensResposta) => void, aoErro: (err: unknown, falha: FalhaDeLote) => void) {
+  cancelarEnvio() {
+    if (this.confirmandoImportacao()) this.cancelamentoSolicitado.set(true);
+  }
+
+  private executarPreviaEmLotes(aoConcluir: (res: ProdutoImportarImagensResposta) => void, aoErro: (err: unknown) => void) {
     const idExecucao = ++this.execucaoLoteAtual;
     const produtoPorArquivo = new Map((this.resultadoPreview()?.correspondidos ?? []).map(i => [i.nomeArquivo, i.idProduto]));
     const lotes = dividirEmLotes(this.arquivos(), produtoPorArquivo);
-    const limiteDeEspera = confirmar ? ProdutosImportarImagensComponent.TIMEOUT_CONFIRMACAO_MS : ProdutosImportarImagensComponent.TIMEOUT_PREVIA_MS;
-    const acumulado: ProdutoImportarImagensResposta = { confirmado: confirmar, correspondidos: [], semCorrespondencia: [] };
+    const acumulado: ProdutoImportarImagensResposta = { confirmado: false, correspondidos: [], semCorrespondencia: [] };
 
     const proximo = (indice: number, tentativa = 1) => {
       if (idExecucao !== this.execucaoLoteAtual) return;
@@ -318,32 +335,27 @@ export class ProdutosImportarImagensComponent implements OnDestroy {
       }
 
       this.processandoLote.set({ atual: indice + 1, total: lotes.length });
-      this.produtosService.importarImagensLote(lotes[indice], confirmar, this.modo(), this.pularSeJaTemImagem())
-        .pipe(timeout(limiteDeEspera))
+      this.produtosService.importarImagensLote(lotes[indice], false, this.modo(), this.pularSeJaTemImagem())
+        .pipe(timeout(ProdutosImportarImagensComponent.TIMEOUT_PREVIA_MS))
         .subscribe({
           next: res => {
             if (idExecucao !== this.execucaoLoteAtual) return;
-            try {
-              if (res.dados) {
-                acumulado.correspondidos.push(...res.dados.correspondidos);
-                acumulado.semCorrespondencia.push(...res.dados.semCorrespondencia);
-              }
-              proximo(indice + 1);
-            } catch (ex) {
-              this.processandoLote.set(null);
-              aoErro(ex, { loteComFalha: [], naoEnviados: [], parcial: acumulado });
+            if (res.dados) {
+              acumulado.correspondidos.push(...res.dados.correspondidos);
+              acumulado.semCorrespondencia.push(...res.dados.semCorrespondencia);
             }
+            proximo(indice + 1);
           },
           error: err => {
             if (idExecucao !== this.execucaoLoteAtual) return;
-            const podeTentarDeNovo = !confirmar && (err?.status === 0 || err?.name === 'TimeoutError')
+            const podeTentarDeNovo = (err?.status === 0 || err?.name === 'TimeoutError')
               && tentativa < ProdutosImportarImagensComponent.MAXIMO_TENTATIVAS_PREVIA;
             if (podeTentarDeNovo) {
               proximo(indice, tentativa + 1);
               return;
             }
             this.processandoLote.set(null);
-            aoErro(err, { loteComFalha: lotes[indice], naoEnviados: lotes.slice(indice + 1).flat(), parcial: acumulado });
+            aoErro(err);
           }
         });
     };
@@ -355,40 +367,87 @@ export class ProdutosImportarImagensComponent implements OnDestroy {
     if (this.arquivos().length === 0) return;
 
     this.processandoPreview.set(true);
-    this.executarEmLotes(
-      false,
+    this.executarPreviaEmLotes(
       res => { this.resultadoPreview.set(res); this.processandoPreview.set(false); },
       err => { this.processandoPreview.set(false); this.toast.erroServidor(err, 'Não foi possível processar os arquivos.'); }
     );
   }
 
   confirmarImportacao() {
-    if (this.arquivos().length === 0) return;
+    if (this.arquivos().length === 0 || this.confirmandoImportacao()) return;
 
+    const idExecucao = ++this.execucaoLoteAtual;
+    const produtoPorArquivo = new Map((this.resultadoPreview()?.correspondidos ?? []).map(i => [i.nomeArquivo, i.idProduto]));
+    const lotes = dividirEmLotes(this.arquivos(), produtoPorArquivo);
+    const estado: EstadoConfirmacao = {
+      acumulado: { confirmado: true, correspondidos: [], semCorrespondencia: [] },
+      naoConfirmados: [],
+      recusados: [],
+      falhasSeguidas: 0,
+      ultimoErro: null
+    };
+
+    this.cancelamentoSolicitado.set(false);
     this.confirmandoImportacao.set(true);
-    this.executarEmLotes(
-      true,
-      res => {
-        this.registrarImportacao(res, [], []);
-        this.toast.sucesso('Importado com sucesso!');
-      },
-      (err, falha) => this.tratarFalhaNaConfirmacao(err, falha)
-    );
+    this.enviarLote(lotes, 0, estado, idExecucao);
   }
 
-  private tratarFalhaNaConfirmacao(err: unknown, { loteComFalha, naoEnviados, parcial }: FalhaDeLote) {
-    const recusadoSemGravar = err instanceof HttpErrorResponse && err.status >= 400 && err.status < 500;
-    if (!recusadoSemGravar) {
-      this.registrarImportacao(parcial, this.identificarFotos(loteComFalha), naoEnviados);
-      this.toast.aviso('Importação interrompida', 'Confira as fotos no cadastro antes de reenviar.');
+  private enviarLote(lotes: File[][], indice: number, estado: EstadoConfirmacao, idExecucao: number) {
+    if (idExecucao !== this.execucaoLoteAtual) return;
+
+    const interrompidoPorFalhas = estado.falhasSeguidas >= ProdutosImportarImagensComponent.MAXIMO_FALHAS_SEGUIDAS;
+    if (indice >= lotes.length || this.cancelamentoSolicitado() || interrompidoPorFalhas) {
+      this.processandoLote.set(null);
+      this.finalizarConfirmacao(estado, lotes.slice(indice).flat(), interrompidoPorFalhas);
       return;
     }
 
-    this.confirmandoImportacao.set(false);
-    if (parcial.correspondidos.length + parcial.semCorrespondencia.length > 0) {
-      this.registrarImportacao(parcial, [], [...loteComFalha, ...naoEnviados]);
+    this.processandoLote.set({ atual: indice + 1, total: lotes.length });
+    this.produtosService.importarImagensLote(lotes[indice], true, this.modo(), this.pularSeJaTemImagem())
+      .pipe(timeout(ProdutosImportarImagensComponent.TIMEOUT_CONFIRMACAO_MS))
+      .subscribe({
+        next: res => {
+          if (idExecucao !== this.execucaoLoteAtual) return;
+          if (res.dados) {
+            estado.acumulado.correspondidos.push(...res.dados.correspondidos);
+            estado.acumulado.semCorrespondencia.push(...res.dados.semCorrespondencia);
+          }
+          estado.falhasSeguidas = 0;
+          this.enviarLote(lotes, indice + 1, estado, idExecucao);
+        },
+        error: err => {
+          if (idExecucao !== this.execucaoLoteAtual) return;
+          const recusadoSemGravar = err instanceof HttpErrorResponse && err.status >= 400 && err.status < 500;
+          (recusadoSemGravar ? estado.recusados : estado.naoConfirmados).push(...lotes[indice]);
+          estado.ultimoErro = err;
+          estado.falhasSeguidas++;
+          this.enviarLote(lotes, indice + 1, estado, idExecucao);
+        }
+      });
+  }
+
+  private finalizarConfirmacao(estado: EstadoConfirmacao, naoEnviados: File[], interrompidoPorFalhas: boolean) {
+    const { acumulado, naoConfirmados, recusados } = estado;
+    const pendentes = [...recusados, ...naoEnviados];
+    const algoParaRegistrar = acumulado.correspondidos.length + acumulado.semCorrespondencia.length + naoConfirmados.length > 0;
+
+    if (algoParaRegistrar) {
+      this.registrarImportacao(acumulado, this.identificarFotos(naoConfirmados), pendentes);
+    } else {
+      this.confirmandoImportacao.set(false);
     }
-    this.toast.erroServidor(err, 'Não foi possível confirmar a importação.');
+
+    if (interrompidoPorFalhas) {
+      this.toast.aviso('Importação interrompida', 'Dois lotes seguidos falharam. Confira as fotos no cadastro antes de reenviar.');
+    } else if (naoEnviados.length > 0) {
+      this.toast.aviso('Importação cancelada', `${naoEnviados.length} foto(s) não foram enviadas e continuam na lista.`);
+    } else if (naoConfirmados.length > 0) {
+      this.toast.aviso('Importação incompleta', 'Confira as fotos no cadastro antes de reenviar.');
+    } else if (recusados.length > 0) {
+      this.toast.erroServidor(estado.ultimoErro, 'Não foi possível confirmar a importação.');
+    } else {
+      this.toast.sucesso('Importado com sucesso!');
+    }
   }
 
   private identificarFotos(arquivos: File[]): FotoDoLote[] {

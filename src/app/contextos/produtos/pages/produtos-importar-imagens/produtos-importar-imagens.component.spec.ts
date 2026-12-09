@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { NEVER, of, throwError } from 'rxjs';
+import { NEVER, Subject, of, throwError } from 'rxjs';
 import { ProdutosImportarImagensComponent } from './produtos-importar-imagens.component';
 import { ProdutosService } from '../../services/produtos.service';
 import { Resultado } from '../../../../core/models/resultado.model';
@@ -155,43 +155,95 @@ describe('ProdutosImportarImagensComponent miniaturas', () => {
     expect(botoesAmpliar().map(b => b.getAttribute('aria-label'))).toEqual(['Ampliar foto ignorada.jpg']);
   });
 
-  const quarentaFotos = () => Array.from({ length: 40 }, (_, i) => `P${i}.jpg`);
-  const falharNoSegundoBloco = (erro: unknown) => {
+  const fotos = (quantidade: number) => Array.from({ length: quantidade }, (_, i) => `P${i}.jpg`);
+  const falharNosLotes = (erro: unknown, ...lotesComFalha: number[]) => {
     let chamadas = 0;
     produtos.importarImagensLote.and.callFake((arquivos, confirmar, modo, pular) =>
-      ++chamadas === 2 ? throwError(() => erro) : respostaPadrao(arquivos, confirmar, modo, pular));
+      lotesComFalha.includes(++chamadas) ? throwError(() => erro) : respostaPadrao(arquivos, confirmar, modo, pular));
   };
+  const tamanhosEnviados = () => produtos.importarImagensLote.calls.allArgs().map(args => args[0].length);
 
-  it('não repete a confirmação sem resposta e separa o que precisa conferir', () => {
-    selecionar(...quarentaFotos());
+  it('envia a confirmação em lotes de 50 arquivos, em sequência, e soma o resumo', () => {
+    selecionar(...fotos(120));
     produtos.importarImagensLote.calls.reset();
-    falharNoSegundoBloco(new HttpErrorResponse({ status: 0 }));
+
+    componente.confirmarImportacao();
+
+    expect(tamanhosEnviados()).toEqual([50, 50, 20]);
+    expect(produtos.importarImagensLote.calls.allArgs().every(args => args[1] === true)).toBeTrue();
+    expect(componente.resumoImportacao()!.sucesso).toBe(120);
+    expect(componente.arquivos()).toEqual([]);
+    expect(componente.confirmandoImportacao()).toBeFalse();
+  });
+
+  it('mostra o lote corrente, desabilita Confirmar e só chama o próximo depois da resposta', () => {
+    selecionar(...fotos(120));
+    produtos.importarImagensLote.calls.reset();
+    const respostas: Subject<Resultado<ProdutoImportarImagensResposta>>[] = [];
+    produtos.importarImagensLote.and.callFake(() => {
+      const resposta = new Subject<Resultado<ProdutoImportarImagensResposta>>();
+      respostas.push(resposta);
+      return resposta;
+    });
 
     componente.confirmarImportacao();
     fixture.detectChanges();
 
-    expect(produtos.importarImagensLote).toHaveBeenCalledTimes(2);
-    expect(componente.resumoImportacao()!.sucesso).toBe(15);
-    expect(componente.resumoImportacao()!.naoConfirmadas.map(f => f.nomeArquivo)).toEqual(quarentaFotos().slice(15, 30));
-    expect(componente.arquivos().map(a => a.name)).toEqual(quarentaFotos().slice(30));
-    expect(componente.resultadoPreview()!.correspondidos.length).toBe(10);
+    expect(respostas.length).toBe(1);
+    expect(componente.mensagemProgresso()).toBe('Enviando lote 1 de 3');
+    expect(componente.progressoLotes()).toEqual({ atual: 1, total: 3 });
+    expect(elemento().textContent).toContain('Enviando lote 1 de 3');
+    const confirmar = Array.from(elemento().querySelectorAll('button')).find(b => b.textContent!.includes('Confirmando'))!;
+    expect(confirmar.disabled).toBeTrue();
+
+    respostas[0].next({ sucesso: true, dados: { confirmado: true, correspondidos: [], semCorrespondencia: [] } } as unknown as Resultado<ProdutoImportarImagensResposta>);
+    expect(respostas.length).toBe(2);
+    expect(componente.mensagemProgresso()).toBe('Enviando lote 2 de 3');
+  });
+
+  it('cancela depois do lote corrente e mantém na lista o que não foi enviado', () => {
+    selecionar(...fotos(120));
+    produtos.importarImagensLote.calls.reset();
+    produtos.importarImagensLote.and.callFake((arquivos, confirmar, modo, pular) => {
+      componente.cancelarEnvio();
+      return respostaPadrao(arquivos, confirmar, modo, pular);
+    });
+
+    componente.confirmarImportacao();
+
+    expect(produtos.importarImagensLote).toHaveBeenCalledTimes(1);
+    expect(componente.resumoImportacao()!.sucesso).toBe(50);
+    expect(componente.arquivos().map(a => a.name)).toEqual(fotos(120).slice(50));
+    expect(componente.confirmandoImportacao()).toBeFalse();
+  });
+
+  it('marca como a conferir o lote sem resposta e continua nos seguintes', () => {
+    selecionar(...fotos(120));
+    produtos.importarImagensLote.calls.reset();
+    falharNosLotes(new HttpErrorResponse({ status: 0 }), 2);
+
+    componente.confirmarImportacao();
+    fixture.detectChanges();
+
+    expect(produtos.importarImagensLote).toHaveBeenCalledTimes(3);
+    expect(componente.resumoImportacao()!.sucesso).toBe(70);
+    expect(componente.resumoImportacao()!.naoConfirmadas.map(f => f.nomeArquivo)).toEqual(fotos(120).slice(50, 100));
+    expect(componente.arquivos()).toEqual([]);
+    expect(elemento().textContent).toContain('O servidor não respondeu');
     expect(elemento().textContent).toContain('A conferir');
   });
 
-  it('mantém na lista o bloco recusado pela API e soma o resumo ao reenviar', () => {
-    selecionar(...quarentaFotos());
-    falharNoSegundoBloco(new HttpErrorResponse({ status: 400 }));
+  it('para depois de dois lotes seguidos com falha e mantém o resto na lista', () => {
+    selecionar(...fotos(220));
+    produtos.importarImagensLote.calls.reset();
+    falharNosLotes(new HttpErrorResponse({ status: 0 }), 2, 3);
 
     componente.confirmarImportacao();
 
-    expect(componente.resumoImportacao()!.naoConfirmadas).toEqual([]);
-    expect(componente.arquivos().length).toBe(25);
-
-    produtos.importarImagensLote.and.callFake(respostaPadrao);
-    componente.confirmarImportacao();
-
-    expect(componente.resumoImportacao()!.sucesso).toBe(40);
-    expect(componente.arquivos()).toEqual([]);
+    expect(produtos.importarImagensLote).toHaveBeenCalledTimes(3);
+    expect(componente.resumoImportacao()!.sucesso).toBe(50);
+    expect(componente.resumoImportacao()!.naoConfirmadas.map(f => f.nomeArquivo)).toEqual(fotos(220).slice(50, 150));
+    expect(componente.arquivos().map(a => a.name)).toEqual(fotos(220).slice(150));
   });
 
   it('não repete a confirmação que estoura o tempo', fakeAsync(() => {
@@ -206,6 +258,23 @@ describe('ProdutosImportarImagensComponent miniaturas', () => {
     expect(componente.resumoImportacao()!.naoConfirmadas.map(f => f.nomeArquivo)).toEqual(['a.jpg']);
     tick(5_000);
   }));
+
+  it('mantém na lista o lote recusado pela API e soma o resumo ao reenviar', () => {
+    selecionar(...fotos(120));
+    falharNosLotes(new HttpErrorResponse({ status: 400 }), 2);
+
+    componente.confirmarImportacao();
+
+    expect(componente.resumoImportacao()!.sucesso).toBe(70);
+    expect(componente.resumoImportacao()!.naoConfirmadas).toEqual([]);
+    expect(componente.arquivos().map(a => a.name)).toEqual(fotos(120).slice(50, 100));
+
+    produtos.importarImagensLote.and.callFake(respostaPadrao);
+    componente.confirmarImportacao();
+
+    expect(componente.resumoImportacao()!.sucesso).toBe(120);
+    expect(componente.arquivos()).toEqual([]);
+  });
 
   it('continua repetindo a pré-visualização sem resposta', () => {
     produtos.importarImagensLote.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })));

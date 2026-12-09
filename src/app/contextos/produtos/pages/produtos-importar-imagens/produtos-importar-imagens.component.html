@@ -115,8 +115,8 @@
         </app-listagem-paginada>
 
         <div class="flex gap-2">
-          <button (click)="limpar()"
-                  class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+          <button (click)="limpar()" [disabled]="confirmandoImportacao()"
+                  class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
             Cancelar
           </button>
           <button (click)="confirmarImportacao()" [disabled]="confirmandoImportacao() || resultadoPreview()!.correspondidos.length === 0"
@@ -252,6 +252,9 @@
 </ng-template>
 
 <app-overlay-progresso [visivel]="processandoPreview() || confirmandoImportacao()"
-                        [mensagem]="confirmandoImportacao() ? 'Confirmando importação...' : 'Processando preview...'"
+                        [mensagem]="mensagemProgresso()"
+                        [cancelavel]="confirmandoImportacao()"
+                        [cancelando]="cancelandoEnvio()"
+                        (cancelar)="cancelarEnvio()"
                         [concluidas]="(progressoLotes()?.atual ?? 1) - 1"
                         [total]="progressoLotes()?.total ?? 0"></app-overlay-progresso>

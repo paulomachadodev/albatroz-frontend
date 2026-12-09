@@ -4,8 +4,10 @@ export interface LimitesLote {
   bytesPorRequisicao: number;
 }
 
+export const ARQUIVOS_POR_LOTE = 50;
+
 export const LIMITES_LOTE: LimitesLote = {
-  arquivos: 15,
+  arquivos: ARQUIVOS_POR_LOTE,
   bytes: 40 * 1024 * 1024,
   bytesPorRequisicao: 95 * 1024 * 1024
 };

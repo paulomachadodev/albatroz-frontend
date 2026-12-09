@@ -3,7 +3,16 @@
     <span class="material-symbols-outlined animate-spin text-5xl text-white">progress_activity</span>
     <p class="text-white font-bold text-sm">{{ mensagem() }}</p>
     @if (total() > 0) {
+      <div class="h-2 w-64 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percentual()">
+        <div class="h-full rounded-full bg-primary transition-all" [style.width.%]="percentual()"></div>
+      </div>
       <p class="text-white/80 text-xs">{{ concluidas() }}/{{ total() }} ({{ percentual() }}%)</p>
+    }
+    @if (cancelavel()) {
+      <button type="button" (click)="cancelar.emit()" [disabled]="cancelando()"
+              class="mt-2 px-4 py-2 rounded-lg bg-white/10 text-white font-bold text-sm hover:bg-white/20 disabled:opacity-50 transition-all">
+        Cancelar depois deste lote
+      </button>
     }
   </div>
 }

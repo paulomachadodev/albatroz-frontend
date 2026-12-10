@@ -11,7 +11,7 @@ import {
   INTERVALO_ATUALIZACAO_MS,
   TEMPO_LIMITE_ATUALIZACAO_MS
 } from './atendimentos-dashboard.component';
-import { SituacaoContagemAtendimento } from '../../models/atendimento-whatsapp.model';
+import { AtendimentoWhatsappMensagem, SituacaoContagemAtendimento } from '../../models/atendimento-whatsapp.model';
 
 registerLocaleData(localePt);
 
@@ -334,4 +334,71 @@ describe('AtendimentosDashboardComponent: atualização automática', () => {
     responder(requisicoes, [20], 2);
     fixture.destroy();
   }));
+});
+
+describe('AtendimentosDashboardComponent: histórico rola até o fim', () => {
+  let fixture: ComponentFixture<AtendimentosDashboardComponent>;
+  let component: AtendimentosDashboardComponent;
+  let http: HttpTestingController;
+
+  const mensagens = (quantidade: number): AtendimentoWhatsappMensagem[] =>
+    Array.from({ length: quantidade }, (_, i) => ({ quem: 'Cliente', mensagem: `Mensagem ${i}`, dataHora: '2026-12-10T12:00:00Z' }) as unknown as AtendimentoWhatsappMensagem);
+
+  const esperarLayout = () => new Promise<void>(resolve => setTimeout(resolve, 100));
+
+  const rolagem = () => fixture.nativeElement.ownerDocument.querySelector('.overflow-y-auto .space-y-3.p-4')?.closest('.overflow-y-auto') as HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AtendimentosDashboardComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AtendimentosDashboardComponent);
+    component = fixture.componentInstance;
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    http.match(() => true).forEach(r => { if (!r.cancelled) r.flush({ sucesso: true, dados: [] }); });
+  });
+
+  afterEach(() => fixture.nativeElement.remove());
+
+  const abrirHistorico = async (id: number, quantidade: number) => {
+    component.abrirHistorico({ id, protocolo: `P${id}`, whatsappId: '5522999998888' } as never);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.includes(`/${id}/`) || r.url.endsWith(`/${id}`)).flush({ sucesso: true, dados: mensagens(quantidade) });
+    fixture.detectChanges();
+    await esperarLayout();
+  };
+
+  const noFim = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight <= 2;
+
+  it('abre a conversa na última mensagem e repete ao trocar de atendimento', async () => {
+    await abrirHistorico(1, 200);
+    expect(rolagem().scrollHeight).toBeGreaterThan(rolagem().clientHeight);
+    expect(noFim(rolagem())).toBeTrue();
+
+    component.fecharHistorico();
+    fixture.detectChanges();
+    await abrirHistorico(2, 150);
+    expect(noFim(rolagem())).toBeTrue();
+  });
+
+  it('não tira o usuário do histórico quando o conteúdo cresce depois de ele rolar para cima', async () => {
+    await abrirHistorico(1, 200);
+    rolagem().scrollTop = 0;
+    await esperarLayout();
+    component.mensagens.update(m => [...m, ...mensagens(5)]);
+    fixture.detectChanges();
+    await esperarLayout();
+    expect(rolagem().scrollTop).toBe(0);
+  });
+
+  it('acompanha o fim quando o conteúdo cresce e o usuário já estava no fim', async () => {
+    await abrirHistorico(1, 200);
+    component.mensagens.update(m => [...m, ...mensagens(5)]);
+    fixture.detectChanges();
+    await esperarLayout();
+    expect(noFim(rolagem())).toBeTrue();
+  });
 });

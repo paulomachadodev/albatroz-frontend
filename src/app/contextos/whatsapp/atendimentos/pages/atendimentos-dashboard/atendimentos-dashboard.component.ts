@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, ViewChild, ElementRef, DestroyRef, inject } from '@angular/core';
+import { Component, OnInit, signal, computed, viewChild, effect, ElementRef, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpContext } from '@angular/common/http';
 import { Observable, Subject, Subscription, catchError, exhaustMap, filter, forkJoin, fromEvent, interval, merge, of, switchMap, takeUntil, timeout } from 'rxjs';
@@ -30,6 +30,7 @@ import { ThOrdenavelComponent, Ordenacao } from '../../../../../shared/component
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 
+const DISTANCIA_DO_FIM_PX = 80;
 const ORDENACAO_INICIAL: Ordenacao = { campo: 'ultimaMensagem', direcao: 'desc' };
 
 export const INTERVALO_ATUALIZACAO_MS = 30000;
@@ -144,7 +145,7 @@ export class AtendimentosDashboardComponent implements OnInit {
   carregandoMensagens = signal(false);
   termoBuscaMensagem = signal('');
 
-  @ViewChild('fimMensagens') fimMensagens?: ElementRef<HTMLDivElement>;
+  private readonly listaMensagens = viewChild<ElementRef<HTMLElement>>('listaMensagens');
 
   readonly rotulosStatus = ROTULOS_STATUS;
 
@@ -191,7 +192,27 @@ export class AtendimentosDashboardComponent implements OnInit {
     private confirm: ConfirmService,
     private toast: ToastService,
     private sanitizer: DomSanitizer
-  ) {}
+  ) {
+    effect(onCleanup => this.manterConversaNoFim(this.listaMensagens()?.nativeElement, onCleanup));
+  }
+
+  private manterConversaNoFim(lista: HTMLElement | undefined, onCleanup: (limpar: () => void) => void) {
+    const rolagem = lista?.closest<HTMLElement>('.overflow-y-auto');
+    if (!lista || !rolagem) return;
+    let noFim = true;
+    const irParaFim = () => { rolagem.scrollTop = rolagem.scrollHeight; };
+    const aoRolar = () => {
+      noFim = rolagem.scrollHeight - rolagem.scrollTop - rolagem.clientHeight <= DISTANCIA_DO_FIM_PX;
+    };
+    const observador = new ResizeObserver(() => { if (noFim) irParaFim(); });
+    irParaFim();
+    observador.observe(lista);
+    rolagem.addEventListener('scroll', aoRolar, { passive: true });
+    onCleanup(() => {
+      observador.disconnect();
+      rolagem.removeEventListener('scroll', aoRolar);
+    });
+  }
 
   ngOnInit() {
     this.carregarMensal();
@@ -512,18 +533,11 @@ export class AtendimentosDashboardComponent implements OnInit {
       next: res => {
         this.mensagens.set(res.dados ?? []);
         this.carregandoMensagens.set(false);
-        this.rolarParaFim();
       },
       error: err => {
         this.toast.erroServidor(err, 'Não foi possível carregar o histórico.');
         this.carregandoMensagens.set(false);
       }
-    });
-  }
-
-  private rolarParaFim() {
-    setTimeout(() => {
-      this.fimMensagens?.nativeElement.scrollIntoView({ block: 'end' });
     });
   }
 

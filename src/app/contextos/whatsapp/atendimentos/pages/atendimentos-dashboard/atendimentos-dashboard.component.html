@@ -353,7 +353,7 @@
       <app-spinner label="Carregando histórico..."></app-spinner>
     </div>
   } @else {
-    <div class="space-y-3 p-4">
+    <div #listaMensagens class="space-y-3 p-4">
       @for (msg of mensagensFiltradas(); track $index) {
         @let alinhamento = alinhamentoRemetente(msg.quem);
         <div class="flex" [class.justify-start]="alinhamento === 'esquerda'" [class.justify-end]="alinhamento === 'direita'" [class.justify-center]="alinhamento === 'centro'">
@@ -370,7 +370,6 @@
       } @empty {
         <p class="text-sm text-slate-400 text-center py-8">Nenhuma mensagem encontrada.</p>
       }
-      <div #fimMensagens></div>
     </div>
   }
 </app-drawer>

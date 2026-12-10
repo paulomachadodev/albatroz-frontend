@@ -322,12 +322,11 @@ export class CriarPostagemComponent {
     this.mensagemTrabalho.set('Criando as artes...');
     try {
       if (this.artes().length === 0) {
-        const titulo = this.tituloDaArte();
         if (this.produtos().length > 0) {
-          const criacao = await firstValueFrom(this.artesService.gerarCarrosselProdutos(atual.id, { formato: 2, modelo: 1, titulo, subtitulo: '' }));
+          const criacao = await firstValueFrom(this.artesService.gerarCarrosselProdutos(atual.id, { formato: 2, modelo: 1, titulo: '', subtitulo: '' }));
           if (!criacao.sucesso) throw new FalhaDoAssistente('Não foi possível criar as artes.');
         } else {
-          await this.criarArteDeFrase(atual.id, titulo);
+          await this.criarArteDeFrase(atual.id, this.tituloDaArte());
         }
       }
       await this.recarregarArtes();

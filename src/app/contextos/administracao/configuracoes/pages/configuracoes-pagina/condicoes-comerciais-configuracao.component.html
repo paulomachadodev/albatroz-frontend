@@ -130,14 +130,14 @@
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Reconferência automática das listas liberadas</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Roda a cada hora. Com as chaves desligadas, a lista continua no site mesmo que o preço ou o estoque de um produto mude (o PDF e o site já avisam isso ao cliente). Ligadas, o preço alterado atualiza a lista e gera um PDF novo sozinho, e a falta de estoque só deixa um aviso para você trocar o produto. A lista nunca sai do site.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Roda a cada hora. Com as chaves desligadas, a lista continua no site mesmo que o preço ou o estoque de um produto mude; o aviso de que preço e estoque podem mudar aparece dentro do PDF e do site. Ligadas, o preço alterado atualiza a lista e gera um PDF novo sozinho, e a falta de estoque só deixa um aviso para você trocar o produto. A lista nunca sai do site. Nenhuma mensagem é enviada ao cliente por essas chaves.</p>
           </div>
           <div class="space-y-4">
             <div class="flex items-start gap-3">
               <p-toggleswitch inputId="reconferir-por-preco" class="shrink-0" [(ngModel)]="reconferirPorPreco" [disabled]="!podeEditar()" ariaLabel="Atualizar a lista quando o preço mudar" [unstyled]="true" [pt]="togglePt" />
               <label for="reconferir-por-preco" class="cursor-pointer text-sm">
                 <span class="block font-semibold text-slate-700 dark:text-slate-200">Quando o preço de um produto mudar: atualizar a lista</span>
-                <span class="block text-xs text-slate-500">O preço e o total da lista são atualizados, o PDF antigo é apagado e um novo é gerado. A lista continua no site.</span>
+                <span class="block text-xs text-slate-500">O preço e o total da lista são atualizados, o PDF antigo é apagado e um novo é gerado. A lista continua no site. O cliente não recebe mensagem por isso.</span>
               </label>
             </div>
             <div class="flex items-start gap-3">

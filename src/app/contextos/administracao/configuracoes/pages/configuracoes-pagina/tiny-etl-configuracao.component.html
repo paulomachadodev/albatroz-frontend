@@ -28,13 +28,8 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-3">
-            <button type="button" (click)="salvarAlertaEmail()" [disabled]="salvandoAlertaEmail() || !emailAlertaValido()"
-                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-              {{ salvandoAlertaEmail() ? 'Salvando...' : 'Salvar' }}
-            </button>
-          </div>
         </section>
+        <app-barra-salvar class="mt-8" [alterado]="alterado()" [salvando]="salvandoAlertaEmail()" [desabilitado]="!emailAlertaValido()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvarAlertaEmail()" (descartar)="descartarAlteracoes()" />
       </fieldset>
     }
 

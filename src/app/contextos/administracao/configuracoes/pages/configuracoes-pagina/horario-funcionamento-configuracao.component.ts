@@ -14,12 +14,13 @@ import { normalizarHora, resumoPeriodo, validarFaixas } from '../../../../../sha
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { FUSOS_HORARIOS_BRASIL, HorarioFuncionamento } from '../../models/horario-funcionamento.model';
 import { HorarioFuncionamentoService } from '../../services/horario-funcionamento.service';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 @Component({
   selector: 'app-configuracao-horario-funcionamento',
   standalone: true,
-  imports: [FormsModule, SelectModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, EditorFaixasHorarioComponent, ExcecoesHorarioComponent],
+  imports: [BarraSalvarComponent, FormsModule, SelectModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent, EditorFaixasHorarioComponent, ExcecoesHorarioComponent],
   templateUrl: './horario-funcionamento-configuracao.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -57,6 +58,7 @@ export class HorarioFuncionamentoConfiguracaoComponent extends ConfiguracaoFormu
     this.carregar();
   }
 
+  protected override recarregarDados(): void | Promise<void> { return this.carregar(); }
   carregar(): void {
     this.carregando.set(true);
     this.servico.obter().pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({

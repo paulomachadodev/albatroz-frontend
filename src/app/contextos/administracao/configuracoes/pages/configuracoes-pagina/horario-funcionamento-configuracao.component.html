@@ -27,18 +27,14 @@
             <p class="text-sm text-slate-500 dark:text-slate-400">{{ textoUsuarios(usuariosQueSeguem()) }} este horário.</p>
           }
 
-          <div class="flex flex-wrap items-center justify-end gap-3">
-            <button type="button" (click)="salvar()" [disabled]="salvando()"
-                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-              {{ salvando() ? 'Salvando...' : 'Salvar' }}
-            </button>
-          </div>
         </section>
 
         <app-excecoes-horario titulo="Dias especiais" rotuloAdicionar="Adicionar dia especial" tituloModal="Novo dia especial"
                               tituloVazio="Nenhum dia especial. Cadastre feriados ou dias com horário diferente."
                               [itens]="diasEspeciais()" [desabilitado]="!podeEditar()" [salvando]="salvandoDiaEspecial()"
                               (criar)="criarDiaEspecial($event)" (apagar)="apagarDiaEspecial($event)" />
+
+        <app-barra-salvar [alterado]="alterado()" [salvando]="salvando()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvar()" (descartar)="descartarAlteracoes()" />
 
       </fieldset>
     }

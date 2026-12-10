@@ -22,13 +22,8 @@
                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-end gap-3">
-            <button type="button" (click)="salvarMetaContagem()" [disabled]="salvandoMetaContagem()"
-                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-              {{ salvandoMetaContagem() ? 'Salvando...' : 'Salvar' }}
-            </button>
-          </div>
         </section>
+        <app-barra-salvar class="mt-8" [alterado]="alterado()" [salvando]="salvandoMetaContagem()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvarMetaContagem()" (descartar)="descartarAlteracoes()" />
       </fieldset>
     }
 

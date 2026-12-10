@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -10,16 +10,18 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
+import { ConfiguracaoFormularioBase } from '../../../configuracoes/pages/configuracoes-pagina/configuracao-formulario.base';
 import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 
 @Component({
   selector: 'app-dados-empresa',
   standalone: true,
-  imports: [BtnIconeComponent, CampoMascaraComponent, FormsModule, SelectModule, ToggleSwitchModule, CabecalhoConfiguracaoComponent, BreadcrumbComponent],
+  imports: [BarraSalvarComponent, BtnIconeComponent, CampoMascaraComponent, FormsModule, SelectModule, ToggleSwitchModule, CabecalhoConfiguracaoComponent, BreadcrumbComponent],
   templateUrl: './dados-empresa.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
-export class DadosEmpresaComponent implements OnInit {
+export class DadosEmpresaComponent extends ConfiguracaoFormularioBase implements OnInit {
   readonly ufs = [
     'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE',
     'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
@@ -47,12 +49,19 @@ export class DadosEmpresaComponent implements OnInit {
   empresa: DadosEmpresa | null = null;
   substitutos: SubstitutoTributario[] = [];
 
-  constructor(
-    private service: DadosEmpresaService,
-    private toast: ToastService
-  ) {}
+  private readonly service = inject(DadosEmpresaService);
+  private readonly toast = inject(ToastService);
 
   ngOnInit() {
+    this.carregar();
+  }
+
+  protected override recarregarDados(): void {
+    this.carregar();
+  }
+
+  private carregar() {
+    this.carregando.set(true);
     this.service.obter().subscribe({
       next: res => {
         this.aplicar(res.dados!);
@@ -96,6 +105,7 @@ export class DadosEmpresaComponent implements OnInit {
       next: res => {
         this.salvando.set(false);
         this.aplicar(res.dados!);
+        this.marcarSalvo();
         this.toast.sucesso('Dados da empresa salvos.');
       },
       error: err => {
@@ -116,16 +126,19 @@ export class DadosEmpresaComponent implements OnInit {
       return;
     }
 
+    const estavaAlterado = this.alterado();
     this.enviandoLogo.set(true);
     this.service.enviarLogo(arquivo).subscribe({
       next: res => {
         this.enviandoLogo.set(false);
+        this.alterado.set(estavaAlterado);
         if (this.empresa) this.empresa.logoUrl = res.dados!.logoUrl;
         entrada.value = '';
         this.toast.sucesso('Logo atualizado.');
       },
       error: err => {
         this.enviandoLogo.set(false);
+        this.alterado.set(estavaAlterado);
         entrada.value = '';
         this.toast.erroServidor(err, 'Não foi possível enviar o logo.');
       }

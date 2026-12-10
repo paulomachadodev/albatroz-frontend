@@ -89,12 +89,6 @@
           }
         </section>
 
-        <div class="flex flex-wrap items-center justify-end gap-3">
-          <button type="button" (click)="salvarMetas()" [disabled]="salvando()"
-                  class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-            {{ salvando() ? 'Salvando...' : 'Salvar' }}
-          </button>
-        </div>
 
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="space-y-2">
@@ -156,6 +150,7 @@
           </div>
         </section>
 
+        <app-barra-salvar [alterado]="alterado()" [salvando]="salvando()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvarMetas()" (descartar)="descartarAlteracoes()" />
       </fieldset>
     }
 

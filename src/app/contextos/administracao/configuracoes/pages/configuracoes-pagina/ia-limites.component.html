@@ -113,14 +113,7 @@
             <p role="alert" class="text-sm text-red-600">Revise os valores não negativos, a reserva positiva, a concorrência inteira, o percentual entre 1 e 100 e o fuso válido.</p>
           }
 
-          @if (podeEditar()) {
-            <div class="flex flex-wrap items-center justify-end gap-3">
-              <button type="submit" [disabled]="processando() || form.invalid || !disponivel()"
-                      class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-                {{ processando() ? 'Processando...' : 'Salvar limites' }}
-              </button>
-            </div>
-          }
+          <app-barra-salvar [alterado]="alterado()" [salvando]="processando()" [desabilitado]="form.invalid || !disponivel()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvar()" (descartar)="descartarAlteracoes()" />
         </form>
 
         <section aria-labelledby="reservas-titulo">

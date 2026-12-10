@@ -1,0 +1,32 @@
+@if (podeEditar()) {
+  <div role="region" aria-label="Salvar alterações">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl backdrop-saturate-150 shadow-lg shadow-slate-900/10 dark:shadow-black/40 px-5 py-3">
+      <p class="flex items-center gap-2 text-sm font-medium" role="status" aria-live="polite">
+        @if (alterado()) {
+          <span class="size-2 rounded-full bg-amber-500 animate-pulse" aria-hidden="true"></span>
+          <span class="text-slate-800 dark:text-slate-100">Alterações não salvas</span>
+        } @else {
+          <span class="material-symbols-outlined text-base text-emerald-600 dark:text-emerald-400" aria-hidden="true">check_circle</span>
+          <span class="text-slate-500 dark:text-slate-400">Tudo salvo</span>
+        }
+      </p>
+      <div class="flex items-center gap-2">
+        @if (comDescartar() && alterado()) {
+          <button type="button" (click)="descartar.emit()" [disabled]="salvando()"
+                  class="px-4 py-2 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">
+            Descartar
+          </button>
+        }
+        <button type="button" (click)="salvar.emit()" [disabled]="salvando() || desabilitado()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+          @if (salvando()) {
+            <app-spinner tamanho="sm" [claro]="true" />
+            Salvando...
+          } @else {
+            {{ rotuloSalvar() }}
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

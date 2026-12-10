@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MoedaPipe } from '../../../../../shared/pipes/formatacao.pipes';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 type ModoMeta = 'valor' | 'percentual';
 interface RegraMeta {
@@ -31,7 +32,7 @@ interface VendedorMeta {
     vendaRecente: boolean;
     meta: number;
 }
-@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [FormsModule, SelectModule, BtnIconeComponent, MoedaPipe, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-metas', standalone: true, imports: [BarraSalvarComponent, FormsModule, SelectModule, BtnIconeComponent, MoedaPipe, CampoMoedaComponent, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './metas-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     readonly selectPt = PERFIL_SELECT_PT;
     readonly modosMeta = [{ valor: 'valor', rotulo: 'Valor fixo' }, { valor: 'percentual', rotulo: 'Percentual sobre ano anterior' }];
@@ -184,6 +185,7 @@ export class MetasConfiguracaoComponent extends ConfiguracaoFormularioBase imple
             }
         });
     }
+    protected override recarregarDados(): void | Promise<void> { return this.carregar(); }
     carregar() {
         this.carregando.set(true);
         this.configuracoesService.listar().pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => {

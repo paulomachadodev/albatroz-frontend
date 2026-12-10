@@ -36,6 +36,7 @@ Decidida pelo usuário em 2026-11-18, depois de dois erros seguidos na tela Estr
 | Dias da semana (chips D S T Q Q S S, máscara de bits, atalhos) | `app-seletor-dias-semana`; regras em `shared/utils/horario-acesso.util.ts` |
 | Lista de faixas de horário (dias, início, fim, 2 por dia) | `app-editor-faixas-horario` (`somenteLeitura` para só mostrar, `semDias` para só horas) |
 | Datas com horário especial ou fechado (dias especiais, liberações pontuais) | `app-excecoes-horario` (`compacto` no drawer) |
+| Rodapé fixo de salvamento (Salvar, Descartar, aviso de alterações não salvas) | `app-barra-salvar` (`alterado`, `salvando`, `desabilitado`, `podeEditar`, `comDescartar`; saídas `salvar`, `descartar`). A tela estende `ConfiguracaoFormularioBase` (detecta alteração, `marcarSalvo()`, `descartarAlteracoes()` com `recarregarDados()`, aviso ao fechar a aba) e a rota usa `canDeactivate: [configuracaoAlteradaGuard]`. Colocar a barra por último, fora do cartão, em contêiner com `space-y-*`. Sem autosave |
 | Menu suspenso | `app-menu-dropdown` |
 | Gráfico de barras | `app-grafico-barras` |
 | Recortar foto redonda de pessoa (arrastar, zoom, pinça) | `app-recorte-foto`; limites em `shared/utils/recorte-foto.util.ts` |

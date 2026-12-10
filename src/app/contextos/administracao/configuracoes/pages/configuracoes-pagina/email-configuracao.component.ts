@@ -10,8 +10,9 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-email', standalone: true, imports: [FormsModule, ToggleSwitchModule, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './email-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-email', standalone: true, imports: [BarraSalvarComponent, FormsModule, ToggleSwitchModule, CampoHintComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './email-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class EmailConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     private readonly configuracoesService = inject(ConfiguracoesService);
     private readonly toast = inject(ToastService);
@@ -56,6 +57,7 @@ export class EmailConfiguracaoComponent extends ConfiguracaoFormularioBase imple
             }
         });
     }
+    protected override recarregarDados(): void | Promise<void> { return this.carregar(); }
     carregar() {
         this.carregando.set(true);
         this.configuracoesService.listar().pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({ next: res => {

@@ -39,12 +39,23 @@ export abstract class ConfiguracaoFormularioBase {
   }
 
   podeSair(): boolean | Promise<boolean> {
-    return !this.alterado() || this.confirmacao.confirmar('Descartar alterações?', 'Há alterações não salvas nesta configuração.', { textoConfirmar: 'Descartar e sair', textoCancelar: 'Continuar editando' });
+    return !this.alterado() || this.confirmacao.confirmar('Alterações não salvas', 'Você tem alterações não salvas. Sair mesmo assim?', { textoConfirmar: 'Sair mesmo assim', textoCancelar: 'Continuar editando' });
+  }
+
+  protected recarregarDados(): void | Promise<void> {}
+
+  async descartarAlteracoes(): Promise<void> {
+    const confirmado = await this.confirmacao.confirmar('Descartar alterações?', 'As alterações não salvas serão perdidas e a tela volta ao último estado salvo.', { textoConfirmar: 'Descartar', textoCancelar: 'Continuar editando' });
+    if (!confirmado) return;
+    this.marcarSalvo();
+    await this.recarregarDados();
   }
 
   @HostListener('window:beforeunload', ['$event'])
   protegerAlteracoes(evento: BeforeUnloadEvent): void {
-    if (this.alterado()) evento.preventDefault();
+    if (!this.alterado()) return;
+    evento.preventDefault();
+    evento.returnValue = '';
   }
 }
 

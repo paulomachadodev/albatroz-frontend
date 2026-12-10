@@ -12,6 +12,7 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from '../../../configuracoes/pages/configuracoes-pagina/configuracao-formulario.base';
 
 export interface LinhaPermissao {
@@ -47,7 +48,7 @@ export function agruparPermissoes(permissoes: Permissao[]): GrupoPermissao[] {
 @Component({
   selector: 'app-perfil-editor',
   standalone: true,
-  imports: [FormsModule, SelectModule, ToggleSwitchModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent],
+  imports: [BarraSalvarComponent, FormsModule, SelectModule, ToggleSwitchModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent],
   templateUrl: './perfil-editor.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -79,6 +80,10 @@ export class PerfilEditorComponent extends ConfiguracaoFormularioBase implements
   nome = '';
   descricao = '';
   idPerfilOrigem: number | null = null;
+
+  protected override recarregarDados(): void {
+    this.ngOnInit();
+  }
 
   ngOnInit(): void {
     const permissoes: Observable<Resultado<Permissao[]>> = this.novo ? of({ sucesso: true, dados: [] }) : this.service.listarPermissoes();

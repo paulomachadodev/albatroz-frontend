@@ -236,12 +236,7 @@
         </div>
       </section>
 
-      <div class="flex flex-wrap items-center justify-end gap-3">
-        <button type="button" (click)="salvar()" [disabled]="salvando()"
-                class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-          {{ salvando() ? 'Salvando...' : 'Salvar' }}
-        </button>
-      </div>
+      <app-barra-salvar [alterado]="alterado()" [salvando]="salvando()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvar()" (descartar)="descartarAlteracoes()" />
     }
 
   </div>

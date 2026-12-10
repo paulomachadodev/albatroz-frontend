@@ -174,12 +174,7 @@
           @if (form.invalid && form.touched) {
             <p role="alert" class="text-sm text-red-600">Revise o nome, o idioma, o fuso e as cores no formato #RRGGBB, além dos limites de texto.</p>
           }
-          @if (podeEditar()) {
-            <div class="flex flex-wrap items-center justify-end gap-3">
-              <button type="submit" [disabled]="salvando() || form.invalid || !disponivel() || precisaAtualizar()"
-                      class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ salvando() ? 'Salvando...' : 'Salvar identidade' }}</button>
-            </div>
-          }
+          <app-barra-salvar [alterado]="alterado()" [salvando]="salvando()" [desabilitado]="form.invalid || !disponivel() || precisaAtualizar()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvar()" (descartar)="descartarAlteracoes()" />
         </form>
       }
     }

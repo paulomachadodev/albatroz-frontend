@@ -12,8 +12,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
-@Component({ selector: 'app-configuracao-condicoes-comerciais', standalone: true, imports: [RouterLink, SelectModule, ToggleSwitchModule, CampoMoedaComponent, FormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './condicoes-comerciais-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
+@Component({ selector: 'app-configuracao-condicoes-comerciais', standalone: true, imports: [BarraSalvarComponent, RouterLink, SelectModule, ToggleSwitchModule, CampoMoedaComponent, FormsModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent], templateUrl: './condicoes-comerciais-configuracao.component.html', host: { class: 'flex-1 flex flex-col min-h-0' } })
 export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormularioBase implements OnInit {
     protected override permissaoEdicao = 'cotacoes:editar';
     readonly togglePt = PT_TOGGLE;
@@ -111,5 +112,6 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
             }
         });
     }
+    protected override recarregarDados(): void { this.carregarCondicoesComerciais(); }
     ngOnInit() { this.carregarCondicoesComerciais(); this.carregando.set(false); }
 }

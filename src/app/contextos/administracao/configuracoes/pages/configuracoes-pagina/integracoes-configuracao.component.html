@@ -107,13 +107,8 @@
           </div>
         </section>
 
-        <div class="flex flex-wrap items-center justify-end gap-3">
-          <button type="button" (click)="salvarIntegracoes()" [disabled]="salvandoIntegracoes()"
-                  class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
-            {{ salvandoIntegracoes() ? 'Salvando...' : 'Salvar' }}
-          </button>
-        </div>
 
+        <app-barra-salvar [alterado]="alterado()" [salvando]="salvandoIntegracoes()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvarIntegracoes()" (descartar)="descartarAlteracoes()" />
       </fieldset>
     }
 

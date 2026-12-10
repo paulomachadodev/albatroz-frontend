@@ -12,6 +12,7 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import { IdentidadeMarca } from '../../models/identidade-marca.model';
 import { IdentidadeMarcaService } from '../../services/identidade-marca.service';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 
 function validarFusoMarca(controle: AbstractControl): { fuso: true } | null {
@@ -24,7 +25,7 @@ function validarIdiomaMarca(controle: AbstractControl): { idioma: true } | null 
 
 @Component({
   selector: 'app-identidade-marca', standalone: true,
-  imports: [AjudaCampoComponent, DatePipe, ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent],
+  imports: [BarraSalvarComponent, AjudaCampoComponent, DatePipe, ReactiveFormsModule, RouterLink, InputTextModule, BreadcrumbComponent, CabecalhoConfiguracaoComponent],
   templateUrl: './identidade-marca.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IdentidadeMarcaComponent extends ConfiguracaoFormularioBase {
@@ -84,6 +85,7 @@ export class IdentidadeMarcaComponent extends ConfiguracaoFormularioBase {
     this.carregar();
   }
 
+  protected override recarregarDados(): void | Promise<void> { return this.carregar(); }
   async carregar(): Promise<void> {
     if (!this.acessoValido() || this.salvando()) return;
     if (this.alterado() && !await this.podeSair()) return;

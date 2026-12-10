@@ -18,6 +18,7 @@ import { CampoHintComponent } from '../../../../../shared/components/campo-hint/
 import { CampoMoedaComponent } from '../../../../../shared/components/campo-moeda/campo-moeda.component';
 import { IaLimites, IaLimiteReserva } from '../../models/ia-limites.model';
 import { IaLimitesService } from '../../services/ia-limites.service';
+import { BarraSalvarComponent } from '../../../../../shared/components/barra-salvar/barra-salvar.component';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 
@@ -31,7 +32,7 @@ function inteiroOpcional(controle: AbstractControl): { inteiro: true } | null {
 
 @Component({
   selector: 'app-ia-limites', standalone: true,
-  imports: [BtnIconeComponent, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, CampoHintComponent, CampoMoedaComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ListagemPaginadaComponent, ModalComponent],
+  imports: [BarraSalvarComponent, BtnIconeComponent, DatePipe, DecimalPipe, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, CampoHintComponent, CampoMoedaComponent, BreadcrumbComponent, CabecalhoConfiguracaoComponent, ListagemPaginadaComponent, ModalComponent],
   templateUrl: './ia-limites.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class IaLimitesComponent extends ConfiguracaoFormularioBase {
@@ -94,6 +95,7 @@ export class IaLimitesComponent extends ConfiguracaoFormularioBase {
     this.carregar();
   }
 
+  protected override recarregarDados(): void | Promise<void> { return this.carregar(); }
   carregar(): void {
     if (!this.acessoValido() || this.processando()) return;
     this.cancelarAcao();

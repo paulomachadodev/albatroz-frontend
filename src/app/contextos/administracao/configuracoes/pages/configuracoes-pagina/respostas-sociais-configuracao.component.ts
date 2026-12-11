@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { finalize, forkJoin, of, catchError, takeUntil } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize, forkJoin, map, of, catchError, takeUntil } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
@@ -15,6 +15,14 @@ import { RespostasSociaisService } from '../../../../respostas-sociais/services/
 import { CLASSE_BADGE } from './badge-estado';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 import { RespostaSocialCanalCartaoComponent } from './resposta-social-canal-cartao.component';
+
+type AbaRespostas = 'instagram' | 'dados' | 'testar';
+
+const ABAS_RESPOSTAS: { id: AbaRespostas; titulo: string }[] = [
+  { id: 'instagram', titulo: 'Instagram' },
+  { id: 'dados', titulo: 'Dados que a IA usa' },
+  { id: 'testar', titulo: 'Testar' }
+];
 
 @Component({
   selector: 'app-respostas-sociais-configuracao',
@@ -41,8 +49,17 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   readonly resultadoTeste = signal<TesteRespostaResultado | null>(null);
   readonly erroTeste = signal<string | null>(null);
   private readonly auth = inject(AuthService);
+  private readonly navegador = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly abaDaUrl = toSignal(this.rota.queryParamMap.pipe(map(parametros => parametros.get('aba'))), { initialValue: this.rota.snapshot.queryParamMap.get('aba') });
   readonly dadosEmpresa = computed(() => this.configComentario() ?? this.configDirect());
   readonly podeAbrirCadastro = computed(() => this.contextoValido() && this.auth.temPermissao('configuracoes:ler'));
+  readonly abasVisiveis = computed(() => ABAS_RESPOSTAS.filter(aba =>
+    aba.id === 'instagram' || (aba.id === 'dados' && !!this.dadosEmpresa()) || (aba.id === 'testar' && !!this.dadosEmpresa() && this.podeEditar())));
+  readonly abaAtiva = computed<AbaRespostas>(() => {
+    const pedida = this.abaDaUrl();
+    return this.abasVisiveis().find(aba => aba.id === pedida)?.id ?? 'instagram';
+  });
   readonly precisaReconectar = computed(() => {
     const atual = this.conexao();
     return !!atual && (!atual.conectada || !atual.podeResponderComentarios || atual.escoposFaltando.length > 0);
@@ -80,6 +97,10 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
       this.configDirect.set(direct?.sucesso && direct.dados ? direct.dados : null);
       if (conexao?.sucesso && conexao.dados) this.conexao.set(conexao.dados);
     });
+  }
+
+  trocarAba(aba: AbaRespostas): void {
+    void this.navegador.navigate([], { relativeTo: this.rota, queryParams: { aba: aba === 'instagram' ? null : aba }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   aoSalvarComentario(dados: RespostaSocialConfig): void {

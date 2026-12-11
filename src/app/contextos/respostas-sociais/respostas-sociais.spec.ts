@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,7 +18,7 @@ import { RESPOSTAS_SOCIAIS_ROUTES } from './respostas-sociais.routes';
 
 const configuracao = (extra: Partial<RespostaSocialConfig> = {}): RespostaSocialConfig => ({
   canal: 1, ativo: false, publicarSemAprovacao: false, responderElogios: false, ocultarSpam: false, usarPrimeiroNome: true, usarEmojis: false,
-  destinoCompra: 3, bioComLink: false, telefoneCitado: null, siteCitado: null, telefoneEmpresa: '(22) 99999-8888', siteEmpresa: 'www.exemplo.com.br', horarioEmpresa: 'Seg a sex 9h às 18h; dom fechado', linkMapaEmpresa: 'https://maps.app.goo.gl/abc123',esperaRespostaSeg: 30, pausaHumanoMin: 15, tamanhoMaximo: 300,
+  destinoCompra: 3, bioComLink: false, telefoneCitado: null, siteCitado: null, telefoneEmpresa: '(22) 99999-8888', siteEmpresa: 'www.exemplo.com.br', horarioEmpresa: 'Seg a sex 9h às 18h; dom fechado', linkMapaEmpresa: 'https://maps.app.goo.gl/abc123', esperaRespostaSeg: 30, pausaHumanoMin: 15, tamanhoMaximo: 300,
   tom: null, assinatura: null, palavrasBloqueadas: null, instrucoes: null, desligadaEm: null, versao: 'v1', existe: true, ...extra
 });
 
@@ -147,6 +147,50 @@ describe('Respostas nas redes sociais', () => {
     const corpo = api.put.calls.mostRecent().args[1];
     expect('telefoneCitado' in corpo).toBeFalse();
     expect('siteCitado' in corpo).toBeFalse();
+  });
+
+  it('abre no Instagram, troca de aba sem perder o que foi digitado e guarda a aba na URL', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const raiz = harness.routeNativeElement as HTMLElement;
+    const painel = (n: number) => raiz.querySelectorAll('[role="tabpanel"]')[n] as HTMLElement;
+    const botoes = () => Array.from(raiz.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    expect(botoes().map(b => b.textContent?.trim())).toEqual(['Instagram', 'Dados que a IA usa', 'Testar']);
+    expect(painel(0).classList.contains('hidden')).toBeFalse();
+    expect(painel(1).classList.contains('hidden')).toBeTrue();
+    botoes()[1].click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toContain('aba=dados');
+    expect(painel(0).classList.contains('hidden')).toBeTrue();
+    expect(painel(1).classList.contains('hidden')).toBeFalse();
+    botoes()[0].click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).not.toContain('aba=');
+    expect(painel(0).classList.contains('hidden')).toBeFalse();
+  });
+
+  it('abre direto na aba pedida pela URL e ignora aba que não existe', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=testar', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const raiz = harness.routeNativeElement as HTMLElement;
+    expect(raiz.querySelectorAll('[role="tabpanel"]')[2].classList.contains('hidden')).toBeFalse();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=facebook', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    expect((harness.routeNativeElement as HTMLElement).querySelectorAll('[role="tabpanel"]')[0].classList.contains('hidden')).toBeFalse();
+  });
+
+  it('esconde a aba Testar sem a permissão de configurar', async () => {
+    permissoes.set(['respostas_sociais:ler']);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=testar', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const raiz = harness.routeNativeElement as HTMLElement;
+    expect(Array.from(raiz.querySelectorAll('[role="tab"]')).map(b => b.textContent?.trim())).toEqual(['Instagram', 'Dados que a IA usa']);
+    expect(raiz.querySelectorAll('[role="tabpanel"]')[0].classList.contains('hidden')).toBeFalse();
   });
 
   it('mostra Não cadastrado e só texto sem a permissão de configurações', async () => {

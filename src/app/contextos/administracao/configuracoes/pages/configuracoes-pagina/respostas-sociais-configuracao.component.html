@@ -6,6 +6,16 @@
     @if (carregando()) {
       <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-96 animate-pulse" aria-label="Carregando respostas nas redes sociais"></div>
     } @else {
+      <nav class="flex items-center gap-6 border-b border-slate-200 dark:border-slate-700 overflow-x-auto" role="tablist" aria-label="Respostas nas redes sociais">
+        @for (item of abasVisiveis(); track item.id) {
+          <button type="button" role="tab" [attr.aria-selected]="abaAtiva() === item.id" (click)="trocarAba(item.id)"
+                  class="pb-3 text-sm font-bold whitespace-nowrap border-b-2 transition-colors"
+                  [class.border-primary]="abaAtiva() === item.id" [class.text-primary]="abaAtiva() === item.id"
+                  [class.border-transparent]="abaAtiva() !== item.id" [class.text-slate-500]="abaAtiva() !== item.id">{{ item.titulo }}</button>
+        }
+      </nav>
+
+      <div class="space-y-8" [class.hidden]="abaAtiva() !== 'instagram'" role="tabpanel">
       @if (conexao(); as c) {
         <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3" aria-live="polite">
@@ -67,8 +77,10 @@
         [config]="configDirect()" [conexao]="conexao()" [podeEditar]="podeEditar()"
         (salvou)="aoSalvarDirect($event)" (recarregar)="recarregar()" (alteracao)="aoAlterarCartao(2, $event)" />
 
+      </div>
+
       @if (dadosEmpresa(); as d) {
-        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4" [class.hidden]="abaAtiva() !== 'dados'" role="tabpanel">
           <div class="space-y-1">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Dados que a IA usa</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">Vêm do cadastro da empresa. Só leitura aqui.</p>
@@ -102,7 +114,7 @@
 
       @if (configComentario() || configDirect()) {
         @if (podeEditar()) {
-          <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6" [class.hidden]="abaAtiva() !== 'testar'" role="tabpanel">
             <div class="space-y-1">
               <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Testar uma resposta</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">Usa a configuração salva. Nada é gravado nem enviado.</p>

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin, of, catchError, takeUntil } from 'rxjs';
+import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
@@ -39,6 +40,9 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   readonly conexao = signal<ConexaoRespostasSociais | null>(null);
   readonly resultadoTeste = signal<TesteRespostaResultado | null>(null);
   readonly erroTeste = signal<string | null>(null);
+  private readonly auth = inject(AuthService);
+  readonly dadosEmpresa = computed(() => this.configComentario() ?? this.configDirect());
+  readonly podeAbrirCadastro = computed(() => this.contextoValido() && this.auth.temPermissao('configuracoes:ler'));
   readonly precisaReconectar = computed(() => {
     const atual = this.conexao();
     return !!atual && (!atual.conectada || !atual.podeResponderComentarios || atual.escoposFaltando.length > 0);

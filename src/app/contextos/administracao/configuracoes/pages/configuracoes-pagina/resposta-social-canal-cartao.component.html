@@ -39,18 +39,6 @@
             @for (opcao of opcoesDestino; track opcao.valor) { <option [ngValue]="opcao.valor">{{ opcao.rotulo }}</option> }
           </select>
         </div>
-        @if (mostraTelefone) {
-          <div class="min-w-0">
-            <label [for]="'rs-telefone-' + canal()" class="text-xs font-semibold text-slate-500">Telefone citado</label>
-            <app-campo-mascara [inputId]="'rs-telefone-' + canal()" tipo="telefone" emitir="formatado" formControlName="telefoneCitado" placeholder="(22) 99999-8888" class="mt-1" />
-          </div>
-        }
-        @if (mostraSite) {
-          <div class="min-w-0">
-            <label [for]="'rs-site-' + canal()" class="text-xs font-semibold text-slate-500">Site citado</label>
-            <input [id]="'rs-site-' + canal()" type="text" formControlName="siteCitado" placeholder="www.exemplo.com.br" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
-          </div>
-        }
         <div class="min-w-0">
           <label [for]="'rs-espera-' + canal()" class="text-xs font-semibold text-slate-500">Espera antes de responder (segundos)</label>
           <input [id]="'rs-espera-' + canal()" type="number" min="0" max="3600" formControlName="esperaRespostaSeg" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />

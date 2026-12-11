@@ -5,7 +5,6 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { finalize } from 'rxjs';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
-import { CampoMascaraComponent } from '../../../../../shared/components/campo-mascara/campo-mascara.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import {
   CANAL_DIRECT_INSTAGRAM, ConexaoRespostasSociais, DestinoCompra, OPCOES_DESTINO_COMPRA, RespostaSocialConfig, RespostaSocialConfigRequisicao
@@ -18,7 +17,7 @@ const TEXTO_PADRAO_ERRO = 'Não foi possível salvar a configuração.';
 @Component({
   selector: 'app-resposta-social-canal-cartao',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ToggleSwitchModule, CampoHintComponent, CampoMascaraComponent],
+  imports: [ReactiveFormsModule, RouterLink, ToggleSwitchModule, CampoHintComponent],
   templateUrl: './resposta-social-canal-cartao.component.html',
   host: { class: 'block', '(input)': 'registrarAlteracao()', '(change)': 'registrarAlteracao()' }
 })
@@ -75,8 +74,6 @@ export class RespostaSocialCanalCartaoComponent {
     usarEmojis: [false],
     destinoCompra: [DestinoCompra.Alternar as number],
     bioComLink: [false],
-    telefoneCitado: [''],
-    siteCitado: ['', [Validators.maxLength(200)]],
     esperaRespostaSeg: [30, [Validators.required, Validators.min(0), Validators.max(3600)]],
     pausaHumanoMin: [60, [Validators.required, Validators.min(1), Validators.max(1440)]],
     tamanhoMaximo: [300, [Validators.required, Validators.min(40), Validators.max(1000)]],
@@ -97,14 +94,6 @@ export class RespostaSocialCanalCartaoComponent {
     });
   }
 
-  get mostraTelefone(): boolean {
-    return this.form.controls.destinoCompra.value !== DestinoCompra.Site;
-  }
-
-  get mostraSite(): boolean {
-    return this.form.controls.destinoCompra.value !== DestinoCompra.WhatsApp;
-  }
-
   registrarAlteracao(): void {
     if (this.podeEditar()) this.alteracao.emit(true);
   }
@@ -121,8 +110,6 @@ export class RespostaSocialCanalCartaoComponent {
       usarEmojis: dados.usarEmojis,
       destinoCompra: dados.destinoCompra,
       bioComLink: dados.bioComLink,
-      telefoneCitado: dados.telefoneCitado ?? '',
-      siteCitado: dados.siteCitado ?? '',
       esperaRespostaSeg: dados.esperaRespostaSeg,
       pausaHumanoMin: dados.pausaHumanoMin,
       tamanhoMaximo: dados.tamanhoMaximo,
@@ -153,8 +140,6 @@ export class RespostaSocialCanalCartaoComponent {
       usarEmojis: v.usarEmojis,
       destinoCompra: v.destinoCompra,
       bioComLink: v.bioComLink,
-      telefoneCitado: v.telefoneCitado.trim() || null,
-      siteCitado: v.siteCitado.trim() || null,
       esperaRespostaSeg: v.esperaRespostaSeg,
       pausaHumanoMin: this.ehDirect() ? v.pausaHumanoMin : atual.pausaHumanoMin,
       tamanhoMaximo: v.tamanhoMaximo,

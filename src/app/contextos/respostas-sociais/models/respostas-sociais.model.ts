@@ -86,6 +86,9 @@ export interface RespostaSocialConfig {
   bioComLink: boolean;
   telefoneCitado: string | null;
   siteCitado: string | null;
+  telefoneEmpresa: string | null;
+  siteEmpresa: string | null;
+  horarioEmpresa: string | null;
   esperaRespostaSeg: number;
   pausaHumanoMin: number;
   tamanhoMaximo: number;
@@ -98,7 +101,7 @@ export interface RespostaSocialConfig {
   existe: boolean;
 }
 
-export type RespostaSocialConfigRequisicao = Omit<RespostaSocialConfig, 'canal' | 'desligadaEm' | 'versao' | 'existe'> & { versaoEsperada: string | null };
+export type RespostaSocialConfigRequisicao = Omit<RespostaSocialConfig, 'canal' | 'desligadaEm' | 'versao' | 'existe' | 'telefoneCitado' | 'siteCitado' | 'telefoneEmpresa' | 'siteEmpresa' | 'horarioEmpresa'> & { versaoEsperada: string | null };
 
 export interface InteracaoSocial {
   id: number;

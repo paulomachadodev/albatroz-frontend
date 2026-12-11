@@ -1,0 +1,146 @@
+@if (config()) {
+  <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ titulo() }}</h2>
+        @if (ehDirect() && conexao()) { <span [class]="classeBadge[selo().tom]">{{ selo().texto }}</span> }
+      </div>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ descricao() }}</p>
+    </div>
+
+    @if (avisoReconectar()) {
+      <div role="alert" class="rounded-lg bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-300 space-y-2">
+        <p>Reconecte o Instagram para liberar a permissão de responder mensagens. <a routerLink="/configuracoes/meta" class="font-bold underline">Abrir Integração Meta</a></p>
+        @if (escoposFaltando().length) {
+          <details>
+            <summary class="cursor-pointer text-xs font-semibold">Permissões que faltam</summary>
+            <p class="mt-1 text-xs break-all">{{ escoposFaltando().join(', ') }}</p>
+          </details>
+        }
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="flex items-center gap-3">
+          <p-toggleswitch [inputId]="'rs-ativo-' + canal()" formControlName="ativo" (onChange)="registrarAlteracao()" [unstyled]="true" [pt]="togglePt" />
+          <label [for]="'rs-ativo-' + canal()" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Responder com IA</label>
+        </div>
+        <div class="flex items-center gap-3">
+          <p-toggleswitch [inputId]="'rs-publicar-' + canal()" formControlName="publicarSemAprovacao" (onChange)="registrarAlteracao()" [unstyled]="true" [pt]="togglePt" />
+          <label [for]="'rs-publicar-' + canal()" class="text-sm font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1">
+            Publicar sem aprovação
+            <app-campo-hint [texto]="ehDirect() ? 'Desligado, toda resposta espera a aprovação de uma pessoa na fila antes de ser enviada no Direct.' : 'Desligado, toda resposta espera a aprovação de uma pessoa na fila antes de aparecer no Instagram.'" />
+          </label>
+        </div>
+        <div class="min-w-0">
+          <label [for]="'rs-destino-' + canal()" class="text-xs font-semibold text-slate-500">Destino da compra</label>
+          <select [id]="'rs-destino-' + canal()" formControlName="destinoCompra" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60">
+            @for (opcao of opcoesDestino; track opcao.valor) { <option [ngValue]="opcao.valor">{{ opcao.rotulo }}</option> }
+          </select>
+        </div>
+        @if (mostraTelefone) {
+          <div class="min-w-0">
+            <label [for]="'rs-telefone-' + canal()" class="text-xs font-semibold text-slate-500">Telefone citado</label>
+            <app-campo-mascara [inputId]="'rs-telefone-' + canal()" tipo="telefone" emitir="formatado" formControlName="telefoneCitado" placeholder="(22) 99999-8888" class="mt-1" />
+          </div>
+        }
+        @if (mostraSite) {
+          <div class="min-w-0">
+            <label [for]="'rs-site-' + canal()" class="text-xs font-semibold text-slate-500">Site citado</label>
+            <input [id]="'rs-site-' + canal()" type="text" formControlName="siteCitado" placeholder="www.exemplo.com.br" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+          </div>
+        }
+        <div class="min-w-0">
+          <label [for]="'rs-espera-' + canal()" class="text-xs font-semibold text-slate-500">Espera antes de responder (segundos)</label>
+          <input [id]="'rs-espera-' + canal()" type="number" min="0" max="3600" formControlName="esperaRespostaSeg" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+          @if (form.controls.esperaRespostaSeg.touched && form.controls.esperaRespostaSeg.invalid) { <p role="alert" class="mt-1 text-xs text-red-600">Informe de 0 a 3600 segundos.</p> }
+        </div>
+        @if (ehDirect()) {
+          <div class="min-w-0">
+            <label [for]="'rs-pausa-' + canal()" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+              Pausa após resposta de pessoa (minutos)
+              <app-campo-hint texto="Quando alguém da equipe responde pelo app do Instagram, a IA fica quieta nessa conversa por esse tempo." />
+            </label>
+            <input [id]="'rs-pausa-' + canal()" type="number" min="1" max="1440" formControlName="pausaHumanoMin" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+            @if (form.controls.pausaHumanoMin.touched && form.controls.pausaHumanoMin.invalid) { <p role="alert" class="mt-1 text-xs text-red-600">Informe de 1 a 1440 minutos.</p> }
+          </div>
+        }
+        <div class="min-w-0">
+          <label [for]="'rs-tamanho-' + canal()" class="text-xs font-semibold text-slate-500">Tamanho máximo (caracteres)</label>
+          <input [id]="'rs-tamanho-' + canal()" type="number" min="40" max="1000" formControlName="tamanhoMaximo" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+          @if (form.controls.tamanhoMaximo.touched && form.controls.tamanhoMaximo.invalid) { <p role="alert" class="mt-1 text-xs text-red-600">Informe de 40 a 1000 caracteres.</p> }
+        </div>
+      </div>
+
+      <details class="group">
+        <summary class="cursor-pointer text-sm font-bold text-primary">Estilo e regras</summary>
+        <div class="mt-4 space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label [for]="'rs-tom-' + canal()" class="text-xs font-semibold text-slate-500">Tom</label>
+              <input [id]="'rs-tom-' + canal()" type="text" formControlName="tom" placeholder="Simpática e objetiva" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+            </div>
+            <div class="min-w-0">
+              <label [for]="'rs-assinatura-' + canal()" class="text-xs font-semibold text-slate-500">Assinatura</label>
+              <input [id]="'rs-assinatura-' + canal()" type="text" formControlName="assinatura" placeholder="Equipe Albatroz" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            @if (!ehDirect()) {
+              <div class="flex items-center gap-3">
+                <p-toggleswitch [inputId]="'rs-elogios-' + canal()" formControlName="responderElogios" (onChange)="registrarAlteracao()" [unstyled]="true" [pt]="togglePt" />
+                <label [for]="'rs-elogios-' + canal()" class="text-sm text-slate-700 dark:text-slate-200">Responder elogios</label>
+              </div>
+            }
+            <div class="flex items-center gap-3">
+              <p-toggleswitch [inputId]="'rs-nome-' + canal()" formControlName="usarPrimeiroNome" (onChange)="registrarAlteracao()" [unstyled]="true" [pt]="togglePt" />
+              <label [for]="'rs-nome-' + canal()" class="text-sm text-slate-700 dark:text-slate-200">Usar o primeiro nome</label>
+            </div>
+            <div class="flex items-center gap-3">
+              <p-toggleswitch [inputId]="'rs-emojis-' + canal()" formControlName="usarEmojis" (onChange)="registrarAlteracao()" [unstyled]="true" [pt]="togglePt" />
+              <label [for]="'rs-emojis-' + canal()" class="text-sm text-slate-700 dark:text-slate-200">Usar emojis</label>
+            </div>
+            <div class="flex items-center gap-3">
+              <p-toggleswitch [inputId]="'rs-bio-' + canal()" formControlName="bioComLink" (onChange)="registrarAlteracao()" [unstyled]="true" [pt]="togglePt" />
+              <label [for]="'rs-bio-' + canal()" class="text-sm text-slate-700 dark:text-slate-200">O perfil tem link na bio</label>
+            </div>
+            @if (!ehDirect()) {
+              <div class="flex items-center gap-3">
+                <p-toggleswitch [inputId]="'rs-spam-' + canal()" formControlName="ocultarSpam" [unstyled]="true" [pt]="togglePt" />
+                <label [for]="'rs-spam-' + canal()" class="text-sm text-slate-500 inline-flex items-center gap-1">
+                  Ocultar spam
+                  <span [class]="classeBadge.cinza">Ainda sem efeito</span>
+                </label>
+              </div>
+            }
+          </div>
+          <div class="min-w-0">
+            <label [for]="'rs-palavras-' + canal()" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+              Palavras bloqueadas
+              <app-campo-hint [texto]="ehDirect() ? 'Separe por vírgula. Mensagem ou resposta com uma dessas palavras vai para uma pessoa.' : 'Separe por vírgula. Comentário ou resposta com uma dessas palavras vai para uma pessoa.'" />
+            </label>
+            <input [id]="'rs-palavras-' + canal()" type="text" formControlName="palavrasBloqueadas" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
+          </div>
+          <div class="min-w-0">
+            <label [for]="'rs-instrucoes-' + canal()" class="text-xs font-semibold text-slate-500">Instruções livres</label>
+            <textarea [id]="'rs-instrucoes-' + canal()" rows="4" formControlName="instrucoes" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60"></textarea>
+          </div>
+        </div>
+      </details>
+
+      @if (erroSalvar(); as mensagem) {
+        <p role="alert" class="text-sm text-red-600 break-words">
+          {{ mensagem }}
+          @if (conflito()) { <button type="button" (click)="recarregar.emit()" class="ml-2 font-bold underline">Recarregar</button> }
+        </p>
+      }
+
+      @if (podeEditar()) {
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <button type="submit" [disabled]="salvando() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">{{ salvando() ? 'Salvando...' : 'Salvar' }}</button>
+        </div>
+      }
+    </form>
+  </section>
+}

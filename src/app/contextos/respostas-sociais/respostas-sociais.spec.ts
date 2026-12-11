@@ -6,9 +6,11 @@ import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmService } from '../../core/feedback/confirm.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { EmpresaFlagsService } from '../../core/empresa/empresa-flags.service';
 import { ApiService } from '../../core/http/api.service';
 import { CONFIGURACOES_ROUTES } from '../administracao/configuracoes/configuracoes.routes';
+import { RespostaSocialCanalCartaoComponent } from '../administracao/configuracoes/pages/configuracoes-pagina/resposta-social-canal-cartao.component';
 import { RespostasSociaisConfiguracaoComponent } from '../administracao/configuracoes/pages/configuracoes-pagina/respostas-sociais-configuracao.component';
 import { InteracaoSocial, RespostaSocialConfig } from './models/respostas-sociais.model';
 import { FilaRespostasComponent } from './pages/fila-respostas/fila-respostas.component';
@@ -23,7 +25,7 @@ const configuracao = (extra: Partial<RespostaSocialConfig> = {}): RespostaSocial
 const interacao = (extra: Partial<InteracaoSocial> = {}): InteracaoSocial => ({
   id: 5, canal: 1, idExterno: 'x', nomeAutor: 'Ana', texto: 'Quanto custa?', recebidoEm: '2026-12-11T12:00:00Z', situacao: 2, intencao: 'compra',
   respostaTexto: 'Chame no WhatsApp', respostaGeradaEm: null, respostaEnviadaEm: null, respostaAutomatica: false, motivoHumano: null,
-  erroSanitizado: null, tentativas: 0, atualizadoEm: '2026-12-11T12:00:00Z', ...extra
+  erroSanitizado: null, tentativas: 0, atualizadoEm: '2026-12-11T12:00:00Z', conversaId: null, eco: false, idExternoAutor: null, ...extra
 });
 
 describe('Respostas nas redes sociais', () => {
@@ -34,7 +36,7 @@ describe('Respostas nas redes sociais', () => {
     permissoes.set(['respostas_sociais:ler', 'respostas_sociais:aprovar', 'respostas_sociais:configurar']);
     api = {
       get: jasmine.createSpy('get').and.callFake((caminho: string) => of(
-        caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: false, podeAssinarWebhook: true, escoposFaltando: ['instagram_manage_comments'], situacaoConexao: 1, expiraEm: null, urlWebhook: 'https://api/webhook', tokenVerificacao: 'tok' } }
+        caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: false, podeResponderMensagens: false, podeAssinarWebhook: true, escoposFaltando: ['instagram_manage_comments'], escoposFaltandoMensagens: ['instagram_manage_messages'], situacaoConexao: 1, expiraEm: null, urlWebhook: 'https://api/webhook', tokenVerificacao: 'tok' } }
           : caminho.includes('pendentes') ? { sucesso: true, dados: { total: 2, rascunhos: 1, precisaDePessoa: 1 } }
           : { sucesso: true, dados: configuracao() })),
       getPaginado: jasmine.createSpy('getPaginado').and.returnValue(of({ sucesso: true, dados: { dados: [interacao()], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 10 } })),
@@ -81,30 +83,119 @@ describe('Respostas nas redes sociais', () => {
     expect(pagina.podeAprovarItem(interacao())).toBeFalse();
   });
 
-  it('salva a configuração com a versão esperada e mostra o erro da API', async () => {
+  const cartao = (harness: RouterTestingHarness, canal: number): RespostaSocialCanalCartaoComponent => {
+    const elementos = harness.routeDebugElement!.queryAll(el => el.componentInstance instanceof RespostaSocialCanalCartaoComponent);
+    return elementos.map(e => e.componentInstance as RespostaSocialCanalCartaoComponent).find(c => c.canal() === canal)!;
+  };
+
+  it('salva a configuração do canal 1 com a versão esperada e mostra o erro da API', async () => {
     const harness = await RouterTestingHarness.create();
-    const pagina = await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('instagram_manage_comments');
-    pagina.form.controls.ativo.setValue(true);
-    pagina.salvar();
+    const comentario = cartao(harness, 1);
+    comentario.form.controls.ativo.setValue(true);
+    comentario.salvar();
     const corpo = api.put.calls.mostRecent().args[1];
     expect(api.put.calls.mostRecent().args[0]).toBe('/v1/respostas-sociais/config/1');
     expect(corpo.versaoEsperada).toBe('v1');
     expect(corpo.ativo).toBeTrue();
 
     api.put.and.returnValue(throwError(() => new HttpErrorResponse({ status: 400, error: { sucesso: false, erro: { codigo: 'VALIDACAO', mensagem: 'Selecione a conta do Instagram em Integrações sociais antes de ligar a resposta com IA.' } } })));
-    pagina.salvar();
-    expect(pagina.erroSalvar()).toContain('Selecione a conta do Instagram');
+    comentario.salvar();
+    expect(comentario.erroSalvar()).toContain('Selecione a conta do Instagram');
+  });
+
+  it('mostra o cartão do Direct com aviso de reconexão e salva no canal 2 com pausa', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const texto = harness.routeNativeElement?.textContent ?? '';
+    expect(texto).toContain('Instagram Direct');
+    expect(texto).toContain('instagram_manage_messages');
+    expect(texto).toContain('Falta permissão');
+    const direct = cartao(harness, 2);
+    expect(direct.ehDirect()).toBeTrue();
+    direct.form.controls.pausaHumanoMin.setValue(90);
+    direct.salvar();
+    expect(api.put.calls.mostRecent().args[0]).toBe('/v1/respostas-sociais/config/2');
+    expect(api.put.calls.mostRecent().args[1].pausaHumanoMin).toBe(90);
+    expect(api.put.calls.mostRecent().args[1].responderElogios).toBeFalse();
+
+    direct.form.controls.pausaHumanoMin.setValue(0);
+    api.put.calls.reset();
+    direct.salvar();
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  it('mostra a mensagem da API ao ligar o Direct sem a permissão de mensagens', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    const direct = cartao(harness, 2);
+    api.put.and.returnValue(throwError(() => new HttpErrorResponse({ status: 400, error: { sucesso: false, erro: { codigo: 'VALIDACAO', mensagem: 'Para ligar a resposta com IA no Direct, reconecte o Instagram em Integrações sociais e aceite a permissão de gerenciar mensagens.' } } })));
+    direct.form.controls.ativo.setValue(true);
+    direct.salvar();
+    expect(direct.erroSalvar()).toContain('reconecte o Instagram');
   });
 
   it('testa um comentário sem gravar', async () => {
     api.post.and.returnValue(of({ sucesso: true, dados: { texto: 'Olá', intencao: 'compra', precisaHumano: false, motivo: null, destinoUsado: 1 } }));
     const harness = await RouterTestingHarness.create();
     const pagina = await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
-    pagina.teste.setValue({ texto: 'Quanto custa?', nomeAutor: '' });
+    pagina.teste.setValue({ canal: 1, texto: 'Quanto custa?', nomeAutor: '' });
     pagina.testar();
     expect(api.post).toHaveBeenCalledWith('/v1/respostas-sociais/testar', { canal: 1, texto: 'Quanto custa?', nomeAutor: null });
     expect(pagina.resultadoTeste()?.texto).toBe('Olá');
+  });
+
+  it('testa uma mensagem do Direct e mostra a intenção de falar com uma pessoa', async () => {
+    api.post.and.returnValue(of({ sucesso: true, dados: { texto: '', intencao: 'atendente', precisaHumano: true, motivo: 'Pediu atendente', destinoUsado: 1 } }));
+    const harness = await RouterTestingHarness.create();
+    const pagina = await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    pagina.teste.setValue({ canal: 2, texto: 'Quero falar com alguém', nomeAutor: '' });
+    pagina.testar();
+    harness.detectChanges();
+    expect(api.post).toHaveBeenCalledWith('/v1/respostas-sociais/testar', { canal: 2, texto: 'Quero falar com alguém', nomeAutor: null });
+    const texto = harness.routeNativeElement?.textContent ?? '';
+    expect(texto).toContain('Pediu para falar com uma pessoa');
+    expect(texto).toContain('Precisaria de uma pessoa');
+  });
+
+  it('filtra a fila pelo canal Direct', async () => {
+    const harness = await RouterTestingHarness.create();
+    const pagina = await harness.navigateByUrl('/atendimento/respostas-sociais', FilaRespostasComponent);
+    pagina.filtro = { canal: 2 };
+    pagina.aplicarFiltros();
+    expect(api.getPaginado.calls.mostRecent().args[2]).toEqual({ canal: 2, situacao: undefined });
+  });
+
+  it('rotula a mensagem da loja e esconde as ações', async () => {
+    api.getPaginado.and.returnValue(of({ sucesso: true, dados: { dados: [interacao({ id: 8, canal: 2, eco: true, situacao: 5, nomeAutor: null, respostaTexto: null, texto: 'Já separei seu pedido', intencao: null, motivoHumano: 'Mensagem enviada pela equipe.' })], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 10 } }));
+    const harness = await RouterTestingHarness.create();
+    const pagina = await harness.navigateByUrl('/atendimento/respostas-sociais', FilaRespostasComponent);
+    harness.detectChanges();
+    const item = pagina.itens()[0];
+    expect(harness.routeNativeElement?.textContent).toContain('Mensagem da loja');
+    expect(pagina.editavel(item)).toBeFalse();
+    expect(pagina.podeIgnorar(item)).toBeFalse();
+    expect(pagina.podeReprocessar({ ...item, situacao: 7 })).toBeFalse();
+  });
+
+  it('mostra a mensagem da API quando a janela de 24 horas venceu e mantém a tela', async () => {
+    api.getPaginado.and.returnValue(of({ sucesso: true, dados: { dados: [interacao({ canal: 2, situacao: 2, motivoHumano: 'Janela de 24 horas' })], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 10 } }));
+    api.post.and.callFake((caminho: string) => caminho.includes('/aprovar')
+      ? throwError(() => new HttpErrorResponse({ status: 409, error: { sucesso: false, erro: { codigo: 'CONFLITO', mensagem: 'Passaram mais de 24 horas desde a última mensagem do cliente.' } } }))
+      : of({ sucesso: true, dados: interacao() }));
+    const toast = TestBed.inject(ToastService);
+    const espiao = spyOn(toast, 'erroServidor').and.callThrough();
+    const harness = await RouterTestingHarness.create();
+    const pagina = await harness.navigateByUrl('/atendimento/respostas-sociais', FilaRespostasComponent);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Janela de 24 horas');
+    await pagina.aprovar(pagina.itens()[0]);
+    expect(espiao).toHaveBeenCalled();
+    expect(toast.mensagemServidor(espiao.calls.mostRecent().args[0], 'x')).toContain('Passaram mais de 24 horas');
+    expect(pagina.itens().length).toBe(1);
+    expect(pagina.processando()).toBeNull();
   });
 });

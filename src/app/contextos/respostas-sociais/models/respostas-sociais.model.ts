@@ -1,4 +1,14 @@
 export const CANAL_COMENTARIO_INSTAGRAM = 1;
+export const CANAL_DIRECT_INSTAGRAM = 2;
+
+export const OPCOES_CANAL: { valor: number; rotulo: string }[] = [
+  { valor: CANAL_COMENTARIO_INSTAGRAM, rotulo: 'Comentário do Instagram' },
+  { valor: CANAL_DIRECT_INSTAGRAM, rotulo: 'Direct do Instagram' }
+];
+
+export function rotuloCanal(canal: number): string {
+  return OPCOES_CANAL.find(o => o.valor === canal)?.rotulo ?? 'Canal';
+}
 
 export enum SituacaoInteracao {
   Nova = 1,
@@ -51,6 +61,7 @@ const ROTULO_INTENCAO: Record<string, string> = {
   reclamacao: 'Reclamação',
   ofensa: 'Ofensa',
   spam: 'Spam',
+  atendente: 'Pediu para falar com uma pessoa',
   outro: 'Outro'
 };
 
@@ -106,11 +117,14 @@ export interface InteracaoSocial {
   erroSanitizado: string | null;
   tentativas: number;
   atualizadoEm: string;
+  conversaId: number | null;
+  eco: boolean;
+  idExternoAutor: string | null;
 }
 
 export interface FiltroInteracoes {
   situacao?: number;
-  canal: number;
+  canal?: number;
 }
 
 export interface TesteRespostaRequisicao {
@@ -139,8 +153,10 @@ export interface ConexaoRespostasSociais {
   nomeConta: string | null;
   usuarioInstagram: string | null;
   podeResponderComentarios: boolean;
+  podeResponderMensagens: boolean;
   podeAssinarWebhook: boolean;
   escoposFaltando: string[];
+  escoposFaltandoMensagens: string[];
   situacaoConexao: number | null;
   expiraEm: string | null;
   urlWebhook: string | null;

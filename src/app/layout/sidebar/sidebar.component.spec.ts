@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { ApiService } from '../../core/http/api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { EmpresaFlagsService } from '../../core/empresa/empresa-flags.service';
 import { ThemeService } from '../../core/theme/theme.service';
@@ -19,6 +21,7 @@ describe('Menu lateral', () => {
       imports: [SidebarComponent],
       providers: [
         provideRouter([]),
+        { provide: ApiService, useValue: { get: () => of({ sucesso: true, dados: { total: 0, rascunhos: 0, precisaDePessoa: 0 } }) } },
         { provide: AuthService, useValue: { usuario, empresaIdAtual: () => empresa(), temPermissao: () => true, podeAcessarDashboard: () => true } },
         { provide: EmpresaFlagsService, useValue: { carregar: () => undefined, tinyAtivo: () => false } },
         { provide: ThemeService, useValue: { temaAtual: () => 'light' } }

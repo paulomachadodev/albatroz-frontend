@@ -112,6 +112,13 @@ export const routes: Routes = [
           import('./contextos/whatsapp/atendimentos/atendimentos.routes').then(m => m.ATENDIMENTOS_ROUTES)
       },
       {
+        path: 'atendimento/respostas-sociais',
+        canActivate: [permissaoGuard],
+        data: { permissao: 'respostas_sociais:ler' },
+        loadChildren: () =>
+          import('./contextos/respostas-sociais/respostas-sociais.routes').then(m => m.RESPOSTAS_SOCIAIS_ROUTES)
+      },
+      {
         path: 'financeiro/cartoes',
         canActivate: [permissaoGuard],
         data: { permissao: 'cartoes:ler' },

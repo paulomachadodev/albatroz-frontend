@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -8,6 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { EmpresaFlagsService } from '../../core/empresa/empresa-flags.service';
 import { LogoBadgeComponent } from '../../shared/components/logo-badge/logo-badge.component';
+import { RespostasSociaisService } from '../../contextos/respostas-sociais/services/respostas-sociais.service';
 import { ScrollLockService } from '../../shared/services/scroll-lock.service';
 import { ItemMenu, MENU_CATALOGO, encontrarPagina, filtrarMenu, listarPaginas, normalizarBusca } from './menu-catalogo';
 
@@ -30,7 +31,9 @@ export class SidebarComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly empresaFlags = inject(EmpresaFlagsService);
   private readonly scrollLock = inject(ScrollLockService);
+  private readonly respostasSociais = inject(RespostasSociaisService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogoMobile');
   private readonly buscaDesktop = viewChild<ElementRef<HTMLInputElement>>('buscaDesktop');
   private ultimoFoco: HTMLElement | null = null;
@@ -73,6 +76,14 @@ export class SidebarComponent implements OnDestroy {
       this.busca.set('');
     });
     effect(() => {
+      const empresa = this.auth.empresaIdAtual();
+      const permitido = this.auth.temPermissao('respostas_sociais:ler');
+      untracked(() => {
+        if (empresa && permitido) this.respostasSociais.contarPendentes().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ error: () => undefined });
+        else this.respostasSociais.pendentes.set(0);
+      });
+    });
+    effect(() => {
       const chave = this.chavePreferencias();
       untracked(() => {
       const preferencias = this.lerPreferencias(chave);
@@ -94,6 +105,11 @@ export class SidebarComponent implements OnDestroy {
         untracked(() => this.persistir());
       }
     });
+  }
+
+  selo(item: ItemMenu): number {
+    if (item.selo === 'respostas-sociais') return this.respostasSociais.pendentes();
+    return item.filhos?.reduce((total, filho) => total + this.selo(filho), 0) ?? 0;
   }
 
   expandido(item: ItemMenu): boolean {

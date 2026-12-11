@@ -9,6 +9,7 @@ export interface ItemMenu {
   qualquerPermissao?: string[];
   apenasComTiny?: boolean;
   apenasDashboard?: boolean;
+  selo?: 'respostas-sociais';
   filhos?: ItemMenu[];
 }
 
@@ -45,7 +46,8 @@ export const MENU_CATALOGO: ItemMenu[] = [
     { id: 'balanco', label: 'Balanço', rota: '/balanco', permissao: 'balanco:ler', apenasComTiny: true }
   ] },
   { id: 'atendimento', label: 'Atendimento', icone: 'forum', filhos: [
-    { id: 'whatsapp', label: 'WhatsApp', rota: '/whatsapp/atendimentos', permissao: 'atendimento:ler' }
+    { id: 'whatsapp', label: 'WhatsApp', rota: '/whatsapp/atendimentos', permissao: 'atendimento:ler' },
+    { id: 'respostas-sociais', label: 'Respostas sociais', rota: '/atendimento/respostas-sociais', permissao: 'respostas_sociais:ler', selo: 'respostas-sociais' }
   ] },
   { id: 'financeiro', label: 'Financeiro', icone: 'payments', filhos: [
     { id: 'cartoes', label: 'Cartões', rota: '/financeiro/cartoes', permissao: 'cartoes:ler' },

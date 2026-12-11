@@ -25,7 +25,7 @@
             <div class="min-w-0">
               <label for="meta-app-id" class="text-xs font-semibold text-slate-500">App ID</label>
               <input pInputText id="meta-app-id" type="text" inputmode="numeric" formControlName="appId" autocomplete="off" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
-              @if (form.controls.appId.touched && form.controls.appId.invalid) { <p class="mt-1 text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
+              @if (form.controls.appId.touched && form.controls.appId.invalid) { <p role="alert" class="mt-1 text-xs text-red-600">Só números, de 5 a 30 dígitos.</p> }
             </div>
             <div class="min-w-0">
               <label for="meta-app-secret" class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
@@ -33,7 +33,7 @@
                 @if (configurado()) { <app-campo-hint texto="Deixe em branco para manter o App Secret atual." /> }
               </label>
               <input pInputText id="meta-app-secret" type="password" formControlName="appSecret" [placeholder]="configurado() ? '••••••••' : ''" autocomplete="new-password" spellcheck="false" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
-              @if (form.controls.appSecret.touched && form.controls.appSecret.invalid) { <p class="mt-1 text-xs text-red-600">De 16 a 128 caracteres, sem espaços.</p> }
+              @if (form.controls.appSecret.touched && form.controls.appSecret.invalid) { <p role="alert" class="mt-1 text-xs text-red-600">De 16 a 128 caracteres, sem espaços.</p> }
             </div>
           </fieldset>
           @if (podeEditar()) {

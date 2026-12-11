@@ -30,7 +30,7 @@
           <button type="submit" [disabled]="ocupado() || form.invalid" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">Salvar</button>
         }
         @if (aplicativo()?.configurado) {
-          <button type="button" (click)="editandoApp.set(false)" class="text-sm font-semibold text-slate-500 hover:underline">Cancelar</button>
+          <button type="button" (click)="editandoApp.set(false)" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Cancelar</button>
         }
       </div>
       <details class="text-sm text-slate-600 dark:text-slate-300">
@@ -40,7 +40,7 @@
           <li>Em Login do Facebook para Empresas, cadastre este endereço como URI de redirecionamento:
             <span class="mt-1 flex flex-wrap items-center gap-2">
               <code class="break-all rounded bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs">{{ aplicativo()?.uriRetorno }}</code>
-              <button type="button" (click)="copiarUri()" class="text-xs font-bold text-primary hover:underline">{{ uriCopiada() ? 'Copiado' : 'Copiar' }}</button>
+              <button type="button" (click)="copiarUri()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">{{ uriCopiada() ? 'Copiado' : 'Copiar' }}</button>
             </span>
           </li>
           <li>Em Configurações do app, Básico, copie o App ID e o App Secret.</li>
@@ -50,12 +50,12 @@
   } @else if (!conexao()) {
     <div class="space-y-6">
       <p class="text-sm text-slate-500 dark:text-slate-400">Conecte a Página e o Instagram profissional da empresa para publicar.</p>
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-end gap-3">
         @if (podeCriar()) {
           <button type="button" (click)="conectar()" [disabled]="ocupado()" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">Conectar com a Meta</button>
         }
         @if (podeEditar()) {
-          <button type="button" (click)="editandoApp.set(true)" class="text-sm font-semibold text-slate-500 hover:underline">Alterar aplicativo</button>
+          <button type="button" (click)="editandoApp.set(true)" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Alterar aplicativo</button>
         }
       </div>
     </div>
@@ -79,18 +79,18 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Nenhuma Página ou Instagram profissional encontrado. Confirme que a conta administra a Página e que o Instagram é profissional e está vinculado a ela.</p>
         }
       </fieldset>
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-end gap-3">
         @if (podeEditar() && selecaoAlterada()) {
           <button type="button" (click)="salvarSelecao()" [disabled]="ocupado()" class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">Salvar seleção</button>
         }
         @if (podeCriar()) {
-          <button type="button" (click)="conectar()" [disabled]="ocupado()" class="text-sm font-semibold text-primary hover:underline disabled:opacity-50">Reconectar</button>
+          <button type="button" (click)="conectar()" [disabled]="ocupado()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Reconectar</button>
         }
         @if (podeEditar()) {
-          <button type="button" (click)="editandoApp.set(true)" class="text-sm font-semibold text-slate-500 hover:underline">Alterar aplicativo</button>
+          <button type="button" (click)="editandoApp.set(true)" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 transition-all">Alterar aplicativo</button>
         }
         @if (podeExcluir()) {
-          <button type="button" (click)="pedirDesconexao()" [disabled]="ocupado()" class="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50">Desconectar</button>
+          <button type="button" (click)="pedirDesconexao()" [disabled]="ocupado()" class="px-4 py-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/50 disabled:opacity-50 transition-all">Desconectar</button>
         }
       </div>
     </div>

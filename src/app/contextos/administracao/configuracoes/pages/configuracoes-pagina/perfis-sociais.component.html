@@ -76,7 +76,7 @@
               </div>
             </td>
             <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">{{ item.atualizadoEm | date:'dd/MM/yyyy HH:mm' }} local</td>
-            <td class="px-6 py-4">
+            <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
               @if (podeEditar()) {
                 <div class="flex justify-end gap-2">
                   <app-btn-icone icone="edit" titulo="Editar ou inativar perfil" (clicar)="abrir(item)"></app-btn-icone>

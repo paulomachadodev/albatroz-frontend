@@ -32,6 +32,7 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   readonly opcoesCanal = OPCOES_CANAL;
   readonly rotuloIntencao = rotuloIntencao;
   readonly carregando = signal(true);
+  readonly assinando = signal(false);
   readonly testando = signal(false);
   readonly configComentario = signal<RespostaSocialConfig | null>(null);
   readonly configDirect = signal<RespostaSocialConfig | null>(null);
@@ -97,6 +98,20 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
 
   recarregar(): void {
     this.carregarTudo();
+  }
+
+  assinarWebhook(): void {
+    if (!this.podeEditar() || this.assinando()) return;
+    this.assinando.set(true);
+    this.service.assinarWebhook().pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef), finalize(() => this.assinando.set(false))).subscribe({
+      next: resposta => {
+        if (!resposta.sucesso) { this.toast.erro('Erro', resposta.erro?.mensagem ?? 'Não foi possível assinar o webhook.'); return; }
+        const semComentarios = resposta.parcial || (resposta.camposNaoAssinados?.length ?? 0) > 0;
+        if (semComentarios) this.toast.aviso('Mensagens assinadas. Os comentários ficam assinados pelo painel da Meta.');
+        else this.toast.sucesso('Webhook assinado: comentários e mensagens.');
+      },
+      error: erro => this.toast.erroServidor(erro, 'Não foi possível assinar o webhook.')
+    });
   }
 
   async copiar(valor: string | null, nome: string): Promise<void> {

@@ -162,3 +162,11 @@ export interface ConexaoRespostasSociais {
   urlWebhook: string | null;
   tokenVerificacao: string | null;
 }
+
+export interface AssinaturaWebhookResposta {
+  sucesso: boolean;
+  camposAssinados?: string[];
+  camposNaoAssinados?: string[];
+  parcial?: boolean;
+  erro?: { codigo: string; mensagem: string };
+}

@@ -161,6 +161,42 @@ describe('Respostas nas redes sociais', () => {
     expect(texto).toContain('Precisaria de uma pessoa');
   });
 
+  it('assina o webhook e mostra sucesso, aviso parcial e a mensagem de erro do backend', async () => {
+    const toast = TestBed.inject(ToastService);
+    const sucesso = spyOn(toast, 'sucesso');
+    const aviso = spyOn(toast, 'aviso');
+    const erro = spyOn(toast, 'erro');
+    const harness = await RouterTestingHarness.create();
+    const pagina = await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const botoes = () => Array.from(harness.routeNativeElement!.querySelectorAll('button')).filter(b => b.textContent?.trim() === 'Assinar webhook');
+    expect(botoes().length).toBe(1);
+
+    api.post.and.returnValue(of({ sucesso: true, camposAssinados: ['comments', 'messages'], camposNaoAssinados: [], parcial: false }));
+    pagina.assinarWebhook();
+    expect(api.post).toHaveBeenCalledWith('/v1/respostas-sociais/conexao/webhook/assinar', {});
+    expect(sucesso).toHaveBeenCalledWith('Webhook assinado: comentários e mensagens.');
+    expect(pagina.assinando()).toBeFalse();
+
+    api.post.and.returnValue(of({ sucesso: true, camposAssinados: ['messages'], camposNaoAssinados: ['comments'], parcial: true }));
+    pagina.assinarWebhook();
+    expect(aviso).toHaveBeenCalledWith('Mensagens assinadas. Os comentários ficam assinados pelo painel da Meta.');
+
+    api.post.and.returnValue(throwError(() => new HttpErrorResponse({ status: 503, error: { sucesso: false, erro: { codigo: 'EXTERNO', mensagem: 'A Meta não respondeu. Tente de novo.' } } })));
+    const erroServidor = spyOn(toast, 'erroServidor').and.callThrough();
+    pagina.assinarWebhook();
+    expect(toast.mensagemServidor(erroServidor.calls.mostRecent().args[0], 'x')).toContain('A Meta não respondeu');
+    expect(erro).toHaveBeenCalled();
+  });
+
+  it('esconde o botão Assinar webhook sem a permissão de configurar', async () => {
+    permissoes.set(['respostas_sociais:ler']);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    expect(Array.from(harness.routeNativeElement!.querySelectorAll('button')).some(b => b.textContent?.trim() === 'Assinar webhook')).toBeFalse();
+  });
+
   it('filtra a fila pelo canal Direct', async () => {
     const harness = await RouterTestingHarness.create();
     const pagina = await harness.navigateByUrl('/atendimento/respostas-sociais', FilaRespostasComponent);

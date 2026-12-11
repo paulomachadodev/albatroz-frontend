@@ -4,7 +4,7 @@ import { ApiService } from '../../../core/http/api.service';
 import { Resultado } from '../../../core/models';
 import { Paginacao } from '../../../core/models/paginacao.model';
 import {
-  ConexaoRespostasSociais, FiltroInteracoes, InteracaoSocial, PendentesContagem, RespostaSocialConfig,
+  AssinaturaWebhookResposta, ConexaoRespostasSociais, FiltroInteracoes, InteracaoSocial, PendentesContagem, RespostaSocialConfig,
   RespostaSocialConfigRequisicao, TesteRespostaRequisicao, TesteRespostaResultado
 } from '../models/respostas-sociais.model';
 
@@ -54,5 +54,9 @@ export class RespostasSociaisService {
 
   obterConexao(): Observable<Resultado<ConexaoRespostasSociais>> {
     return this.api.get(`${this.base}/conexao`);
+  }
+
+  assinarWebhook(): Observable<AssinaturaWebhookResposta> {
+    return this.api.post<unknown>(`${this.base}/conexao/webhook/assinar`, {}) as unknown as Observable<AssinaturaWebhookResposta>;
   }
 }

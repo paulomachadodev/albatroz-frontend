@@ -18,7 +18,7 @@ import { RESPOSTAS_SOCIAIS_ROUTES } from './respostas-sociais.routes';
 
 const configuracao = (extra: Partial<RespostaSocialConfig> = {}): RespostaSocialConfig => ({
   canal: 1, ativo: false, publicarSemAprovacao: false, responderElogios: false, ocultarSpam: false, usarPrimeiroNome: true, usarEmojis: false,
-  destinoCompra: 3, bioComLink: false, telefoneCitado: null, siteCitado: null, telefoneEmpresa: '(22) 99999-8888', siteEmpresa: 'www.exemplo.com.br', horarioEmpresa: 'Seg a sex 9h às 18h; dom fechado', esperaRespostaSeg: 30, pausaHumanoMin: 15, tamanhoMaximo: 300,
+  destinoCompra: 3, bioComLink: false, telefoneCitado: null, siteCitado: null, telefoneEmpresa: '(22) 99999-8888', siteEmpresa: 'www.exemplo.com.br', horarioEmpresa: 'Seg a sex 9h às 18h; dom fechado', linkMapaEmpresa: 'https://maps.app.goo.gl/abc123',esperaRespostaSeg: 30, pausaHumanoMin: 15, tamanhoMaximo: 300,
   tom: null, assinatura: null, palavrasBloqueadas: null, instrucoes: null, desligadaEm: null, versao: 'v1', existe: true, ...extra
 });
 
@@ -137,6 +137,7 @@ describe('Respostas nas redes sociais', () => {
     expect(raiz.querySelector('[data-teste="telefone-empresa"]')?.textContent).toContain('(22) 99999-8888');
     expect(raiz.querySelector('[data-teste="site-empresa"]')?.textContent).toContain('www.exemplo.com.br');
     expect(raiz.querySelector('[data-teste="horario-empresa"]')?.textContent).toContain('dom fechado');
+    expect(raiz.querySelector('[data-teste="link-mapa-empresa"]')?.textContent).toContain('https://maps.app.goo.gl/abc123');
     expect(raiz.querySelector('#rs-telefone-1')).toBeNull();
     expect(raiz.querySelector('#rs-site-1')).toBeNull();
     expect(raiz.querySelector('a[href="/configuracoes/dados-empresa"]')).not.toBeNull();
@@ -151,7 +152,7 @@ describe('Respostas nas redes sociais', () => {
   it('mostra Não cadastrado e só texto sem a permissão de configurações', async () => {
     api.get.and.callFake((caminho: string) => of(
       caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: true, podeResponderMensagens: true, podeAssinarWebhook: false, escoposFaltando: [], escoposFaltandoMensagens: [], situacaoConexao: 1, expiraEm: null, urlWebhook: null, tokenVerificacao: null } }
-        : { sucesso: true, dados: configuracao({ telefoneEmpresa: null, siteEmpresa: null, horarioEmpresa: null }) }));
+        : { sucesso: true, dados: configuracao({ telefoneEmpresa: null, siteEmpresa: null, horarioEmpresa: null, linkMapaEmpresa: null }) }));
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
@@ -159,6 +160,7 @@ describe('Respostas nas redes sociais', () => {
     expect(raiz.querySelector('[data-teste="telefone-empresa"]')?.textContent).toContain('Não cadastrado');
     expect(raiz.querySelector('[data-teste="site-empresa"]')?.textContent).toContain('Não cadastrado');
     expect(raiz.querySelector('[data-teste="horario-empresa"]')?.textContent).toContain('Não cadastrado');
+    expect(raiz.querySelector('[data-teste="link-mapa-empresa"]')?.textContent).toContain('Não cadastrado');
     expect(raiz.querySelector('a[href="/configuracoes/dados-empresa"]')).toBeNull();
     expect(raiz.textContent).toContain('Configurações > Dados da empresa');
   });

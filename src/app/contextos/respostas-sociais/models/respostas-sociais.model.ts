@@ -89,6 +89,7 @@ export interface RespostaSocialConfig {
   telefoneEmpresa: string | null;
   siteEmpresa: string | null;
   horarioEmpresa: string | null;
+  linkMapaEmpresa: string | null;
   esperaRespostaSeg: number;
   pausaHumanoMin: number;
   tamanhoMaximo: number;
@@ -101,7 +102,7 @@ export interface RespostaSocialConfig {
   existe: boolean;
 }
 
-export type RespostaSocialConfigRequisicao = Omit<RespostaSocialConfig, 'canal' | 'desligadaEm' | 'versao' | 'existe' | 'telefoneCitado' | 'siteCitado' | 'telefoneEmpresa' | 'siteEmpresa' | 'horarioEmpresa'> & { versaoEsperada: string | null };
+export type RespostaSocialConfigRequisicao = Omit<RespostaSocialConfig, 'canal' | 'desligadaEm' | 'versao' | 'existe' | 'telefoneCitado' | 'siteCitado' | 'telefoneEmpresa' | 'siteEmpresa' | 'horarioEmpresa' | 'linkMapaEmpresa'> & { versaoEsperada: string | null };
 
 export interface InteracaoSocial {
   id: number;

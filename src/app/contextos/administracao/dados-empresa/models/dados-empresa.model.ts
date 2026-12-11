@@ -21,6 +21,7 @@ export interface DadosEmpresa {
   celular: string | null;
   email: string | null;
   website: string | null;
+  linkMapa: string | null;
   segmento: string | null;
   tipoPessoa: string;
   inscricaoEstadual: string | null;

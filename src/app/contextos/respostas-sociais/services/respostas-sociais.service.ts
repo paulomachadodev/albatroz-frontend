@@ -55,8 +55,4 @@ export class RespostasSociaisService {
   obterConexao(): Observable<Resultado<ConexaoRespostasSociais>> {
     return this.api.get(`${this.base}/conexao`);
   }
-
-  assinarWebhook(): Observable<Resultado<unknown>> {
-    return this.api.post(`${this.base}/conexao/webhook/assinar`, {});
-  }
 }

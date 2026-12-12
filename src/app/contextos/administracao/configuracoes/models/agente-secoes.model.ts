@@ -1,7 +1,8 @@
-export type AbaAgente = 'geral' | 'identidade' | 'loja' | 'vendas' | 'arquivos' | 'encerramento' | 'protecoes';
+export type AbaAgente = 'geral' | 'avisos' | 'identidade' | 'loja' | 'vendas' | 'arquivos' | 'encerramento' | 'protecoes';
 
 export const ABAS_AGENTE: readonly { id: AbaAgente; titulo: string }[] = [
   { id: 'geral', titulo: 'Geral' },
+  { id: 'avisos', titulo: 'Avisos' },
   { id: 'identidade', titulo: 'Identidade e tom' },
   { id: 'loja', titulo: 'Loja' },
   { id: 'vendas', titulo: 'Regras de venda' },
@@ -12,7 +13,9 @@ export const ABAS_AGENTE: readonly { id: AbaAgente; titulo: string }[] = [
 
 export const GRUPO_IDENTIDADE = 1;
 export const GRUPO_VENDAS = 2;
-export const SECAO = { instrucoes: 1, loja: 2, arquivos: 3, encerramento: 4, protecoes: 5 } as const;
+export const SECAO = { instrucoes: 1, loja: 2, arquivos: 3, encerramento: 4, protecoes: 5, avisos: 6 } as const;
+export const MAXIMO_AVISOS = 20;
+export const MAXIMO_TEXTO_AVISO = 500;
 export type NomeSecao = keyof typeof SECAO;
 
 export interface InstrucaoAgente {
@@ -67,6 +70,10 @@ export interface EncerramentoConteudo {
 
 export interface ProtecoesConteudo { limiteMensagens: number; mensagemMuitasMensagens: string; }
 
+export interface AvisoAgente { texto: string; ativo: boolean; }
+
+export interface AvisosConteudo { avisos: AvisoAgente[]; }
+
 export interface SecaoAgente<T> { conteudo: T; versao: string; atualizadoEm: string; }
 
 export interface SecoesAgente {
@@ -75,6 +82,7 @@ export interface SecoesAgente {
   arquivos: SecaoAgente<ArquivosConteudo> | null;
   encerramento: SecaoAgente<EncerramentoConteudo> | null;
   protecoes: SecaoAgente<ProtecoesConteudo> | null;
+  avisos: SecaoAgente<AvisosConteudo> | null;
 }
 
 export const TIPOS_LINK_ENCERRAMENTO = [

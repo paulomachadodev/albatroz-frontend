@@ -10,8 +10,8 @@ import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/bt
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import {
-  AbaAgente, ArquivosConteudo, DiaEdicao, EncerramentoConteudo, GRUPO_IDENTIDADE, GRUPO_VENDAS, InstrucoesConteudo, LojaConteudo,
-  NOMES_DIAS, NomeSecao, ProtecoesConteudo, SECAO, SecoesAgente, TIPOS_LINK_ENCERRAMENTO,
+  AbaAgente, ArquivosConteudo, AvisosConteudo, DiaEdicao, EncerramentoConteudo, GRUPO_IDENTIDADE, GRUPO_VENDAS, InstrucoesConteudo, LojaConteudo,
+  MAXIMO_AVISOS, MAXIMO_TEXTO_AVISO, NOMES_DIAS, NomeSecao, ProtecoesConteudo, SECAO, SecoesAgente, TIPOS_LINK_ENCERRAMENTO,
   diasParaEdicao, diasParaGravar, secaoDaAba, separarLista, separarMeses
 } from '../../models/agente-secoes.model';
 import { AgenteAtendimentoService } from '../../services/agente-atendimento.service';
@@ -39,12 +39,15 @@ export class AgenteSecoesComponent implements OnInit {
   readonly selectPt = PERFIL_SELECT_PT;
   readonly nomesDias = NOMES_DIAS;
   readonly tiposLink = TIPOS_LINK_ENCERRAMENTO;
+  readonly maximoAvisos = MAXIMO_AVISOS;
+  readonly maximoTextoAviso = MAXIMO_TEXTO_AVISO;
 
   instrucoes: InstrucoesConteudo | null = null;
   loja: LojaConteudo | null = null;
   arquivos: ArquivosConteudo | null = null;
   encerramento: EncerramentoConteudo | null = null;
   protecoes: ProtecoesConteudo | null = null;
+  avisos: AvisosConteudo | null = null;
   dias: DiaEdicao[] = [];
   palavrasMapa = '';
   respostasCotar = '';
@@ -75,6 +78,7 @@ export class AgenteSecoesComponent implements OnInit {
     if (nome === 'instrucoes') this.instrucoes = copia as InstrucoesConteudo | null;
     if (nome === 'protecoes') this.protecoes = copia as ProtecoesConteudo | null;
     if (nome === 'encerramento') this.encerramento = copia as EncerramentoConteudo | null;
+    if (nome === 'avisos') this.avisos = copia as AvisosConteudo | null;
     if (nome === 'loja') {
       this.loja = copia as LojaConteudo | null;
       this.dias = diasParaEdicao(this.loja?.dias ?? []);
@@ -115,7 +119,23 @@ export class AgenteSecoesComponent implements OnInit {
     this.marcarAlterada();
   }
 
+  avisosAtivos(): number {
+    return this.avisos?.avisos.filter(aviso => aviso.ativo).length ?? 0;
+  }
+
+  adicionarAviso(): void {
+    if (!this.avisos || this.avisos.avisos.length >= MAXIMO_AVISOS) return;
+    this.avisos.avisos.push({ texto: '', ativo: true });
+    this.marcarAlterada();
+  }
+
+  removerAviso(indice: number): void {
+    this.avisos?.avisos.splice(indice, 1);
+    this.marcarAlterada();
+  }
+
   conteudoParaGravar(nome: NomeSecao): object | null {
+    if (nome === 'avisos') return this.avisos ? { avisos: this.avisos.avisos.map(aviso => ({ texto: aviso.texto.trim(), ativo: aviso.ativo })) } : null;
     if (nome === 'loja') return this.loja ? { ...this.loja, dias: diasParaGravar(this.dias), palavrasMapa: separarLista(this.palavrasMapa) } : null;
     if (nome === 'arquivos') {
       return this.arquivos ? {
@@ -133,6 +153,10 @@ export class AgenteSecoesComponent implements OnInit {
     const atual = nome ? this.secoes()?.[nome] : null;
     const conteudo = nome ? this.conteudoParaGravar(nome) : null;
     if (!nome || !atual || !conteudo || !this.podeEditar() || this.salvando()) return;
+    if (nome === 'avisos' && this.avisos?.avisos.some(aviso => aviso.texto.trim().length === 0)) {
+      this.toast.erro('Escreva o texto de cada aviso ou remova o que estiver vazio.');
+      return;
+    }
     this.salvando.set(true);
     this.service.salvarSecao(SECAO[nome], { conteudo, versaoEsperada: atual.versao })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.salvando.set(false))).subscribe({

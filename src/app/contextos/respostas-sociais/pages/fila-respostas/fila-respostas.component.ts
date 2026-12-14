@@ -12,7 +12,7 @@ import { ListagemPaginadaComponent } from '../../../../shared/components/listage
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { CLASSE_BADGE } from '../../../administracao/configuracoes/pages/configuracoes-pagina/badge-estado';
 import {
-  CANAL_DIRECT_INSTAGRAM, InteracaoSocial, OPCOES_CANAL, OPCOES_SITUACAO, SituacaoInteracao, TOM_SITUACAO, rotuloCanal, rotuloIntencao, rotuloSituacao
+  InteracaoSocial, OPCOES_CANAL, OPCOES_SITUACAO, SituacaoInteracao, TOM_SITUACAO, ehCanalConversa, localConversaCanal, nomeRedeCanal, rotuloCanal, rotuloIntencao, rotuloSituacao
 } from '../../models/respostas-sociais.model';
 import { RespostasSociaisService } from '../../services/respostas-sociais.service';
 
@@ -99,7 +99,7 @@ export class FilaRespostasComponent implements OnInit {
   }
 
   ehDirect(item: InteracaoSocial): boolean {
-    return item.canal === CANAL_DIRECT_INSTAGRAM;
+    return ehCanalConversa(item.canal);
   }
 
   rotuloSituacaoItem(item: InteracaoSocial): string {
@@ -147,7 +147,7 @@ export class FilaRespostasComponent implements OnInit {
   async aprovar(item: InteracaoSocial): Promise<void> {
     if (!this.podeAprovarItem(item) || !this.textoValido(item) || this.processando()) return;
     const direct = this.ehDirect(item);
-    const confirmado = await this.confirm.confirmar(direct ? 'Enviar esta resposta?' : 'Publicar esta resposta?', direct ? 'A resposta é enviada ao cliente no Direct do Instagram.' : 'A resposta aparece publicamente no comentário do Instagram.', { textoConfirmar: direct ? 'Enviar' : 'Publicar' });
+    const confirmado = await this.confirm.confirmar(direct ? 'Enviar esta resposta?' : 'Publicar esta resposta?', direct ? `A resposta é enviada ao cliente no ${localConversaCanal(item.canal)}.` : `A resposta aparece publicamente no comentário do ${nomeRedeCanal(item.canal)}.`, { textoConfirmar: direct ? 'Enviar' : 'Publicar' });
     if (!confirmado) return;
     const editado = this.edicoes()[item.id];
     this.executar(item, this.service.aprovar(item.id, editado === undefined ? null : editado.trim()), direct ? 'Resposta enviada.' : 'Resposta publicada.');
@@ -156,19 +156,19 @@ export class FilaRespostasComponent implements OnInit {
   async responderManual(item: InteracaoSocial): Promise<void> {
     if (!this.podeResponderManual(item) || !this.textoValido(item) || this.processando()) return;
     const direct = this.ehDirect(item);
-    const confirmado = await this.confirm.confirmar(direct ? 'Enviar sua resposta?' : 'Publicar sua resposta?', direct ? 'O texto escrito aqui é enviado ao cliente no Direct do Instagram.' : 'O texto escrito aqui aparece publicamente no comentário do Instagram.', { textoConfirmar: direct ? 'Enviar' : 'Publicar' });
+    const confirmado = await this.confirm.confirmar(direct ? 'Enviar sua resposta?' : 'Publicar sua resposta?', direct ? `O texto escrito aqui é enviado ao cliente no ${localConversaCanal(item.canal)}.` : `O texto escrito aqui aparece publicamente no comentário do ${nomeRedeCanal(item.canal)}.`, { textoConfirmar: direct ? 'Enviar' : 'Publicar' });
     if (!confirmado) return;
     this.executar(item, this.service.responderManual(item.id, this.textoAtual(item).trim()), direct ? 'Resposta enviada.' : 'Resposta publicada.');
   }
 
   ignorar(item: InteracaoSocial): void {
     if (!this.podeIgnorar(item) || this.processando()) return;
-    this.executar(item, this.service.ignorar(item.id), item.canal === CANAL_DIRECT_INSTAGRAM ? 'Mensagem ignorada.' : 'Comentário ignorado.');
+    this.executar(item, this.service.ignorar(item.id), this.ehDirect(item) ? 'Mensagem ignorada.' : 'Comentário ignorado.');
   }
 
   reprocessar(item: InteracaoSocial): void {
     if (!this.podeReprocessar(item) || this.processando()) return;
-    this.executar(item, this.service.reprocessar(item.id), item.canal === CANAL_DIRECT_INSTAGRAM ? 'Mensagem enviada para nova tentativa.' : 'Comentário enviado para nova tentativa.');
+    this.executar(item, this.service.reprocessar(item.id), this.ehDirect(item) ? 'Mensagem enviada para nova tentativa.' : 'Comentário enviado para nova tentativa.');
   }
 
   private executar(item: InteracaoSocial, operacao: ReturnType<RespostasSociaisService['ignorar']>, sucesso: string): void {

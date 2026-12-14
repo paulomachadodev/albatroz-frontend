@@ -3,7 +3,7 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Atendimento'},{label:'Respostas sociais'}]"></app-breadcrumb>
 
-    <app-page-header titulo="Respostas sociais" subtitulo="Comentários e mensagens diretas do Instagram e as respostas que esperam aprovação."></app-page-header>
+    <app-page-header titulo="Respostas sociais" subtitulo="Comentários e mensagens do Instagram e do Facebook e as respostas que esperam aprovação."></app-page-header>
 
     @if (pendentes() > 0) {
       <p role="status" class="rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm font-semibold text-amber-800 dark:text-amber-300">{{ avisoPendentes() }}</p>

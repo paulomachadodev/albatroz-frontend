@@ -36,7 +36,7 @@ describe('Respostas nas redes sociais', () => {
     permissoes.set(['respostas_sociais:ler', 'respostas_sociais:aprovar', 'respostas_sociais:configurar']);
     api = {
       get: jasmine.createSpy('get').and.callFake((caminho: string) => of(
-        caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: false, podeResponderMensagens: false, podeAssinarWebhook: true, escoposFaltando: ['instagram_manage_comments'], escoposFaltandoMensagens: ['instagram_manage_messages'], situacaoConexao: 1, expiraEm: null, urlWebhook: 'https://api/webhook', tokenVerificacao: 'tok' } }
+        caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: false, podeResponderMensagens: false, podeAssinarWebhook: true, escoposFaltando: ['instagram_manage_comments'], escoposFaltandoMensagens: ['instagram_manage_messages'], situacaoConexao: 1, expiraEm: null, urlWebhook: 'https://api/webhook', tokenVerificacao: 'tok', paginaSelecionada: true, nomePagina: 'Pagina Loja', podeResponderComentariosFacebook: false, escoposFaltandoComentariosFacebook: ['pages_manage_engagement'], podeResponderMessenger: false, escoposFaltandoMessenger: ['pages_messaging'] } }
           : caminho.includes('pendentes') ? { sucesso: true, dados: { total: 2, rascunhos: 1, precisaDePessoa: 1 } }
           : { sucesso: true, dados: configuracao() })),
       getPaginado: jasmine.createSpy('getPaginado').and.returnValue(of({ sucesso: true, dados: { dados: [interacao()], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 10 } })),
@@ -115,7 +115,7 @@ describe('Respostas nas redes sociais', () => {
     expect(texto).toContain('instagram_manage_messages');
     expect(texto).toContain('Falta permissão');
     const direct = cartao(harness, 2);
-    expect(direct.ehDirect()).toBeTrue();
+    expect(direct.ehConversa()).toBeTrue();
     direct.form.controls.pausaHumanoMin.setValue(90);
     direct.salvar();
     expect(api.put.calls.mostRecent().args[0]).toBe('/v1/respostas-sociais/config/2');
@@ -156,15 +156,15 @@ describe('Respostas nas redes sociais', () => {
     const raiz = harness.routeNativeElement as HTMLElement;
     const painel = (n: number) => raiz.querySelectorAll('[role="tabpanel"]')[n] as HTMLElement;
     const botoes = () => Array.from(raiz.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
-    expect(botoes().map(b => b.textContent?.trim())).toEqual(['Instagram', 'Dados que a IA usa', 'Testar']);
+    expect(botoes().map(b => b.textContent?.trim())).toEqual(['Instagram', 'Facebook', 'Dados que a IA usa', 'Testar']);
     expect(painel(0).classList.contains('hidden')).toBeFalse();
     expect(painel(1).classList.contains('hidden')).toBeTrue();
-    botoes()[1].click();
+    botoes()[2].click();
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toContain('aba=dados');
     expect(painel(0).classList.contains('hidden')).toBeTrue();
-    expect(painel(1).classList.contains('hidden')).toBeFalse();
+    expect(painel(2).classList.contains('hidden')).toBeFalse();
     botoes()[0].click();
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -177,8 +177,8 @@ describe('Respostas nas redes sociais', () => {
     await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=testar', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
     const raiz = harness.routeNativeElement as HTMLElement;
-    expect(raiz.querySelectorAll('[role="tabpanel"]')[2].classList.contains('hidden')).toBeFalse();
-    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=facebook', RespostasSociaisConfiguracaoComponent);
+    expect(raiz.querySelectorAll('[role="tabpanel"]')[3].classList.contains('hidden')).toBeFalse();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=inexistente', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
     expect((harness.routeNativeElement as HTMLElement).querySelectorAll('[role="tabpanel"]')[0].classList.contains('hidden')).toBeFalse();
   });
@@ -189,13 +189,13 @@ describe('Respostas nas redes sociais', () => {
     await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=testar', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
     const raiz = harness.routeNativeElement as HTMLElement;
-    expect(Array.from(raiz.querySelectorAll('[role="tab"]')).map(b => b.textContent?.trim())).toEqual(['Instagram', 'Dados que a IA usa']);
+    expect(Array.from(raiz.querySelectorAll('[role="tab"]')).map(b => b.textContent?.trim())).toEqual(['Instagram', 'Facebook', 'Dados que a IA usa']);
     expect(raiz.querySelectorAll('[role="tabpanel"]')[0].classList.contains('hidden')).toBeFalse();
   });
 
   it('mostra Não cadastrado e só texto sem a permissão de configurações', async () => {
     api.get.and.callFake((caminho: string) => of(
-      caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: true, podeResponderMensagens: true, podeAssinarWebhook: false, escoposFaltando: [], escoposFaltandoMensagens: [], situacaoConexao: 1, expiraEm: null, urlWebhook: null, tokenVerificacao: null } }
+      caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: true, podeResponderMensagens: true, podeAssinarWebhook: false, escoposFaltando: [], escoposFaltandoMensagens: [], situacaoConexao: 1, expiraEm: null, urlWebhook: null, tokenVerificacao: null, paginaSelecionada: false, nomePagina: null, podeResponderComentariosFacebook: false, escoposFaltandoComentariosFacebook: [], podeResponderMessenger: false, escoposFaltandoMessenger: [] } }
         : { sucesso: true, dados: configuracao({ telefoneEmpresa: null, siteEmpresa: null, horarioEmpresa: null, linkMapaEmpresa: null }) }));
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
@@ -251,7 +251,7 @@ describe('Respostas nas redes sociais', () => {
     const pagina = await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
     const botoes = () => Array.from(harness.routeNativeElement!.querySelectorAll('button')).filter(b => b.textContent?.trim() === 'Assinar webhook');
-    expect(botoes().length).toBe(1);
+    expect(botoes().length).toBe(2);
 
     api.post.and.returnValue(of({ sucesso: true, camposAssinados: ['comments', 'messages'], camposNaoAssinados: [], parcial: false }));
     pagina.assinarWebhook();
@@ -276,6 +276,55 @@ describe('Respostas nas redes sociais', () => {
     await harness.navigateByUrl('/configuracoes/respostas-sociais', RespostasSociaisConfiguracaoComponent);
     harness.detectChanges();
     expect(Array.from(harness.routeNativeElement!.querySelectorAll('button')).some(b => b.textContent?.trim() === 'Assinar webhook')).toBeFalse();
+  });
+
+  it('mostra os cartões do Facebook e do Messenger com a Página e as permissões que faltam', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=facebook', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const texto = harness.routeNativeElement?.textContent ?? '';
+    expect(texto).toContain('Pagina Loja');
+    expect(texto).toContain('Comentários do Facebook');
+    expect(texto).toContain('Messenger');
+    expect(texto).toContain('pages_manage_engagement');
+    expect(texto).toContain('pages_messaging');
+    expect(texto).toContain('objeto Page');
+    expect(texto).toContain('feed e messages');
+    const facebook = cartao(harness, 3);
+    const messenger = cartao(harness, 4);
+    expect(facebook.ehFacebook()).toBeTrue();
+    expect(facebook.ehConversa()).toBeFalse();
+    expect(messenger.ehConversa()).toBeTrue();
+    messenger.form.controls.pausaHumanoMin.setValue(45);
+    messenger.salvar();
+    expect(api.put.calls.mostRecent().args[0]).toBe('/v1/respostas-sociais/config/4');
+    expect(api.put.calls.mostRecent().args[1].pausaHumanoMin).toBe(45);
+    facebook.salvar();
+    expect(api.put.calls.mostRecent().args[0]).toBe('/v1/respostas-sociais/config/3');
+  });
+
+  it('manda selecionar a Página quando ela não está selecionada', async () => {
+    api.get.and.callFake((caminho: string) => of(
+      caminho.includes('conexao') ? { sucesso: true, dados: { conectada: true, nomeConta: 'Loja', usuarioInstagram: 'loja', podeResponderComentarios: true, podeResponderMensagens: true, podeAssinarWebhook: true, escoposFaltando: [], escoposFaltandoMensagens: [], situacaoConexao: 1, expiraEm: null, urlWebhook: 'u', tokenVerificacao: 't', paginaSelecionada: false, nomePagina: null, podeResponderComentariosFacebook: false, escoposFaltandoComentariosFacebook: [], podeResponderMessenger: false, escoposFaltandoMessenger: [] } }
+        : { sucesso: true, dados: configuracao() }));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/configuracoes/respostas-sociais?aba=facebook', RespostasSociaisConfiguracaoComponent);
+    harness.detectChanges();
+    const texto = harness.routeNativeElement?.textContent ?? '';
+    expect(texto).toContain('Selecione a Página do Facebook');
+    expect(texto).toContain('Página não selecionada');
+    expect(cartao(harness, 3).podeResponder()).toBeFalse();
+  });
+
+  it('lista os quatro canais no filtro e rotula a fila pelo nome do canal', async () => {
+    api.getPaginado.and.returnValue(of({ sucesso: true, dados: { dados: [interacao({ canal: 4 })], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 10 } }));
+    const harness = await RouterTestingHarness.create();
+    const pagina = await harness.navigateByUrl('/atendimento/respostas-sociais', FilaRespostasComponent);
+    harness.detectChanges();
+    expect(pagina.opcoesCanal.map(o => o.rotulo)).toEqual(['Instagram comentários', 'Instagram Direct', 'Facebook comentários', 'Messenger']);
+    expect(harness.routeNativeElement?.textContent).toContain('Messenger ·');
+    expect(pagina.ehDirect(interacao({ canal: 4 }))).toBeTrue();
+    expect(pagina.ehDirect(interacao({ canal: 3 }))).toBeFalse();
   });
 
   it('filtra a fila pelo canal Direct', async () => {

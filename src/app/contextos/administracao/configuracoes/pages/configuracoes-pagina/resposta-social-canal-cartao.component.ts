@@ -7,7 +7,8 @@ import { ToastService } from '../../../../../core/feedback/toast.service';
 import { CampoHintComponent } from '../../../../../shared/components/campo-hint/campo-hint.component';
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import {
-  CANAL_DIRECT_INSTAGRAM, ConexaoRespostasSociais, DestinoCompra, OPCOES_DESTINO_COMPRA, RespostaSocialConfig, RespostaSocialConfigRequisicao
+  CANAL_COMENTARIO_FACEBOOK, CANAL_DIRECT_INSTAGRAM, CANAL_MESSENGER, ConexaoRespostasSociais, DestinoCompra, OPCOES_DESTINO_COMPRA, RespostaSocialConfig, RespostaSocialConfigRequisicao,
+  ehCanalConversa, ehCanalFacebook, localConversaCanal, nomeRedeCanal
 } from '../../../../respostas-sociais/models/respostas-sociais.model';
 import { RespostasSociaisService } from '../../../../respostas-sociais/services/respostas-sociais.service';
 import { CLASSE_BADGE } from './badge-estado';
@@ -44,26 +45,56 @@ export class RespostaSocialCanalCartaoComponent {
   readonly erroSalvar = signal<string | null>(null);
   readonly conflito = signal(false);
 
-  readonly ehDirect = computed(() => this.canal() === CANAL_DIRECT_INSTAGRAM);
+  readonly ehConversa = computed(() => ehCanalConversa(this.canal()));
+  readonly ehFacebook = computed(() => ehCanalFacebook(this.canal()));
+  readonly nomeRede = computed(() => nomeRedeCanal(this.canal()));
+  readonly localConversa = computed(() => localConversaCanal(this.canal()));
+  readonly mostrarSelo = computed(() => this.canal() !== 1);
+  readonly paginaPendente = computed(() => {
+    const atual = this.conexao();
+    return this.ehFacebook() && !!atual && !atual.paginaSelecionada;
+  });
   readonly escoposFaltando = computed(() => {
     const atual = this.conexao();
     if (!atual) return [];
-    return this.ehDirect() ? atual.escoposFaltandoMensagens : atual.escoposFaltando;
+    switch (this.canal()) {
+      case CANAL_DIRECT_INSTAGRAM: return atual.escoposFaltandoMensagens;
+      case CANAL_COMENTARIO_FACEBOOK: return atual.escoposFaltandoComentariosFacebook;
+      case CANAL_MESSENGER: return atual.escoposFaltandoMessenger;
+      default: return atual.escoposFaltando;
+    }
   });
   readonly podeResponder = computed(() => {
     const atual = this.conexao();
     if (!atual) return false;
-    return this.ehDirect() ? atual.podeResponderMensagens : atual.podeResponderComentarios;
+    switch (this.canal()) {
+      case CANAL_DIRECT_INSTAGRAM: return atual.podeResponderMensagens;
+      case CANAL_COMENTARIO_FACEBOOK: return atual.paginaSelecionada && atual.podeResponderComentariosFacebook;
+      case CANAL_MESSENGER: return atual.paginaSelecionada && atual.podeResponderMessenger;
+      default: return atual.podeResponderComentarios;
+    }
   });
   readonly avisoReconectar = computed(() => {
     const atual = this.conexao();
-    return this.ehDirect() && !!atual && atual.conectada && (!atual.podeResponderMensagens || atual.escoposFaltandoMensagens.length > 0);
+    if (!atual || this.canal() === 1 || this.paginaPendente()) return false;
+    if (this.ehFacebook()) return !this.podeResponder() || this.escoposFaltando().length > 0;
+    return atual.conectada && (!atual.podeResponderMensagens || atual.escoposFaltandoMensagens.length > 0);
   });
   readonly selo = computed(() => {
     const atual = this.conexao();
+    if (this.ehFacebook()) {
+      if (!atual || !atual.paginaSelecionada) return { tom: 'amarelo' as const, texto: 'Página não selecionada' };
+      return this.podeResponder() ? { tom: 'verde' as const, texto: 'Pronto para responder' } : { tom: 'amarelo' as const, texto: 'Falta permissão' };
+    }
     if (!atual || !atual.conectada) return { tom: 'amarelo' as const, texto: 'Não conectado' };
     return this.podeResponder() ? { tom: 'verde' as const, texto: 'Pronto para responder' } : { tom: 'amarelo' as const, texto: 'Falta permissão' };
   });
+  readonly textoPublicar = computed(() => this.ehConversa()
+    ? `Desligado, toda resposta espera a aprovação de uma pessoa na fila antes de ser enviada no ${this.localConversa()}.`
+    : `Desligado, toda resposta espera a aprovação de uma pessoa na fila antes de aparecer no ${this.nomeRede()}.`);
+  readonly textoPausa = computed(() => this.canal() === CANAL_MESSENGER
+    ? 'Quando alguém da equipe responde pela Página no Facebook, a IA fica quieta nessa conversa por esse tempo.'
+    : 'Quando alguém da equipe responde pelo app do Instagram, a IA fica quieta nessa conversa por esse tempo.');
 
   readonly form = this.fb.nonNullable.group({
     ativo: [false],
@@ -134,14 +165,14 @@ export class RespostaSocialCanalCartaoComponent {
     const requisicao: RespostaSocialConfigRequisicao = {
       ativo: v.ativo,
       publicarSemAprovacao: v.publicarSemAprovacao,
-      responderElogios: this.ehDirect() ? this.respostaElogiosSalvo : v.responderElogios,
+      responderElogios: this.ehConversa() ? this.respostaElogiosSalvo : v.responderElogios,
       ocultarSpam: this.ocultarSpamSalvo,
       usarPrimeiroNome: v.usarPrimeiroNome,
       usarEmojis: v.usarEmojis,
       destinoCompra: v.destinoCompra,
       bioComLink: v.bioComLink,
       esperaRespostaSeg: v.esperaRespostaSeg,
-      pausaHumanoMin: this.ehDirect() ? v.pausaHumanoMin : atual.pausaHumanoMin,
+      pausaHumanoMin: this.ehConversa() ? v.pausaHumanoMin : atual.pausaHumanoMin,
       tamanhoMaximo: v.tamanhoMaximo,
       tom: v.tom.trim() || null,
       assinatura: v.assinatura.trim() || null,

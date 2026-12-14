@@ -9,17 +9,18 @@ import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { CabecalhoConfiguracaoComponent } from '../../../../../shared/components/cabecalho-configuracao/cabecalho-configuracao.component';
 import {
-  CANAL_COMENTARIO_INSTAGRAM, CANAL_DIRECT_INSTAGRAM, ConexaoRespostasSociais, OPCOES_CANAL, RespostaSocialConfig, TesteRespostaResultado, rotuloIntencao
+  CANAL_COMENTARIO_FACEBOOK, CANAL_COMENTARIO_INSTAGRAM, CANAL_DIRECT_INSTAGRAM, CANAL_MESSENGER, ConexaoRespostasSociais, OPCOES_CANAL, RespostaSocialConfig, TesteRespostaResultado, ehCanalConversa, rotuloIntencao
 } from '../../../../respostas-sociais/models/respostas-sociais.model';
 import { RespostasSociaisService } from '../../../../respostas-sociais/services/respostas-sociais.service';
 import { CLASSE_BADGE } from './badge-estado';
 import { ConfiguracaoFormularioBase } from './configuracao-formulario.base';
 import { RespostaSocialCanalCartaoComponent } from './resposta-social-canal-cartao.component';
 
-type AbaRespostas = 'instagram' | 'dados' | 'testar';
+type AbaRespostas = 'instagram' | 'facebook' | 'dados' | 'testar';
 
 const ABAS_RESPOSTAS: { id: AbaRespostas; titulo: string }[] = [
   { id: 'instagram', titulo: 'Instagram' },
+  { id: 'facebook', titulo: 'Facebook' },
   { id: 'dados', titulo: 'Dados que a IA usa' },
   { id: 'testar', titulo: 'Testar' }
 ];
@@ -45,6 +46,8 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   readonly testando = signal(false);
   readonly configComentario = signal<RespostaSocialConfig | null>(null);
   readonly configDirect = signal<RespostaSocialConfig | null>(null);
+  readonly configFacebook = signal<RespostaSocialConfig | null>(null);
+  readonly configMessenger = signal<RespostaSocialConfig | null>(null);
   readonly conexao = signal<ConexaoRespostasSociais | null>(null);
   readonly resultadoTeste = signal<TesteRespostaResultado | null>(null);
   readonly erroTeste = signal<string | null>(null);
@@ -52,10 +55,10 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   private readonly navegador = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   private readonly abaDaUrl = toSignal(this.rota.queryParamMap.pipe(map(parametros => parametros.get('aba'))), { initialValue: this.rota.snapshot.queryParamMap.get('aba') });
-  readonly dadosEmpresa = computed(() => this.configComentario() ?? this.configDirect());
+  readonly dadosEmpresa = computed(() => this.configComentario() ?? this.configDirect() ?? this.configFacebook() ?? this.configMessenger());
   readonly podeAbrirCadastro = computed(() => this.contextoValido() && this.auth.temPermissao('configuracoes:ler'));
   readonly abasVisiveis = computed(() => ABAS_RESPOSTAS.filter(aba =>
-    aba.id === 'instagram' || (aba.id === 'dados' && !!this.dadosEmpresa()) || (aba.id === 'testar' && !!this.dadosEmpresa() && this.podeEditar())));
+    aba.id === 'instagram' || aba.id === 'facebook' || (aba.id === 'dados' && !!this.dadosEmpresa()) || (aba.id === 'testar' && !!this.dadosEmpresa() && this.podeEditar())));
   readonly abaAtiva = computed<AbaRespostas>(() => {
     const pedida = this.abaDaUrl();
     return this.abasVisiveis().find(aba => aba.id === pedida)?.id ?? 'instagram';
@@ -63,6 +66,19 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   readonly precisaReconectar = computed(() => {
     const atual = this.conexao();
     return !!atual && (!atual.conectada || !atual.podeResponderComentarios || atual.escoposFaltando.length > 0);
+  });
+  readonly facebookPronto = computed(() => {
+    const atual = this.conexao();
+    return !!atual && atual.paginaSelecionada && (atual.podeResponderComentariosFacebook || atual.podeResponderMessenger);
+  });
+  readonly escoposFaltandoFacebook = computed(() => {
+    const atual = this.conexao();
+    if (!atual) return [];
+    return [...new Set([...atual.escoposFaltandoComentariosFacebook, ...atual.escoposFaltandoMessenger])];
+  });
+  readonly precisaReconectarFacebook = computed(() => {
+    const atual = this.conexao();
+    return !!atual && atual.paginaSelecionada && (!atual.podeResponderComentariosFacebook || !atual.podeResponderMessenger || this.escoposFaltandoFacebook().length > 0);
   });
 
   readonly teste = this.fb.nonNullable.group({
@@ -74,7 +90,7 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
   private readonly cartoesAlterados: Record<number, boolean> = {};
 
   get testeDirect(): boolean {
-    return this.teste.controls.canal.value === CANAL_DIRECT_INSTAGRAM;
+    return ehCanalConversa(this.teste.controls.canal.value);
   }
 
   ngOnInit(): void {
@@ -91,10 +107,14 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
     forkJoin({
       comentario: this.service.obterConfig(CANAL_COMENTARIO_INSTAGRAM).pipe(catchError(falhaConfig)),
       direct: this.service.obterConfig(CANAL_DIRECT_INSTAGRAM).pipe(catchError(falhaConfig)),
+      facebook: this.service.obterConfig(CANAL_COMENTARIO_FACEBOOK).pipe(catchError(falhaConfig)),
+      messenger: this.service.obterConfig(CANAL_MESSENGER).pipe(catchError(falhaConfig)),
       conexao: this.service.obterConexao().pipe(catchError(erro => { this.toast.erroServidor(erro, 'Não foi possível carregar a conexão.'); return of(null); }))
-    }).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef), finalize(() => this.carregando.set(false))).subscribe(({ comentario, direct, conexao }) => {
+    }).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef), finalize(() => this.carregando.set(false))).subscribe(({ comentario, direct, facebook, messenger, conexao }) => {
       this.configComentario.set(comentario?.sucesso && comentario.dados ? comentario.dados : null);
       this.configDirect.set(direct?.sucesso && direct.dados ? direct.dados : null);
+      this.configFacebook.set(facebook?.sucesso && facebook.dados ? facebook.dados : null);
+      this.configMessenger.set(messenger?.sucesso && messenger.dados ? messenger.dados : null);
       if (conexao?.sucesso && conexao.dados) this.conexao.set(conexao.dados);
     });
   }
@@ -109,6 +129,14 @@ export class RespostasSociaisConfiguracaoComponent extends ConfiguracaoFormulari
 
   aoSalvarDirect(dados: RespostaSocialConfig): void {
     this.configDirect.set(dados);
+  }
+
+  aoSalvarFacebook(dados: RespostaSocialConfig): void {
+    this.configFacebook.set(dados);
+  }
+
+  aoSalvarMessenger(dados: RespostaSocialConfig): void {
+    this.configMessenger.set(dados);
   }
 
   aoAlterarCartao(canal: number, alterado: boolean): void {

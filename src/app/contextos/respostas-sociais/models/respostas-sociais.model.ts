@@ -1,13 +1,33 @@
 export const CANAL_COMENTARIO_INSTAGRAM = 1;
 export const CANAL_DIRECT_INSTAGRAM = 2;
+export const CANAL_COMENTARIO_FACEBOOK = 3;
+export const CANAL_MESSENGER = 4;
 
 export const OPCOES_CANAL: { valor: number; rotulo: string }[] = [
-  { valor: CANAL_COMENTARIO_INSTAGRAM, rotulo: 'Comentário do Instagram' },
-  { valor: CANAL_DIRECT_INSTAGRAM, rotulo: 'Direct do Instagram' }
+  { valor: CANAL_COMENTARIO_INSTAGRAM, rotulo: 'Instagram comentários' },
+  { valor: CANAL_DIRECT_INSTAGRAM, rotulo: 'Instagram Direct' },
+  { valor: CANAL_COMENTARIO_FACEBOOK, rotulo: 'Facebook comentários' },
+  { valor: CANAL_MESSENGER, rotulo: 'Messenger' }
 ];
 
 export function rotuloCanal(canal: number): string {
   return OPCOES_CANAL.find(o => o.valor === canal)?.rotulo ?? 'Canal';
+}
+
+export function ehCanalConversa(canal: number): boolean {
+  return canal === CANAL_DIRECT_INSTAGRAM || canal === CANAL_MESSENGER;
+}
+
+export function ehCanalFacebook(canal: number): boolean {
+  return canal === CANAL_COMENTARIO_FACEBOOK || canal === CANAL_MESSENGER;
+}
+
+export function nomeRedeCanal(canal: number): string {
+  return ehCanalFacebook(canal) ? 'Facebook' : 'Instagram';
+}
+
+export function localConversaCanal(canal: number): string {
+  return canal === CANAL_MESSENGER ? 'Messenger' : 'Direct do Instagram';
 }
 
 export enum SituacaoInteracao {
@@ -165,6 +185,12 @@ export interface ConexaoRespostasSociais {
   expiraEm: string | null;
   urlWebhook: string | null;
   tokenVerificacao: string | null;
+  paginaSelecionada: boolean;
+  nomePagina: string | null;
+  podeResponderComentariosFacebook: boolean;
+  escoposFaltandoComentariosFacebook: string[];
+  podeResponderMessenger: boolean;
+  escoposFaltandoMessenger: string[];
 }
 
 export interface AssinaturaWebhookResposta {

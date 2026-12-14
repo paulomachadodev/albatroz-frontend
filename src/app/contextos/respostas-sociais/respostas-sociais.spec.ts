@@ -335,6 +335,22 @@ describe('Respostas nas redes sociais', () => {
     expect(api.getPaginado.calls.mostRecent().args[2]).toEqual({ canal: 2, situacao: undefined });
   });
 
+  it('mostra quando a resposta foi enviada e se foi pela IA, sem isso nas linhas de eco', async () => {
+    api.getPaginado.and.returnValue(of({ sucesso: true, dados: { dados: [
+      interacao({ id: 1, situacao: 4, respostaEnviadaEm: '2026-12-11T15:30:00Z', respostaAutomatica: true }),
+      interacao({ id: 2, situacao: 4, respostaEnviadaEm: '2026-12-11T16:45:00Z', respostaAutomatica: false }),
+      interacao({ id: 3, situacao: 5, eco: true, respostaTexto: null, respostaEnviadaEm: '2026-12-11T17:00:00Z' })
+    ], paginaAtual: 1, totalPaginas: 1, totalRegistros: 3, registrosPorPagina: 10 } }));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/atendimento/respostas-sociais', FilaRespostasComponent);
+    harness.detectChanges();
+    const texto = harness.routeNativeElement?.textContent ?? '';
+    expect(texto).toContain('Enviada em 11/12/2026 12:30 · pela IA');
+    expect(texto).toContain('Enviada em 11/12/2026 13:45');
+    expect(texto).not.toContain('11/12/2026 14:00');
+    expect((texto.match(/Enviada em/g) ?? []).length).toBe(2);
+  });
+
   it('rotula a mensagem da loja e esconde as ações', async () => {
     api.getPaginado.and.returnValue(of({ sucesso: true, dados: { dados: [interacao({ id: 8, canal: 2, eco: true, situacao: 5, nomeAutor: null, respostaTexto: null, texto: 'Já separei seu pedido', intencao: null, motivoHumano: 'Mensagem enviada pela equipe.' })], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 10 } }));
     const harness = await RouterTestingHarness.create();

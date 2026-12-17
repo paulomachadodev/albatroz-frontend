@@ -1,8 +1,10 @@
 export interface CondicoesComerciaisAtualizarRequisicao {
   parcelaMinimaValor: number;
   parcelasMaximas: number;
-  descontoPixDinheiroPercentual: number;
-  descontoEscolaParceiraPercentual: number;
+  descontoPixPercentual: number;
+  descontoDinheiroPercentual: number;
+  descontoEscolaParceiraPixPercentual: number;
+  descontoEscolaParceiraDinheiroPercentual: number;
   validadeDias: number;
   textoEntrega: string | null;
   textoRetirada: string | null;

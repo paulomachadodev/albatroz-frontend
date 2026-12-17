@@ -42,24 +42,44 @@
               <p class="mt-1 text-xs text-slate-500">Contada da emissão do PDF.</p>
             </div>
           </div>
+          <div class="space-y-2">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Desconto à vista</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Cada forma de pagamento tem o seu desconto. Use 0 para não dar desconto. O de escola parceira substitui o padrão, não soma.</p>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <p class="hidden sm:block text-xs font-bold uppercase tracking-wide text-slate-500">Padrão</p>
+            <p class="hidden sm:block text-xs font-bold uppercase tracking-wide text-slate-500">Escola parceira</p>
             <div class="min-w-0">
-              <label for="cond-desconto-padrao" class="text-xs font-semibold text-slate-500">Desconto Pix/Dinheiro — padrão</label>
+              <label for="cond-desconto-pix" class="text-xs font-semibold text-slate-500">Pix — padrão</label>
               <div class="relative mt-1">
-                <input id="cond-desconto-padrao" type="number" min="0" max="100" step="0.01" [(ngModel)]="descontoPixDinheiroPercentual"
+                <input id="cond-desconto-pix" type="number" min="0" max="100" step="0.01" [(ngModel)]="descontoPixPercentual"
                        class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none pr-16 text-right" />
                 <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">%</span>
               </div>
-              <p class="mt-1 text-xs text-slate-500">Aplicado nos itens da lista, quando a escola não é parceira.</p>
             </div>
             <div class="min-w-0">
-              <label for="cond-desconto-parceira" class="text-xs font-semibold text-slate-500">Desconto Pix/Dinheiro — escola parceira</label>
+              <label for="cond-desconto-pix-parceira" class="text-xs font-semibold text-slate-500">Pix — escola parceira</label>
               <div class="relative mt-1">
-                <input id="cond-desconto-parceira" type="number" min="0" max="100" step="0.01" [(ngModel)]="descontoEscolaParceiraPercentual"
+                <input id="cond-desconto-pix-parceira" type="number" min="0" max="100" step="0.01" [(ngModel)]="descontoEscolaParceiraPixPercentual"
                        class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none pr-16 text-right" />
                 <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">%</span>
               </div>
-              <p class="mt-1 text-xs text-slate-500">Substitui o desconto padrão (não soma) quando a escola está marcada como parceira.</p>
+            </div>
+            <div class="min-w-0">
+              <label for="cond-desconto-dinheiro" class="text-xs font-semibold text-slate-500">Dinheiro — padrão</label>
+              <div class="relative mt-1">
+                <input id="cond-desconto-dinheiro" type="number" min="0" max="100" step="0.01" [(ngModel)]="descontoDinheiroPercentual"
+                       class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none pr-16 text-right" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">%</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label for="cond-desconto-dinheiro-parceira" class="text-xs font-semibold text-slate-500">Dinheiro — escola parceira</label>
+              <div class="relative mt-1">
+                <input id="cond-desconto-dinheiro-parceira" type="number" min="0" max="100" step="0.01" [(ngModel)]="descontoEscolaParceiraDinheiroPercentual"
+                       class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none pr-16 text-right" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">%</span>
+              </div>
             </div>
           </div>
         </section>

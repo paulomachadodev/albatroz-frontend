@@ -27,8 +27,10 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
     condicoesComerciaisCadastradas = signal(false);
     parcelaMinimaValor = 40;
     parcelasMaximas = 6;
-    descontoPixDinheiroPercentual = 5;
-    descontoEscolaParceiraPercentual = 10;
+    descontoPixPercentual = 5;
+    descontoDinheiroPercentual = 5;
+    descontoEscolaParceiraPixPercentual = 10;
+    descontoEscolaParceiraDinheiroPercentual = 10;
     validadeDias = 7;
     textoEntrega = '';
     textoRetirada = '';
@@ -52,8 +54,10 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
                     this.condicoesComerciaisCadastradas.set(true);
                     this.parcelaMinimaValor = dados.parcelaMinimaValor;
                     this.parcelasMaximas = dados.parcelasMaximas;
-                    this.descontoPixDinheiroPercentual = dados.descontoPixDinheiroPercentual;
-                    this.descontoEscolaParceiraPercentual = dados.descontoEscolaParceiraPercentual;
+                    this.descontoPixPercentual = dados.descontoPixPercentual;
+                    this.descontoDinheiroPercentual = dados.descontoDinheiroPercentual;
+                    this.descontoEscolaParceiraPixPercentual = dados.descontoEscolaParceiraPixPercentual;
+                    this.descontoEscolaParceiraDinheiroPercentual = dados.descontoEscolaParceiraDinheiroPercentual;
                     this.validadeDias = dados.validadeDias;
                     this.textoEntrega = dados.textoEntrega ?? '';
                     this.textoRetirada = dados.textoRetirada ?? '';
@@ -84,8 +88,10 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
         this.condicoesComerciaisService.atualizar({
             parcelaMinimaValor: this.parcelaMinimaValor,
             parcelasMaximas: this.parcelasMaximas,
-            descontoPixDinheiroPercentual: this.descontoPixDinheiroPercentual,
-            descontoEscolaParceiraPercentual: this.descontoEscolaParceiraPercentual,
+            descontoPixPercentual: this.descontoPixPercentual,
+            descontoDinheiroPercentual: this.descontoDinheiroPercentual,
+            descontoEscolaParceiraPixPercentual: this.descontoEscolaParceiraPixPercentual,
+            descontoEscolaParceiraDinheiroPercentual: this.descontoEscolaParceiraDinheiroPercentual,
             validadeDias: this.validadeDias,
             textoEntrega: this.textoEntrega.trim() || null,
             textoRetirada: this.textoRetirada.trim() || null,

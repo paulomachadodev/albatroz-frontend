@@ -140,7 +140,7 @@
                   <td class="px-4 py-2 text-sm w-80 max-w-80" [attr.title]="dicaItemLista(item)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="truncate font-medium text-slate-900 dark:text-slate-100 cursor-help">
-                        {{ item.descricaoNaLista }}@if (item.marcaNaLista) { <span class="font-normal text-slate-400"> · {{ item.marcaNaLista }}</span> }
+                        {{ item.linhaOriginal || item.descricaoNaLista }}@if (item.marcaNaLista) { <span class="font-normal text-slate-400"> · {{ item.marcaNaLista }}</span> }
                       </span>
                       @if (item.motivoReconferencia === motivoReconferencia.PrecoAlterado) {
                         <span class="shrink-0 material-symbols-outlined text-base text-sky-600 dark:text-sky-400"
@@ -155,11 +155,11 @@
                               [attr.title]="rotuloMotivoPendencia(item)">warning</span>
                       }
                     </div>
+                    @if (item.linhaOriginal && item.linhaOriginal !== item.descricaoNaLista) {
+                      <p class="mt-0.5 w-0 min-w-full whitespace-normal break-words text-xs text-slate-500 dark:text-slate-400">Lida como: {{ item.descricaoNaLista }}</p>
+                    }
                     @if (item.pendenteRevisao) {
                       <p class="mt-1 w-0 min-w-full whitespace-normal text-xs font-medium text-amber-700 dark:text-amber-400">{{ rotuloMotivoPendencia(item) }}</p>
-                      @if (item.linhaOriginal) {
-                        <p class="w-0 min-w-full whitespace-normal break-words text-xs text-slate-500 dark:text-slate-400">Na lista: {{ item.linhaOriginal }}</p>
-                      }
                     }
                   </td>
                   <td class="px-4 py-2 text-sm">
@@ -240,13 +240,13 @@
     <div class="grid sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
       <div class="min-w-0">
         <p class="text-xs font-semibold text-slate-500">Pedido na lista</p>
-        <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 break-words">{{ item.descricaoNaLista }}</p>
+        <p class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 break-words">{{ item.linhaOriginal || item.descricaoNaLista }}</p>
+        @if (item.linhaOriginal && item.linhaOriginal !== item.descricaoNaLista) {
+          <p class="mt-0.5 text-xs text-slate-400">Lida como: {{ item.descricaoNaLista }}</p>
+        }
         <p class="mt-0.5 text-xs text-slate-400">
           Quantidade: {{ item.quantidade }}@if (item.marcaNaLista) { · Marca: {{ item.marcaNaLista }} }
         </p>
-        @if (item.linhaOriginal && item.linhaOriginal !== item.descricaoNaLista) {
-          <p class="mt-0.5 text-xs text-slate-400">Na lista: {{ item.linhaOriginal }}</p>
-        }
       </div>
       <div class="min-w-0">
         <p class="text-xs font-semibold text-slate-500">Produto atual</p>

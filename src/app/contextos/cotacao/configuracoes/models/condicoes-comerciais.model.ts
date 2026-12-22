@@ -18,4 +18,5 @@ export interface CondicoesComerciais {
   mesViradaAnoLetivo: number;
   semDescontoSulfite: boolean;
   semDescontoPromocao: boolean;
+  maximoItensRetirados: number;
 }

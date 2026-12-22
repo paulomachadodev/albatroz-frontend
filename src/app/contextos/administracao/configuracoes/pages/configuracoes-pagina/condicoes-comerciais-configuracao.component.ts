@@ -44,6 +44,7 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
     mesViradaAnoLetivo = 11;
     semDescontoSulfite = false;
     semDescontoPromocao = false;
+    maximoItensRetirados = 5;
     readonly mesesDeVirada = ['julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'].map((nome, indice) => ({ valor: indice + 7, rotulo: `1º de ${nome}` }));
     carregarCondicoesComerciais() {
         this.carregandoCondicoesComerciais.set(true);
@@ -71,6 +72,7 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
                     this.mesViradaAnoLetivo = dados.mesViradaAnoLetivo;
                     this.semDescontoSulfite = dados.semDescontoSulfite;
                     this.semDescontoPromocao = dados.semDescontoPromocao;
+                    this.maximoItensRetirados = dados.maximoItensRetirados ?? 5;
                 }
                 else {
                     this.condicoesComerciaisCadastradas.set(false);
@@ -104,7 +106,8 @@ export class CondicoesComerciaisConfiguracaoComponent extends ConfiguracaoFormul
             reconferirPorEstoque: this.reconferirPorEstoque,
             mesViradaAnoLetivo: this.mesViradaAnoLetivo,
             semDescontoSulfite: this.semDescontoSulfite,
-            semDescontoPromocao: this.semDescontoPromocao
+            semDescontoPromocao: this.semDescontoPromocao,
+            maximoItensRetirados: Math.min(99, Math.max(0, Math.trunc(Number(this.maximoItensRetirados) || 0)))
         }).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
             next: () => {
                 this.salvandoCondicoesComerciais.set(false);

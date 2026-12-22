@@ -3,7 +3,7 @@ import { Observable, map, tap } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
 import { Paginacao } from '../../../../core/models/paginacao.model';
 import {
-  ContagemNovosSolicitacoesSite, EnvioAvisoSeparadoWhatsapp, FiltroSolicitacoesSite, ModeloAvisoSeparadoWhatsapp, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, SolicitacaoSiteResumo
+  ContagemNovosSolicitacoesSite, EnvioAvisoSeparadoWhatsapp, FiltroSolicitacoesSite, ModeloAvisoSeparadoWhatsapp, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, SolicitacaoSiteResumo, VendedorSolicitacaoSite
 } from '../models/solicitacao-site.model';
 
 export interface EstadoListaSolicitacoesSite {
@@ -32,6 +32,14 @@ export class SolicitacoesSiteService {
 
   obter(id: number): Observable<SolicitacaoSiteDetalhe> {
     return this.api.get(`${this.base}/${id}`) as unknown as Observable<SolicitacaoSiteDetalhe>;
+  }
+
+  listarVendedores(): Observable<VendedorSolicitacaoSite[]> {
+    return this.api.get(`${this.base}/vendedores`) as unknown as Observable<VendedorSolicitacaoSite[]>;
+  }
+
+  definirVendedor(id: number, idVendedor: number | null): Observable<unknown> {
+    return this.api.put(`${this.base}/${id}/vendedor`, { idVendedor });
   }
 
   baixarPdf(id: number): Observable<Blob> {

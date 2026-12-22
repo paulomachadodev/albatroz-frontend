@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SelectModule } from 'primeng/select';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
@@ -10,10 +11,11 @@ import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { MascaraPipe, MoedaPipe } from '../../../../../shared/pipes/formatacao.pipes';
+import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import { CLASSE_BADGE } from '../../../../administracao/configuracoes/pages/configuracoes-pagina/badge-estado';
 import {
-  OrigemItemSolicitacaoSite, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, proximaSituacaoSolicitacaoSite, rotuloSituacaoSolicitacaoSite,
-  solicitacaoSiteAberta, tomSituacaoSolicitacaoSite
+  OrigemItemSolicitacaoSite, SEM_VENDEDOR, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, VendedorSolicitacaoSite, proximaSituacaoSolicitacaoSite,
+  rotuloSituacaoSolicitacaoSite, solicitacaoSiteAberta, tomSituacaoSolicitacaoSite
 } from '../../models/solicitacao-site.model';
 import { AvisoSeparadoWhatsappComponent } from '../../components/aviso-separado-whatsapp.component';
 import { SolicitacoesSiteService } from '../../services/solicitacoes-site.service';
@@ -23,7 +25,7 @@ import { imprimirArquivo } from '../../utils/imprimir-arquivo';
 @Component({
   selector: 'app-solicitacao-site-detalhe',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, MoedaPipe, MascaraPipe, BreadcrumbComponent, PageHeaderComponent, ModalComponent, AvisoSeparadoWhatsappComponent],
+  imports: [DatePipe, FormsModule, RouterLink, SelectModule, MoedaPipe, MascaraPipe, BreadcrumbComponent, PageHeaderComponent, ModalComponent, AvisoSeparadoWhatsappComponent],
   templateUrl: './solicitacao-site-detalhe.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -39,6 +41,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   readonly podeVerContato = this.auth.temPermissao('contatos:ler');
   readonly rotuloSituacao = rotuloSituacaoSolicitacaoSite;
   readonly origemLista = OrigemItemSolicitacaoSite.Lista;
+  readonly selectPt = PERFIL_SELECT_PT;
 
   readonly carregando = signal(true);
   readonly processando = signal(false);
@@ -48,6 +51,10 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   readonly modalCancelarAberto = signal(false);
   readonly avisoAberto = signal(false);
   readonly salvandoObservacao = signal(false);
+  readonly carregandoVendedores = signal(true);
+  readonly vendedores = signal<VendedorSolicitacaoSite[]>([]);
+  readonly vendedorSelecionado = signal(SEM_VENDEDOR.id);
+  readonly salvandoVendedor = signal(false);
 
   observacaoEquipe = '';
   motivoCancelamento = '';
@@ -56,6 +63,15 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
     const atual = this.detalhe();
     return atual && this.podeEditar ? proximaSituacaoSolicitacaoSite(atual.situacao) : null;
   });
+  readonly opcoesVendedor = computed(() => {
+    const atual = this.detalhe();
+    const ativos = this.vendedores();
+    const gravadoForaDosAtivos = atual?.idVendedor != null && !ativos.some(vendedor => vendedor.id === atual.idVendedor);
+    const opcoes = gravadoForaDosAtivos ? [{ id: atual.idVendedor!, nome: atual.nomeVendedor ?? 'Vendedor inativo' }, ...ativos] : ativos;
+    const podeFicarSemVendedor = atual?.situacao === SituacaoSolicitacaoSite.Novo || atual?.idVendedor == null;
+    return podeFicarSemVendedor ? [SEM_VENDEDOR, ...opcoes] : opcoes;
+  });
+  readonly faltaVendedor = computed(() => this.proxima()?.situacao === SituacaoSolicitacaoSite.EmSeparacao && this.detalhe()?.idVendedor == null);
   readonly avisoDisponivel = computed(() => this.detalhe()?.situacao === SituacaoSolicitacaoSite.Separado && this.podeEditar);
   readonly cancelavel = computed(() => {
     const atual = this.detalhe();
@@ -75,6 +91,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
+    this.carregarVendedores();
   }
 
   carregar(): void {
@@ -84,9 +101,30 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
     });
   }
 
+  definirVendedor(idEscolhido: number): void {
+    const atual = this.detalhe();
+    if (!atual || !this.podeEditar || this.salvandoVendedor()) return;
+    const anterior = atual.idVendedor ?? SEM_VENDEDOR.id;
+    if (idEscolhido === anterior) return;
+    const idVendedor = idEscolhido === SEM_VENDEDOR.id ? null : idEscolhido;
+    const nomeVendedor = idVendedor === null ? null : this.opcoesVendedor().find(vendedor => vendedor.id === idVendedor)?.nome ?? null;
+    this.vendedorSelecionado.set(idEscolhido);
+    this.salvandoVendedor.set(true);
+    this.service.definirVendedor(atual.id, idVendedor).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.salvandoVendedor.set(false))).subscribe({
+      next: () => {
+        this.detalhe.update(detalhe => detalhe ? { ...detalhe, idVendedor, nomeVendedor } : detalhe);
+        this.toast.sucesso('Vendedor salvo.');
+      },
+      error: erro => {
+        this.vendedorSelecionado.set(anterior);
+        this.toast.erroServidor(erro, 'Não foi possível salvar o vendedor.');
+      }
+    });
+  }
+
   avancar(): void {
     const proxima = this.proxima();
-    if (!proxima || this.processando()) return;
+    if (!proxima || this.processando() || this.salvandoVendedor() || this.faltaVendedor()) return;
     this.mudarSituacao(proxima.situacao, null, () => this.toast.sucesso('Situação atualizada.'));
   }
 
@@ -123,7 +161,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   baixarPdf(): void {
     const atual = this.detalhe();
-    if (!atual || this.baixandoPdf()) return;
+    if (!atual || this.baixandoPdf() || this.salvandoVendedor()) return;
     this.baixandoPdf.set(true);
     this.service.baixarPdf(atual.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.baixandoPdf.set(false))).subscribe({
       next: arquivo => baixarArquivo(arquivo, `${atual.codigo}.pdf`),
@@ -133,11 +171,18 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   imprimir(): void {
     const atual = this.detalhe();
-    if (!atual || this.imprimindo()) return;
+    if (!atual || this.imprimindo() || this.salvandoVendedor()) return;
     this.imprimindo.set(true);
     this.service.baixarPdf(atual.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.imprimindo.set(false))).subscribe({
       next: arquivo => imprimirArquivo(arquivo, () => this.toast.erro('Erro', 'Não foi possível imprimir. Use Baixar PDF e imprima o arquivo.')),
       error: erro => this.toast.erroServidor(erro, 'Não foi possível gerar o PDF.')
+    });
+  }
+
+  private carregarVendedores(): void {
+    this.service.listarVendedores().pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.carregandoVendedores.set(false))).subscribe({
+      next: vendedores => this.vendedores.set(vendedores ?? []),
+      error: erro => this.toast.erroServidor(erro, 'Não foi possível carregar os vendedores.')
     });
   }
 
@@ -156,5 +201,6 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   private aplicar(detalhe: SolicitacaoSiteDetalhe): void {
     this.detalhe.set(detalhe);
     this.observacaoEquipe = detalhe.observacaoEquipe ?? '';
+    this.vendedorSelecionado.set(detalhe.idVendedor ?? SEM_VENDEDOR.id);
   }
 }

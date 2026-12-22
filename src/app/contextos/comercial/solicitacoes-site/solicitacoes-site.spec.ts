@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiService } from '../../../core/http/api.service';
 import { ToastService } from '../../../core/feedback/toast.service';
@@ -12,11 +12,11 @@ import { SolicitacoesSiteService } from './services/solicitacoes-site.service';
 
 const resumo = (extra: Partial<SolicitacaoSiteResumo> = {}): SolicitacaoSiteResumo => ({
   id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', nomeLista: '5º ano',
-  quantidadeItens: 3, total: 120, totalPix: 114, entregaPorContaCliente: false, criadoEm: '2026-12-20T13:00:00Z', validoAte: '2026-12-30T13:00:00Z', ...extra
+  nomeVendedor: null, quantidadeItens: 3, total: 120, totalPix: 114, entregaPorContaCliente: false, criadoEm: '2026-12-20T13:00:00Z', validoAte: '2026-12-30T13:00:00Z', ...extra
 });
 
 const detalhe = (extra: Partial<SolicitacaoSiteDetalhe> = {}): SolicitacaoSiteDetalhe => ({
-  id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', codigoClienteAsavix: 321, codigoClienteTiny: 'CLI-55', querCpfNaNota: true,
+  id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', codigoClienteAsavix: 321, codigoClienteTiny: 'CLI-55', querCpfNaNota: true, idVendedor: 4, nomeVendedor: 'Bruno Lima',
   entregaPorContaCliente: false, enderecoEntrega: null, nomeLista: '5º ano', itensListaTotal: 5, itensListaRetirados: 2, perdeuDescontoParceira: true,
   total: 120, totalPix: 114, totalDinheiro: 118, percentualPix: 5, percentualDinheiro: 2, observacaoCliente: null, observacaoEquipe: null,
   validoAte: '2026-12-30T13:00:00Z', criadoEm: '2026-12-20T13:00:00Z',
@@ -28,6 +28,8 @@ const detalhe = (extra: Partial<SolicitacaoSiteDetalhe> = {}): SolicitacaoSiteDe
   ...extra
 });
 
+const vendedores = [{ id: 4, nome: 'Bruno Lima' }, { id: 5, nome: 'Carla Dias' }];
+
 describe('Solicitações Site', () => {
   const permissoes = signal<string[]>([]);
   let api: { get: jasmine.Spy; getPaginado: jasmine.Spy; put: jasmine.Spy; post: jasmine.Spy; getBlob: jasmine.Spy };
@@ -37,6 +39,7 @@ describe('Solicitações Site', () => {
     api = {
       get: jasmine.createSpy('get').and.callFake((caminho: string) => of(
         caminho.endsWith('/novos') ? { total: 2 }
+        : caminho.endsWith('/vendedores') ? vendedores
         : caminho.endsWith('/whatsapp/modelo') ? { podeEnviar: true, motivo: null, telefone: '22999998888', mensagem: 'Seu pedido está separado.' }
         : detalhe())),
       post: jasmine.createSpy('post').and.returnValue(of(null)),
@@ -93,7 +96,7 @@ describe('Solicitações Site', () => {
 
   const blocoCliente = async (permitidas: string[], extra: Partial<SolicitacaoSiteDetalhe> = {}): Promise<HTMLElement> => {
     permissoes.set(permitidas);
-    api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : detalhe(extra)));
+    api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : caminho.endsWith('/vendedores') ? vendedores : detalhe(extra)));
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/comercial/solicitacoes-site/7');
     harness.detectChanges();
@@ -181,6 +184,7 @@ describe('Solicitações Site', () => {
 
     api.get.and.callFake((caminho: string) => of(
       caminho.endsWith('/novos') ? { total: 2 }
+      : caminho.endsWith('/vendedores') ? vendedores
       : caminho.endsWith('/whatsapp/modelo') ? { podeEnviar: true, motivo: null, telefone: '22999998888', mensagem: 'Seu pedido está separado.' }
       : detalhe({ situacao: SituacaoSolicitacaoSite.Separado })));
     await harness.navigateByUrl('/comercial/solicitacoes-site');
@@ -196,5 +200,84 @@ describe('Solicitações Site', () => {
     const enviar = Array.from(document.body.querySelectorAll('app-modal button')).find(b => b.textContent?.trim() === 'Enviar') as HTMLButtonElement;
     enviar.click();
     expect(api.post).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/whatsapp', { telefone: '22999998888', mensagem: 'Seu pedido está separado.' });
+  });
+
+  type TelaVendedor = {
+    definirVendedor(id: number): void; avancar(): void; vendedorSelecionado(): number;
+    opcoesVendedor(): { id: number; nome: string }[]; faltaVendedor(): boolean;
+  };
+
+  const abrirDetalhe = async (extra: Partial<SolicitacaoSiteDetalhe> = {}, permitidas?: string[]) => {
+    if (permitidas) permissoes.set(permitidas);
+    api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : caminho.endsWith('/vendedores') ? vendedores : detalhe(extra)));
+    const harness = await RouterTestingHarness.create();
+    const componente = await harness.navigateByUrl('/comercial/solicitacoes-site/7') as unknown as TelaVendedor;
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    const botao = (texto: string) => Array.from(elemento.querySelectorAll('button')).find(b => b.textContent?.trim() === texto)!;
+    return { harness, componente, elemento, botao };
+  };
+
+  it('mostra o vendedor na listagem e Sem vendedor quando não há', async () => {
+    api.getPaginado.and.returnValue(of({ dados: [resumo({ id: 1, nomeVendedor: 'Carla Dias' }), resumo({ id: 2 })], paginaAtual: 1, totalPaginas: 1, totalRegistros: 2, registrosPorPagina: 20 }));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site');
+    harness.detectChanges();
+    const texto = harness.routeNativeElement!.textContent!;
+    expect(texto).toContain('Carla Dias');
+    expect(texto).toContain('Sem vendedor');
+  });
+
+  it('exige vendedor para iniciar a separação', async () => {
+    const { componente, elemento, botao } = await abrirDetalhe({ idVendedor: null, nomeVendedor: null });
+    expect(elemento.textContent).toContain('Escolha o vendedor antes de iniciar a separação.');
+    expect(elemento.querySelector('p-select')!.textContent).toContain('Sem vendedor');
+    expect(botao('Iniciar separação').disabled).toBeTrue();
+    componente.avancar();
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  it('salva o vendedor escolhido e bloqueia PDF e impressão enquanto grava', async () => {
+    const gravacao = new Subject<null>();
+    api.put.and.returnValue(gravacao);
+    const { harness, componente, elemento, botao } = await abrirDetalhe({ idVendedor: null, nomeVendedor: null });
+    componente.definirVendedor(5);
+    harness.detectChanges();
+    expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/vendedor', { idVendedor: 5 });
+    expect(botao('Baixar PDF').disabled).toBeTrue();
+    expect(botao('Imprimir').disabled).toBeTrue();
+    gravacao.next(null);
+    gravacao.complete();
+    harness.detectChanges();
+    expect(botao('Baixar PDF').disabled).toBeFalse();
+    expect(botao('Iniciar separação').disabled).toBeFalse();
+    expect(elemento.textContent).not.toContain('Escolha o vendedor antes de iniciar a separação.');
+    expect(TestBed.inject(ToastService).toasts().length).toBeGreaterThan(0);
+  });
+
+  it('volta ao vendedor anterior quando não consegue salvar', async () => {
+    api.put.and.returnValue(throwError(() => ({ status: 500 })));
+    const { componente } = await abrirDetalhe();
+    componente.definirVendedor(5);
+    expect(componente.vendedorSelecionado()).toBe(4);
+  });
+
+  it('não oferece Sem vendedor quando o pedido já está em atendimento', async () => {
+    const { componente } = await abrirDetalhe({ situacao: SituacaoSolicitacaoSite.EmSeparacao });
+    expect(componente.opcoesVendedor().map(v => v.id)).toEqual([4, 5]);
+  });
+
+  it('oferece Sem vendedor no pedido novo', async () => {
+    const { componente } = await abrirDetalhe();
+    expect(componente.opcoesVendedor().map(v => v.id)).toEqual([0, 4, 5]);
+  });
+
+  it('mostra o vendedor gravado que não está mais ativo e desabilita sem permissão de editar', async () => {
+    const { elemento } = await abrirDetalhe({ idVendedor: 99, nomeVendedor: 'Vendedor Antigo' }, ['solicitacoes_site:ler']);
+    const seletor = elemento.querySelector('p-select')!;
+    expect(seletor.textContent).toContain('Vendedor Antigo');
+    expect(seletor.querySelector('[aria-disabled="true"]')).not.toBeNull();
   });
 });

@@ -58,6 +58,7 @@
           <th class="px-6 py-4">Pedido</th>
           <th class="px-6 py-4">Cliente</th>
           <th class="px-6 py-4">Itens e total</th>
+          <th class="px-6 py-4">Vendedor</th>
           <th class="px-6 py-4">Situação</th>
           <th class="px-6 py-4 text-right">Ações</th>
         </tr>
@@ -79,6 +80,9 @@
               {{ item.quantidadeItens }} {{ item.quantidadeItens === 1 ? 'item' : 'itens' }}@if (item.nomeLista) { · {{ item.nomeLista }}}
               · Pix {{ item.totalPix | moeda:'BRL' }}
             </p>
+          </td>
+          <td class="px-6 py-4">
+            <p [class]="item.nomeVendedor ? 'text-sm font-semibold text-slate-900 dark:text-slate-100' : 'text-sm text-slate-500'">{{ item.nomeVendedor || 'Sem vendedor' }}</p>
           </td>
           <td class="px-6 py-4">
             <span [class]="classeSituacao(item)">{{ rotuloSituacao(item.situacao) }}</span>

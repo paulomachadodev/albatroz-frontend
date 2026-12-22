@@ -27,6 +27,7 @@ export interface SolicitacaoSiteResumo {
   entregaPorContaCliente: boolean;
   criadoEm: string;
   validoAte: string | null;
+  nomeVendedor: string | null;
 }
 
 export interface SolicitacaoSiteItem {
@@ -60,6 +61,8 @@ export interface SolicitacaoSiteDetalhe {
   telefoneCliente: string | null;
   codigoClienteAsavix: number | null;
   codigoClienteTiny: string | null;
+  idVendedor: number | null;
+  nomeVendedor: string | null;
   querCpfNaNota: boolean;
   entregaPorContaCliente: boolean;
   enderecoEntrega: string | null;
@@ -79,6 +82,13 @@ export interface SolicitacaoSiteDetalhe {
   itens: SolicitacaoSiteItem[];
   historico: SolicitacaoSiteHistorico[];
 }
+
+export interface VendedorSolicitacaoSite {
+  id: number;
+  nome: string;
+}
+
+export const SEM_VENDEDOR: VendedorSolicitacaoSite = { id: 0, nome: 'Sem vendedor' };
 
 export interface FiltroSolicitacoesSite {
   situacoes?: SituacaoSolicitacaoSite[];

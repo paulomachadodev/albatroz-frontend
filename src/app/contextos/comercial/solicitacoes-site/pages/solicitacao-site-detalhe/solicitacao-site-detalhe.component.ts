@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
@@ -23,7 +23,7 @@ import { imprimirArquivo } from '../../utils/imprimir-arquivo';
 @Component({
   selector: 'app-solicitacao-site-detalhe',
   standalone: true,
-  imports: [DatePipe, FormsModule, MoedaPipe, MascaraPipe, BreadcrumbComponent, PageHeaderComponent, ModalComponent, AvisoSeparadoWhatsappComponent],
+  imports: [DatePipe, FormsModule, RouterLink, MoedaPipe, MascaraPipe, BreadcrumbComponent, PageHeaderComponent, ModalComponent, AvisoSeparadoWhatsappComponent],
   templateUrl: './solicitacao-site-detalhe.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -36,6 +36,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   readonly podeEditar = this.auth.temPermissao('solicitacoes_site:editar');
   readonly podeCancelar = this.auth.temPermissao('solicitacoes_site:excluir');
+  readonly podeVerContato = this.auth.temPermissao('contatos:ler');
   readonly rotuloSituacao = rotuloSituacaoSolicitacaoSite;
   readonly origemLista = OrigemItemSolicitacaoSite.Lista;
 

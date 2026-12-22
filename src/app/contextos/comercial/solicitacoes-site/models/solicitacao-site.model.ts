@@ -58,6 +58,8 @@ export interface SolicitacaoSiteDetalhe {
   situacao: SituacaoSolicitacaoSite;
   nomeCliente: string;
   telefoneCliente: string | null;
+  codigoClienteAsavix: number | null;
+  codigoClienteTiny: string | null;
   querCpfNaNota: boolean;
   entregaPorContaCliente: boolean;
   enderecoEntrega: string | null;

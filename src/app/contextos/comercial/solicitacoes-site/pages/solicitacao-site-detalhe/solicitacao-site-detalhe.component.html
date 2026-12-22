@@ -63,6 +63,15 @@
               <dt class="text-xs font-semibold text-slate-500">Cliente</dt>
               <dd class="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">{{ d.nomeCliente }}</dd>
               <dd class="text-xs text-slate-500">{{ d.telefoneCliente | mascara:'telefone' }}</dd>
+              <dd class="mt-1 text-xs text-slate-500">Código no Tiny: {{ d.codigoClienteTiny || '-' }}</dd>
+              <dd class="text-xs text-slate-500">
+                Código no Asavix:
+                @if (podeVerContato && d.codigoClienteAsavix) {
+                  <a [routerLink]="['/cadastros/contatos', d.codigoClienteAsavix]" class="font-semibold text-primary hover:underline">{{ d.codigoClienteAsavix }}</a>
+                } @else {
+                  {{ d.codigoClienteAsavix ?? '-' }}
+                }
+              </dd>
             </div>
             <div>
               <dt class="text-xs font-semibold text-slate-500">Lista</dt>

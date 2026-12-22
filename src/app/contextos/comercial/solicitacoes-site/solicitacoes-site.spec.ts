@@ -16,7 +16,7 @@ const resumo = (extra: Partial<SolicitacaoSiteResumo> = {}): SolicitacaoSiteResu
 });
 
 const detalhe = (extra: Partial<SolicitacaoSiteDetalhe> = {}): SolicitacaoSiteDetalhe => ({
-  id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', querCpfNaNota: true,
+  id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', codigoClienteAsavix: 321, codigoClienteTiny: 'CLI-55', querCpfNaNota: true,
   entregaPorContaCliente: false, enderecoEntrega: null, nomeLista: '5º ano', itensListaTotal: 5, itensListaRetirados: 2, perdeuDescontoParceira: true,
   total: 120, totalPix: 114, totalDinheiro: 118, percentualPix: 5, percentualDinheiro: 2, observacaoCliente: null, observacaoEquipe: null,
   validoAte: '2026-12-30T13:00:00Z', criadoEm: '2026-12-20T13:00:00Z',
@@ -89,6 +89,36 @@ describe('Solicitações Site', () => {
     const botao = Array.from(elemento.querySelectorAll('button')).find(b => b.textContent?.includes('Iniciar separação'))!;
     botao.click();
     expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/situacao', { situacao: SituacaoSolicitacaoSite.EmSeparacao, observacao: null });
+  });
+
+  const blocoCliente = async (permitidas: string[], extra: Partial<SolicitacaoSiteDetalhe> = {}): Promise<HTMLElement> => {
+    permissoes.set(permitidas);
+    api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : detalhe(extra)));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    return harness.routeNativeElement!;
+  };
+  const textoCorrido = (elemento: HTMLElement) => elemento.textContent!.replace(/\s+/g, ' ');
+
+  it('mostra os códigos do cliente com link para o contato quando pode ler contatos', async () => {
+    const elemento = await blocoCliente(['solicitacoes_site:ler', 'contatos:ler']);
+    expect(textoCorrido(elemento)).toContain('Código no Tiny: CLI-55');
+    expect(textoCorrido(elemento)).toContain('Código no Asavix: 321');
+    expect(elemento.querySelector('a[href="/cadastros/contatos/321"]')).not.toBeNull();
+  });
+
+  it('mostra o código Asavix sem link sem permissão de ler contatos', async () => {
+    const elemento = await blocoCliente(['solicitacoes_site:ler']);
+    expect(textoCorrido(elemento)).toContain('Código no Asavix: 321');
+    expect(elemento.querySelector('a[href="/cadastros/contatos/321"]')).toBeNull();
+  });
+
+  it('mostra traço quando o cliente não tem contato vinculado', async () => {
+    const elemento = await blocoCliente(['solicitacoes_site:ler', 'contatos:ler'], { codigoClienteAsavix: null, codigoClienteTiny: null });
+    expect(textoCorrido(elemento)).toContain('Código no Tiny: -');
+    expect(textoCorrido(elemento)).toContain('Código no Asavix: -');
+    expect(elemento.querySelector('a[href^="/cadastros/contatos"]')).toBeNull();
   });
 
   it('imprime o PDF direto, sem baixar o arquivo', async () => {

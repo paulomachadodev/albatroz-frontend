@@ -85,7 +85,7 @@ export class ListasListaComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     const aviso = Number(this.route.snapshot.queryParamMap.get('aviso'));
-    if (aviso === 1 || aviso === 2) this.filtro.aviso = aviso;
+    if (aviso === 1 || aviso === 2 || aviso === 3) this.filtro.aviso = aviso;
     this.intervaloAtualizacao = setInterval(() => this.recarregarSilencioso(), ListasListaComponent.INTERVALO_ATUALIZACAO_MS);
     this.listasService.listarAnosLetivos().subscribe({
       next: res => {

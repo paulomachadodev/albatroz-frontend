@@ -412,7 +412,7 @@
             </div>
           } @else {
             <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 cursor-pointer hover:opacity-90 transition-opacity"
-                 [routerLink]="['/cotacoes/listas-escolares']">
+                 [routerLink]="['/cotacoes/listas-escolares']" [queryParams]="{ aviso: 3 }">
               <div class="flex items-center gap-1.5 mb-2">
                 <span class="material-symbols-outlined text-amber-600 text-[18px]">fact_check</span>
                 <p class="text-[11px] font-semibold uppercase text-amber-600">Aguardando conferência</p>

@@ -1,7 +1,7 @@
 import { MotivoReconferenciaItem, OPCOES_SITUACAO_DO_ITEM, ROTULO_MOTIVO_PENDENCIA, ROTULO_STATUS_ITEM, SituacaoDoItem, StatusItemListaEscolar, StatusListaEscolar, situacaoDoItem } from '../../models/lista-escolar-status';
 import { SelectModule } from 'primeng/select';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
-import { Component, OnInit, WritableSignal, computed, signal } from '@angular/core';
+import { Component, Injector, OnInit, WritableSignal, afterNextRender, computed, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ import { OpcaoSelectBusca } from '../../../../../shared/components/select-busca/
 import { PT_SELECT_FILTRO } from '../../../../../shared/utils/pt-select-filtro';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
+import { MotivoRever, ROTULO_REVER, itemDoAviso, listaTravadaPorStatus, motivoPrincipalParaRever } from '../../models/lista-escolar-revisao';
 import { SpinnerComponent } from '../../../../../shared/components/spinner/spinner.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 
@@ -29,6 +30,9 @@ export class ListaDetalheComponent implements OnInit {
   idLista!: number;
   carregando = signal(true);
   lista = signal<ListaEscolarDetalhe | null>(null);
+  avisoAtivo = signal(0);
+  listaTravada = computed(() => listaTravadaPorStatus(this.lista()?.status));
+  listaLiberada = computed(() => this.lista()?.status === StatusListaEscolar.Liberada);
   liberandoLista = signal(false);
   reabrindoLista = signal(false);
 
@@ -80,6 +84,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   alterarSituacao(item: ListaEscolarItem, situacao: SituacaoDoItem) {
+    if (this.listaTravada()) return;
     if (situacao === situacaoDoItem(item.statusItem)) return;
 
     if (situacao === SituacaoDoItem.AEscolher) { this.marcarAEscolher(item); return; }
@@ -134,11 +139,13 @@ export class ListaDetalheComponent implements OnInit {
     private listasService: ListasEscolaresService,
     private escolasService: EscolasService,
     private toast: ToastService,
-    private confirm: ConfirmService
+    private confirm: ConfirmService,
+    private injector: Injector
   ) {}
 
   ngOnInit() {
     this.idLista = Number(this.route.snapshot.paramMap.get('id'));
+    this.avisoAtivo.set(Number(this.route.snapshot.queryParamMap.get('aviso')) || 0);
     this.carregar();
     this.carregarCategorias();
     this.carregarEscolas();
@@ -192,12 +199,48 @@ export class ListaDetalheComponent implements OnInit {
           if (dados.idEscola) this.carregarSeries(dados.idEscola);
         }
         this.carregando.set(false);
+        this.rolarParaPrimeiroDoAviso();
       },
       error: err => {
         this.toast.erroServidor(err, 'Não foi possível carregar a lista.');
         this.carregando.set(false);
       }
     });
+  }
+
+  private rolarParaPrimeiroDoAviso() {
+    const aviso = this.avisoAtivo();
+    const primeiro = aviso ? this.lista()?.itens.find(i => itemDoAviso(i, aviso)) : undefined;
+    if (!primeiro) return;
+    afterNextRender(() => {
+      document.getElementById(`item-${primeiro.id}`)?.scrollIntoView({ block: 'center' });
+    }, { injector: this.injector });
+  }
+
+  motivoRever(item: ListaEscolarItem): MotivoRever | null {
+    return motivoPrincipalParaRever(item);
+  }
+
+  rotuloRever(item: ListaEscolarItem): string {
+    const motivo = motivoPrincipalParaRever(item);
+    return motivo ? ROTULO_REVER[motivo] : '';
+  }
+
+  dicaRever(item: ListaEscolarItem): string {
+    switch (motivoPrincipalParaRever(item)) {
+      case MotivoRever.TrocarSimilar: return 'Estoque não cobre a quantidade — troque o produto ou confirme';
+      case MotivoRever.EmFalta: return 'Produto em falta — confira se já voltou ao estoque';
+      case MotivoRever.PrecoMudou: return 'Preço mudou de ' + this.formatarReais(item.precoAnterior) + ' para ' + this.formatarReais(item.precoUnitario);
+      case MotivoRever.PendenciaLeitura: return this.rotuloMotivoPendencia(item);
+      default: return '';
+    }
+  }
+
+  classeLinha(item: ListaEscolarItem): string {
+    const aviso = this.avisoAtivo();
+    if (aviso && itemDoAviso(item, aviso)) return 'bg-amber-100 dark:bg-amber-900/30 hover:bg-amber-100/70 dark:hover:bg-amber-900/40';
+    if (motivoPrincipalParaRever(item)) return 'bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100/50 dark:hover:bg-amber-900/20';
+    return 'hover:bg-slate-50 dark:hover:bg-slate-800/30';
   }
 
   private recarregarSilencioso() {
@@ -220,6 +263,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   salvarEscolaSerie() {
+    if (this.listaTravada()) return;
     this.salvandoEscolaSerie.set(true);
     this.listasService.atualizarLista(this.idLista, {
       idEscola: this.escolaSelecionada()?.id,
@@ -333,6 +377,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   abrirBuscaProduto(item: ListaEscolarItem) {
+    if (this.listaTravada()) return;
     this.itemEmBusca.set(item.id);
     this.produtoEscolhido.set(null);
     this.termoBusca = '';
@@ -362,6 +407,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   abrirNovoItem() {
+    if (this.listaTravada()) return;
     this.novoItem = this.itemEmBranco();
     this.itemEmBusca.set(null);
     this.produtoEscolhido.set(null);
@@ -408,6 +454,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   selecionarProduto(item: ListaEscolarItem, produto: ProdutoBusca) {
+    if (this.listaTravada()) return;
     this.salvandoTroca.set(true);
     this.listasService.atualizarItem(this.idLista, item.id, {
       idProduto: produto.id,
@@ -428,6 +475,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   alterarQuantidade(item: ListaEscolarItem, novaQtd: number) {
+    if (this.listaTravada()) return;
     if (!novaQtd || novaQtd < 1) return;
     this.listasService.atualizarItem(this.idLista, item.id, {
       quantidade: novaQtd,
@@ -439,6 +487,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   alterarCategoria(item: ListaEscolarItem, novaCategoria: string) {
+    if (this.listaTravada()) return;
     const nome = novaCategoria.trim();
     if (!nome || nome === item.categoriaItem) return;
     this.listasService.atualizarItem(this.idLista, item.id, {
@@ -454,6 +503,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   marcarNaoTemos(item: ListaEscolarItem) {
+    if (this.listaTravada()) return;
     this.listasService.atualizarItem(this.idLista, item.id, {
       naoVendemos: false,
       naoTemos: true
@@ -467,6 +517,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   marcarNaoVendemos(item: ListaEscolarItem) {
+    if (this.listaTravada()) return;
     this.listasService.atualizarItem(this.idLista, item.id, {
       naoVendemos: true
     }).subscribe({
@@ -479,6 +530,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   liberarItem(item: ListaEscolarItem) {
+    if (this.listaTravada()) return;
     this.listasService.liberarItem(this.idLista, item.id).subscribe({
       next: () => this.recarregarSilencioso(),
       error: err => this.toast.erroServidor(err, 'Não foi possível liberar o item.')
@@ -486,6 +538,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   desliberarItem(item: ListaEscolarItem) {
+    if (this.listaTravada()) return;
     this.listasService.desliberarItem(this.idLista, item.id).subscribe({
       next: () => this.recarregarSilencioso(),
       error: err => this.toast.erroServidor(err, 'Não foi possível desfazer a liberação do item.')
@@ -493,6 +546,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   async excluirItem(item: ListaEscolarItem) {
+    if (this.listaTravada()) return;
     const confirmado = await this.confirm.confirmar(
       `Excluir "${item.descricaoNaLista}" da lista?`,
       'Essa ação não pode ser desfeita.',
@@ -521,6 +575,7 @@ export class ListaDetalheComponent implements OnInit {
   }
 
   adicionarItem() {
+    if (this.listaTravada()) return;
     const produto = this.produtoEscolhido();
     if (!produto || !this.novoItemCompleto()) return;
 

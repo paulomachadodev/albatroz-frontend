@@ -57,6 +57,13 @@
         </div>
       </div>
 
+      @if (listaLiberada()) {
+        <div class="px-4 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-medium flex items-center gap-2">
+          <span class="material-symbols-outlined text-base">lock</span>
+          Lista liberada e travada. Clique em Editar lista para alterar.
+        </div>
+      }
+
       <section class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <h3 class="font-bold text-slate-900 dark:text-slate-100 mb-4">Escola</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -68,6 +75,7 @@
                         [filter]="true" filterBy="nome" filterPlaceholder="Buscar escola..."
                         emptyFilterMessage="Nenhuma escola encontrada." emptyMessage="Nenhuma escola cadastrada."
                         placeholder="Escolha a escola" ariaLabel="Escola"
+                        [disabled]="listaTravada()"
                         appendTo="body" [unstyled]="true" [pt]="ptSelectFiltro" />
             </div>
           </div>
@@ -79,7 +87,7 @@
                         [filter]="true" filterBy="nome" filterPlaceholder="Buscar série..."
                         emptyFilterMessage="Nenhuma série encontrada." emptyMessage="Esta escola não tem série cadastrada."
                         [placeholder]="escolaSelecionada() ? 'Escolha a série' : 'Escolha a escola primeiro'"
-                        [disabled]="!escolaSelecionada()" ariaLabel="Série"
+                        [disabled]="!escolaSelecionada() || listaTravada()" ariaLabel="Série"
                         appendTo="body" [unstyled]="true" [pt]="ptSelectFiltro" />
             </div>
           </div>
@@ -92,7 +100,7 @@
         </div>
         <div class="pt-4">
           <button type="button" (click)="salvarEscolaSerie()"
-                  [disabled]="salvandoEscolaSerie() || !escolaSelecionada() || !serieSelecionada()"
+                  [disabled]="listaTravada() || salvandoEscolaSerie() || !escolaSelecionada() || !serieSelecionada()"
                   class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
             {{ salvandoEscolaSerie() ? 'Salvando...' : 'Salvar' }}
           </button>
@@ -136,23 +144,17 @@
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
               @for (item of lista()!.itens; track item.id) {
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors align-middle">
+                <tr [id]="'item-' + item.id" class="transition-colors align-middle" [class]="classeLinha(item)">
                   <td class="px-4 py-2 text-sm w-80 max-w-80" [attr.title]="dicaItemLista(item)">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="truncate font-medium text-slate-900 dark:text-slate-100 cursor-help">
                         {{ item.linhaOriginal || item.descricaoNaLista }}@if (item.marcaNaLista) { <span class="font-normal text-slate-400"> · {{ item.marcaNaLista }}</span> }
                       </span>
-                      @if (item.motivoReconferencia === motivoReconferencia.PrecoAlterado) {
-                        <span class="shrink-0 material-symbols-outlined text-base text-sky-600 dark:text-sky-400"
-                              [attr.title]="'Preço mudou de ' + formatarReais(item.precoAnterior) + ' para ' + formatarReais(item.precoUnitario)">sell</span>
-                      }
-                      @if (item.motivoReconferencia === motivoReconferencia.EstoqueInsuficiente) {
-                        <span class="shrink-0 material-symbols-outlined text-base text-orange-600 dark:text-orange-400"
-                              title="Estoque não cobre a quantidade — troque o produto ou confirme">inventory_2</span>
-                      }
-                      @if (item.pendenteRevisao) {
-                        <span class="shrink-0 material-symbols-outlined text-base text-amber-600 dark:text-amber-400"
-                              [attr.title]="rotuloMotivoPendencia(item)">warning</span>
+                      @if (motivoRever(item)) {
+                        <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
+                              [attr.title]="dicaRever(item)">
+                          <span class="material-symbols-outlined text-sm">flag</span>{{ rotuloRever(item) }}
+                        </span>
                       }
                     </div>
                     @if (item.linhaOriginal && item.linhaOriginal !== item.descricaoNaLista) {
@@ -164,12 +166,12 @@
                   </td>
                   <td class="px-4 py-2 text-sm">
                     <input type="text" list="categorias-lista" [value]="item.categoriaItem || ''" placeholder="Categoria"
-                           (change)="alterarCategoria(item, $any($event.target).value)"
+                           (change)="alterarCategoria(item, $any($event.target).value)" [disabled]="listaTravada()"
                            class="w-44 px-2 py-1 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
                   </td>
                   <td class="px-4 py-2 text-sm text-slate-500">{{ item.codigoProduto || '-' }}</td>
                   <td class="px-4 py-2 text-sm w-full max-w-0 min-w-80">
-                    <button type="button" (click)="abrirBuscaProduto(item)" [disabled]="item.liberado"
+                    <button type="button" (click)="abrirBuscaProduto(item)" [disabled]="item.liberado || listaTravada()"
                             [attr.title]="item.nomeProduto ? item.nomeProduto + ' — clique para trocar' : 'Escolher produto'"
                             class="w-full text-left px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/60 transition-colors disabled:cursor-default disabled:hover:bg-slate-100 dark:disabled:hover:bg-slate-800">
                       @if (item.nomeProduto) {
@@ -183,7 +185,7 @@
                   </td>
                   <td class="px-4 py-2 text-center">
                     <input type="number" min="1" [value]="item.quantidade"
-                           (change)="alterarQuantidade(item, +$any($event.target).value)"
+                           (change)="alterarQuantidade(item, +$any($event.target).value)" [disabled]="listaTravada()"
                            class="w-16 px-2 py-1 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm text-center focus:ring-2 focus:ring-primary/20 outline-none"/>
                   </td>
                   <td class="px-4 py-2 text-right text-sm font-bold">{{ ehParaEscolher(item) ? '—' : formatarReais(item.subtotal) }}</td>
@@ -191,7 +193,7 @@
                     <div class="w-36 mx-auto text-left">
                       <p-select [options]="opcoesDeSituacao" optionLabel="rotulo" optionValue="valor"
                                 [ngModel]="situacaoDoItem(item.statusItem)" (onChange)="alterarSituacao(item, $event.value)"
-                                [disabled]="item.liberado" [ariaLabel]="'Situação do item ' + item.descricaoNaLista"
+                                [disabled]="item.liberado || listaTravada()" [ariaLabel]="'Situação do item ' + item.descricaoNaLista"
                                 appendTo="body" [unstyled]="true" [pt]="ptSelect" />
                     </div>
                     @if (item.statusItem === statusItem.MarcaSubstituida || item.statusItem === statusItem.SemEstoque) {
@@ -202,7 +204,7 @@
                   </td>
                   <td class="px-4 py-2">
                     <div class="flex items-center justify-center gap-2">
-                      <button (click)="item.liberado ? desliberarItem(item) : liberarItem(item)" [disabled]="!podeConfirmarItem(item)"
+                      <button (click)="item.liberado ? desliberarItem(item) : liberarItem(item)" [disabled]="listaTravada() || !podeConfirmarItem(item)"
                               [title]="item.pendenteRevisao ? 'Confirmar revisão do item' : 'Liberado'"
                               class="w-8 h-8 flex items-center justify-center rounded-lg transition-all disabled:opacity-50"
                               [class]="item.liberado
@@ -210,7 +212,7 @@
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400'">
                         <span class="material-symbols-outlined text-base">check</span>
                       </button>
-                      <app-btn-icone icone="delete" titulo="Excluir item" variante="perigo" (clicar)="excluirItem(item)"></app-btn-icone>
+                      <app-btn-icone icone="delete" titulo="Excluir item" variante="perigo" [desabilitado]="listaTravada()" (clicar)="excluirItem(item)"></app-btn-icone>
                     </div>
                   </td>
                 </tr>
@@ -220,7 +222,7 @@
         </div>
         <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 shrink-0 flex flex-wrap items-center justify-between gap-3">
           <p class="text-xs text-slate-500">A Albia deixou algum item da lista de fora?</p>
-          <button type="button" (click)="abrirNovoItem()" class="btn-primary flex items-center gap-2">
+          <button type="button" (click)="abrirNovoItem()" [disabled]="listaTravada()" class="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
             <span class="material-symbols-outlined text-sm">add</span> Adicionar item
           </button>
         </div>

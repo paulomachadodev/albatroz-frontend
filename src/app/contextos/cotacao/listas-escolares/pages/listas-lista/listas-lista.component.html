@@ -90,6 +90,7 @@
               <option [ngValue]="undefined">Todos</option>
               <option [ngValue]="1">Trocar por similar</option>
               <option [ngValue]="2">Itens em falta</option>
+              <option [ngValue]="3">Aguardando conferência</option>
             </select>
           </div>
         </div>
@@ -132,7 +133,7 @@
       </ng-template>
 
       <ng-template #linha let-item>
-        <tr [routerLink]="[item.id]"
+        <tr [routerLink]="[item.id]" [queryParams]="filtro.aviso ? { aviso: filtro.aviso } : {}"
             class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer">
           <td class="px-6 py-4">
             <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ item.escolaNome || 'Lista avulsa' }}</p>

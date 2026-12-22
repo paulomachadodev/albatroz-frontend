@@ -55,7 +55,7 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/configuracoes/whatsapp-meta` | `src/app/contextos/administracao/configuracoes/pages/configuracoes-pagina/whatsapp-meta-configuracao.component.ts` | Pendente |
 | `/cotacoes/listas-escolares` | `src/app/contextos/cotacao/listas-escolares/pages/listas-lista/listas-lista.component.ts` | Pendente |
 | `/cotacoes/listas-escolares/:id` | `src/app/contextos/cotacao/listas-escolares/pages/lista-detalhe/lista-detalhe.component.ts` | Pendente |
-| `/dashboard` | `src/app/contextos/dashboard/inicio.component.ts` | Pendente |
+| `/dashboard` | `src/app/contextos/dashboard/inicio.component.ts` | Tela inteira pendente. Em 2026-12-22 os cards de faturamento, pedidos e ticket médio ganharam seletor de período (Hoje, Semana, Mês, Ano) e comparação com o mesmo período do ano passado, implementados no design atual sem desenho no Figma: reconciliar. Redesenho Asavix do dashboard a planejar junto com a troca do design do sistema |
 | `/esqueci-senha` | `src/app/contextos/autenticacao/esqueci-senha/esqueci-senha.component.ts` | Pendente |
 | `/estoque` | `src/app/contextos/estoque/pages/estoque-dashboard/estoque-dashboard.component.ts` | Pendente |
 | `/estoque/aging/:faixa` | `src/app/contextos/estoque/pages/estoque-listagem/estoque-listagem.component.ts` | Pendente |

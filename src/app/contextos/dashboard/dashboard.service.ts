@@ -122,6 +122,24 @@ export interface DashboardResumo {
   listasLiberadasComAviso: ListasLiberadasComAvisoResumo;
 }
 
+export type PeriodoResumo = 'dia' | 'semana' | 'mes' | 'ano';
+
+export interface TotaisPeriodo {
+  faturamento: number;
+  pedidos: number;
+  ticketMedio: number;
+}
+
+export interface ResumoPeriodo {
+  periodo: string;
+  inicioAtual: string;
+  fimAtual: string;
+  inicioAnoPassado: string;
+  fimAnoPassado: string;
+  atual: TotaisPeriodo;
+  anoPassado: TotaisPeriodo;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private endpoint = '/v1/dashboard';
@@ -130,5 +148,9 @@ export class DashboardService {
 
   obter(granularidade: GranularidadeDashboard): Observable<Resultado<DashboardResumo>> {
     return this.api.get<DashboardResumo>(this.endpoint, { granularidade });
+  }
+
+  obterResumoPeriodo(periodo: PeriodoResumo): Observable<Resultado<ResumoPeriodo>> {
+    return this.api.get<ResumoPeriodo>(`${this.endpoint}/resumo-periodo`, { periodo });
   }
 }

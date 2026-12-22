@@ -25,8 +25,24 @@
         }
       </div>
     } @else {
+      <div class="space-y-3">
+      <div class="flex justify-end">
+        <div class="flex gap-1 text-xs bg-slate-100 dark:bg-slate-800 rounded-lg p-1" role="group" aria-label="Período dos indicadores">
+          @for (p of periodos; track p.valor) {
+            <button type="button" (click)="mudarPeriodo(p.valor)"
+                    class="px-3 py-1.5 rounded-md transition-colors"
+                    [class.bg-white]="periodo() === p.valor" [class.dark:bg-slate-700]="periodo() === p.valor"
+                    [class.shadow-sm]="periodo() === p.valor" [class.font-semibold]="periodo() === p.valor"
+                    [class.text-slate-900]="periodo() === p.valor" [class.dark:text-slate-100]="periodo() === p.valor"
+                    [class.text-slate-500]="periodo() !== p.valor">{{ p.rotulo }}</button>
+          }
+        </div>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
         @for (k of kpis(); track k.titulo) {
+          @if (k.carregando) {
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm h-40 animate-pulse" data-kpi-carregando></div>
+          } @else {
           <div [routerLink]="k.rota ?? null"
                class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm"
                [class.cursor-pointer]="k.rota" [class.hover:border-primary]="k.rota" [class.transition-colors]="k.rota">
@@ -42,9 +58,15 @@
             </div>
             <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">{{ k.titulo }}</p>
             <p class="text-2xl font-semibold mt-1 text-slate-900 dark:text-slate-100">{{ k.valor }}</p>
-            <p class="text-[11px] text-slate-400 mt-1">{{ k.rota ? 'ver detalhe' : 'vs mês anterior' }}</p>
+            <p class="text-[11px] text-slate-400 mt-1">{{ k.subtitulo }}</p>
+            @if (k.anoPassado) {
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-3" data-ano-passado>{{ k.anoPassado }}</p>
+              <p class="text-[11px] text-slate-400">{{ k.intervaloAnoPassado }}</p>
+            }
           </div>
+          }
         }
+      </div>
       </div>
     }
 

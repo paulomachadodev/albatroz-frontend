@@ -7,10 +7,10 @@ import { ToastService } from '../../core/feedback/toast.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { VendasService } from '../vendas/services/vendas.service';
 import { DashboardComponent } from './dashboard.component';
-import { DashboardResumo, DashboardService } from './dashboard.service';
+import { DashboardResumo, DashboardService, ResumoPeriodo } from './dashboard.service';
 import { ValoresOcultosService } from './valores-ocultos.service';
 
-const RESUMO: DashboardResumo = {
+export const RESUMO: DashboardResumo = {
   faturamentoMes: 12345.67, faturamentoMesAnterior: 10000, pedidosMes: 4321, pedidosMesAnterior: 4000,
   ticketMedioMes: 23.45, produtosEstoqueCritico: 3,
   serieAtual: [{ chave: '2026-12', valor: 12345.67 }], seriePeriodoAnterior: [{ chave: '2025-12', valor: 9000 }],
@@ -34,7 +34,14 @@ const RESUMO: DashboardResumo = {
   listasLiberadasComAviso: { comTrocarSimilar: 0, comItensFaltantes: 0, faltantesJaChegaram: 0 }
 };
 
-const SENSIVEIS = ['12.345,67', '23,45', '4.321', '55.555,00', '46.295,83', '77.777,00', '31,11', '7.654,00', 'Sábado', '1.111,00', '2.222,00', '8.888', '6.666'];
+export const PERIODO: ResumoPeriodo = {
+  periodo: 'mes', inicioAtual: '2026-12-01', fimAtual: '2026-12-22',
+  inicioAnoPassado: '2025-12-01', fimAnoPassado: '2025-12-22',
+  atual: { faturamento: 98765.43, pedidos: 7654, ticketMedio: 12.89 },
+  anoPassado: { faturamento: 87654.32, pedidos: 6543, ticketMedio: 13.45 }
+};
+
+const SENSIVEIS = ['98.765,43', '87.654,32', '7.654', '6.543', '12,89', '13,45', '12.345,67', '23,45', '4.321', '55.555,00', '46.295,83', '77.777,00', '31,11', '7.654,00', 'Sábado', '1.111,00', '2.222,00', '8.888', '6.666'];
 
 describe('Valores ocultos do dashboard', () => {
   const usuario = signal<{ id: number; nome: string } | null>({ id: 501, nome: 'Paula' });
@@ -49,7 +56,7 @@ describe('Valores ocultos do dashboard', () => {
         { provide: AuthService, useValue: { usuario, temPermissao: () => true } },
         { provide: ThemeService, useValue: { temaAtual: () => 'light' } },
         { provide: ToastService, useValue: { erroServidor: () => undefined } },
-        { provide: DashboardService, useValue: { obter: () => of({ sucesso: true, dados: RESUMO }) } },
+        { provide: DashboardService, useValue: { obter: () => of({ sucesso: true, dados: RESUMO }), obterResumoPeriodo: () => of({ sucesso: true, dados: PERIODO }) } },
         { provide: VendasService, useValue: {} }
       ]
     });

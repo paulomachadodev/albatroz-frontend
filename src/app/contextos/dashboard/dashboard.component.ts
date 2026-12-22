@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { ChartModule } from 'primeng/chart';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme/theme.service';
-import { DashboardService, DashboardResumo, GranularidadeDashboard, CategoriaVenda } from './dashboard.service';
+import { Subscription } from 'rxjs';
+import { DashboardService, DashboardResumo, GranularidadeDashboard, CategoriaVenda, PeriodoResumo, ResumoPeriodo } from './dashboard.service';
 import { ToastService } from '../../core/feedback/toast.service';
 import { GraficoBarrasComponent } from '../../shared/components/grafico-barras/grafico-barras.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
@@ -20,6 +21,10 @@ interface Kpi {
   icone:  string;
   cor:    string;
   rota?:  string;
+  subtitulo?: string;
+  anoPassado?: string;
+  intervaloAnoPassado?: string;
+  carregando?: boolean;
 }
 
 @Component({
@@ -56,8 +61,42 @@ export class DashboardComponent implements OnInit {
 
   primeiroNome = computed(() => this.auth.usuario()?.nome?.split(' ')[0] ?? 'Visitante');
 
+  periodo = signal<PeriodoResumo>('mes');
+  periodos: { valor: PeriodoResumo; rotulo: string; rotuloAtual: string }[] = [
+    { valor: 'dia', rotulo: 'Hoje', rotuloAtual: 'Hoje' },
+    { valor: 'semana', rotulo: 'Semana', rotuloAtual: 'Esta semana' },
+    { valor: 'mes', rotulo: 'Mês', rotuloAtual: 'Este mês' },
+    { valor: 'ano', rotulo: 'Ano', rotuloAtual: 'Este ano' }
+  ];
+  resumoPeriodo = signal<ResumoPeriodo | null>(null);
+  carregandoPeriodo = signal(true);
+  private assinaturaPeriodo?: Subscription;
+
   ngOnInit(): void {
     this.carregar();
+    this.carregarPeriodo();
+  }
+
+  carregarPeriodo(): void {
+    this.assinaturaPeriodo?.unsubscribe();
+    this.carregandoPeriodo.set(true);
+    this.assinaturaPeriodo = this.dashboardService.obterResumoPeriodo(this.periodo()).subscribe({
+      next: res => {
+        this.resumoPeriodo.set(res.dados ?? null);
+        this.carregandoPeriodo.set(false);
+      },
+      error: err => {
+        this.resumoPeriodo.set(null);
+        this.toast.erroServidor(err, 'Não foi possível carregar os números do período.');
+        this.carregandoPeriodo.set(false);
+      }
+    });
+  }
+
+  mudarPeriodo(p: PeriodoResumo): void {
+    if (this.periodo() === p) return;
+    this.periodo.set(p);
+    this.carregarPeriodo();
   }
 
   carregar(): void {
@@ -91,33 +130,61 @@ export class DashboardComponent implements OnInit {
     const r = this.resumo();
     if (!r) return [];
 
-    const deltaFaturamento = this.percentual(r.faturamentoMes, r.faturamentoMesAnterior);
-    const deltaPedidos = this.percentual(r.pedidosMes, r.pedidosMesAnterior);
+    const p = this.resumoPeriodo();
     const ocultos = this.ocultos();
+    const carregandoPeriodo = this.carregandoPeriodo();
+    const rotuloAtual = this.periodos.find(x => x.valor === this.periodo())?.rotuloAtual ?? '';
+    const rotuloAnoPassado = p ? this.rotuloAnoPassado(p) : '';
+
+    const cartaoPeriodo = (
+      titulo: string, icone: string, cor: string,
+      atual: number | undefined, anoPassado: number | undefined,
+      formatar: (v: number) => string
+    ): Kpi => {
+      if (!p || atual === undefined || anoPassado === undefined) {
+        return { titulo, valor: '-', delta: '', positivo: true, icone, cor, subtitulo: rotuloAtual, carregando: carregandoPeriodo };
+      }
+      const delta = this.percentual(atual, anoPassado);
+      return {
+        titulo, valor: formatar(atual),
+        delta: ocultos ? '' : delta.texto, positivo: delta.positivo,
+        icone, cor, subtitulo: rotuloAtual,
+        anoPassado: `Mesmo período de ${this.anoDe(p.inicioAnoPassado)}: ${formatar(anoPassado)}`,
+        intervaloAnoPassado: rotuloAnoPassado,
+        carregando: carregandoPeriodo
+      };
+    };
 
     return [
-      {
-        titulo: 'Faturamento do mês', valor: this.exibirReais(r.faturamentoMes),
-        delta: ocultos ? '' : deltaFaturamento.texto, positivo: deltaFaturamento.positivo,
-        icone: 'payments', cor: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/40'
-      },
-      {
-        titulo: 'Pedidos do mês', valor: this.exibirQuantidade(r.pedidosMes),
-        delta: ocultos ? '' : deltaPedidos.texto, positivo: deltaPedidos.positivo,
-        icone: 'shopping_cart', cor: 'text-primary bg-primary/10'
-      },
-      {
-        titulo: 'Ticket médio', valor: this.exibirReais(r.ticketMedioMes),
-        delta: '', positivo: true,
-        icone: 'receipt_long', cor: 'text-violet-600 bg-violet-100 dark:bg-violet-900/40'
-      },
+      cartaoPeriodo('Faturamento', 'payments', 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/40',
+        p?.atual.faturamento, p?.anoPassado.faturamento, v => this.exibirReais(v)),
+      cartaoPeriodo('Pedidos', 'shopping_cart', 'text-primary bg-primary/10',
+        p?.atual.pedidos, p?.anoPassado.pedidos, v => this.exibirQuantidade(v)),
+      cartaoPeriodo('Ticket médio', 'receipt_long', 'text-violet-600 bg-violet-100 dark:bg-violet-900/40',
+        p?.atual.ticketMedio, p?.anoPassado.ticketMedio, v => this.exibirReais(v)),
       {
         titulo: 'Risco de ruptura', valor: `${r.produtosEstoqueCritico} produto(s)`,
         delta: r.produtosEstoqueCritico > 0 ? 'atenção' : 'ok', positivo: r.produtosEstoqueCritico === 0,
-        icone: 'warning', cor: 'text-rose-600 bg-rose-100 dark:bg-rose-900/40', rota: this.auth.temPermissao('painel_estoque:ler') ? '/estoque' : undefined
+        icone: 'warning', cor: 'text-rose-600 bg-rose-100 dark:bg-rose-900/40', subtitulo: 'ver detalhe',
+        rota: this.auth.temPermissao('painel_estoque:ler') ? '/estoque' : undefined
       }
     ];
   });
+
+  private anoDe(data: string): string {
+    return data.slice(0, 4);
+  }
+
+  private dataCompleta(data: string): string {
+    const [ano, mes, dia] = data.split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+
+  private rotuloAnoPassado(p: ResumoPeriodo): string {
+    if (p.inicioAnoPassado === p.fimAnoPassado) return this.dataCompleta(p.inicioAnoPassado);
+    const [, mes, dia] = p.inicioAnoPassado.split('-');
+    return `${dia}/${mes} a ${this.dataCompleta(p.fimAnoPassado)}`;
+  }
 
   private nomesMeses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 

@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/btn-icone.component';
@@ -10,10 +11,11 @@ import { ListagemPaginadaComponent } from '../../../../../shared/components/list
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { MoedaPipe, MascaraPipe } from '../../../../../shared/pipes/formatacao.pipes';
 import { PT_MULTISELECT } from '../../../../../shared/utils/pt-multiselect';
+import { AvisoSeparadoWhatsappComponent } from '../../components/aviso-separado-whatsapp.component';
 import { baixarArquivo } from '../../utils/baixar-arquivo';
 import { CLASSE_BADGE } from '../../../../administracao/configuracoes/pages/configuracoes-pagina/badge-estado';
 import {
-  FiltroSolicitacoesSite, OPCOES_SITUACAO_SOLICITACAO_SITE, SITUACOES_ABERTAS_SOLICITACAO_SITE, SolicitacaoSiteResumo,
+  FiltroSolicitacoesSite, OPCOES_SITUACAO_SOLICITACAO_SITE, SITUACOES_ABERTAS_SOLICITACAO_SITE, SituacaoSolicitacaoSite, SolicitacaoSiteResumo,
   rotuloSituacaoSolicitacaoSite, tomSituacaoSolicitacaoSite
 } from '../../models/solicitacao-site.model';
 import { SolicitacoesSiteService } from '../../services/solicitacoes-site.service';
@@ -21,7 +23,7 @@ import { SolicitacoesSiteService } from '../../services/solicitacoes-site.servic
 @Component({
   selector: 'app-solicitacoes-site-lista',
   standalone: true,
-  imports: [DatePipe, FormsModule, MultiSelectModule, MoedaPipe, MascaraPipe, ListagemPaginadaComponent, PageHeaderComponent, BreadcrumbComponent, BtnIconeComponent],
+  imports: [DatePipe, FormsModule, MultiSelectModule, MoedaPipe, MascaraPipe, ListagemPaginadaComponent, PageHeaderComponent, BreadcrumbComponent, BtnIconeComponent, AvisoSeparadoWhatsappComponent],
   templateUrl: './solicitacoes-site-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -29,7 +31,9 @@ export class SolicitacoesSiteListaComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly service = inject(SolicitacoesSiteService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
+  readonly podeEditar = this.auth.temPermissao('solicitacoes_site:editar');
   readonly multiselectPt = PT_MULTISELECT;
   readonly opcoesSituacao = OPCOES_SITUACAO_SOLICITACAO_SITE;
   readonly rotuloSituacao = rotuloSituacaoSolicitacaoSite;
@@ -42,6 +46,7 @@ export class SolicitacoesSiteListaComponent implements OnInit {
   readonly totalPaginas = signal(1);
   readonly tamanhoPagina = signal(20);
   readonly baixandoPdf = signal<number | null>(null);
+  readonly avisoParaEnviar = signal<SolicitacaoSiteResumo | null>(null);
 
   filtro: FiltroSolicitacoesSite = { situacoes: [...SITUACOES_ABERTAS_SOLICITACAO_SITE] };
 
@@ -91,6 +96,10 @@ export class SolicitacoesSiteListaComponent implements OnInit {
 
   classeSituacao(item: SolicitacaoSiteResumo): string {
     return CLASSE_BADGE[tomSituacaoSolicitacaoSite(item.situacao)];
+  }
+
+  avisoDisponivel(item: SolicitacaoSiteResumo): boolean {
+    return this.podeEditar && item.situacao === SituacaoSolicitacaoSite.Separado;
   }
 
   baixarPdf(item: SolicitacaoSiteResumo): void {

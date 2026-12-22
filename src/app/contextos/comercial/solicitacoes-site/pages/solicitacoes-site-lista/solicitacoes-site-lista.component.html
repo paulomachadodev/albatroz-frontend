@@ -90,6 +90,9 @@
             <div class="flex justify-end gap-2">
               <app-btn-icone icone="visibility" titulo="Ver detalhe" variante="primario" [link]="['/comercial/solicitacoes-site', item.id]" />
               <app-btn-icone icone="picture_as_pdf" titulo="Baixar PDF" [desabilitado]="baixandoPdf() !== null" (clicar)="baixarPdf(item)" />
+              @if (avisoDisponivel(item)) {
+                <app-btn-icone icone="pi-whatsapp" titulo="Enviar aviso no WhatsApp" variante="sucesso" (clicar)="avisoParaEnviar.set(item)" />
+              }
             </div>
           </td>
         </tr>
@@ -97,3 +100,5 @@
     </app-listagem-paginada>
   </div>
 </div>
+
+<app-aviso-separado-whatsapp [solicitacaoId]="avisoParaEnviar()?.id ?? null" [codigo]="avisoParaEnviar()?.codigo ?? ''" (fechar)="avisoParaEnviar.set(null)" />

@@ -15,6 +15,7 @@ import {
   OrigemItemSolicitacaoSite, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, proximaSituacaoSolicitacaoSite, rotuloSituacaoSolicitacaoSite,
   solicitacaoSiteAberta, tomSituacaoSolicitacaoSite
 } from '../../models/solicitacao-site.model';
+import { AvisoSeparadoWhatsappComponent } from '../../components/aviso-separado-whatsapp.component';
 import { SolicitacoesSiteService } from '../../services/solicitacoes-site.service';
 import { baixarArquivo } from '../../utils/baixar-arquivo';
 import { imprimirArquivo } from '../../utils/imprimir-arquivo';
@@ -22,7 +23,7 @@ import { imprimirArquivo } from '../../utils/imprimir-arquivo';
 @Component({
   selector: 'app-solicitacao-site-detalhe',
   standalone: true,
-  imports: [DatePipe, FormsModule, MoedaPipe, MascaraPipe, BreadcrumbComponent, PageHeaderComponent, ModalComponent],
+  imports: [DatePipe, FormsModule, MoedaPipe, MascaraPipe, BreadcrumbComponent, PageHeaderComponent, ModalComponent, AvisoSeparadoWhatsappComponent],
   templateUrl: './solicitacao-site-detalhe.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -44,6 +45,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   readonly imprimindo = signal(false);
   readonly detalhe = signal<SolicitacaoSiteDetalhe | null>(null);
   readonly modalCancelarAberto = signal(false);
+  readonly avisoAberto = signal(false);
   readonly salvandoObservacao = signal(false);
 
   observacaoEquipe = '';
@@ -53,6 +55,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
     const atual = this.detalhe();
     return atual && this.podeEditar ? proximaSituacaoSolicitacaoSite(atual.situacao) : null;
   });
+  readonly avisoDisponivel = computed(() => this.detalhe()?.situacao === SituacaoSolicitacaoSite.Separado && this.podeEditar);
   readonly cancelavel = computed(() => {
     const atual = this.detalhe();
     return !!atual && this.podeEditar && this.podeCancelar && solicitacaoSiteAberta(atual.situacao);
@@ -65,7 +68,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   readonly itensTrocados = computed(() => this.detalhe()?.itens.filter(item => item.trocado).length ?? 0);
   readonly itensComSugestao = computed(() => this.detalhe()?.itens.filter(item => item.pedeSugestao).length ?? 0);
 
-  private get id(): number {
+  get id(): number {
     return Number(this.rota.snapshot.paramMap.get('id'));
   }
 

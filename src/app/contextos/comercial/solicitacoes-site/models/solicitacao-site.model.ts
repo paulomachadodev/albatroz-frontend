@@ -139,3 +139,15 @@ export function proximaSituacaoSolicitacaoSite(situacao: SituacaoSolicitacaoSite
 export function solicitacaoSiteAberta(situacao: SituacaoSolicitacaoSite): boolean {
   return SITUACOES_ABERTAS_SOLICITACAO_SITE.includes(situacao);
 }
+
+export interface ModeloAvisoSeparadoWhatsapp {
+  podeEnviar: boolean;
+  motivo: string | null;
+  telefone: string;
+  mensagem: string;
+}
+
+export interface EnvioAvisoSeparadoWhatsapp {
+  telefone: string;
+  mensagem: string;
+}

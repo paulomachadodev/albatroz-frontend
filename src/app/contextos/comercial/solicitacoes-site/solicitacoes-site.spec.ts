@@ -30,12 +30,16 @@ const detalhe = (extra: Partial<SolicitacaoSiteDetalhe> = {}): SolicitacaoSiteDe
 
 describe('Solicitações Site', () => {
   const permissoes = signal<string[]>([]);
-  let api: { get: jasmine.Spy; getPaginado: jasmine.Spy; put: jasmine.Spy; getBlob: jasmine.Spy };
+  let api: { get: jasmine.Spy; getPaginado: jasmine.Spy; put: jasmine.Spy; post: jasmine.Spy; getBlob: jasmine.Spy };
 
   beforeEach(() => {
     permissoes.set(['solicitacoes_site:ler', 'solicitacoes_site:editar', 'solicitacoes_site:excluir']);
     api = {
-      get: jasmine.createSpy('get').and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 2 } : detalhe())),
+      get: jasmine.createSpy('get').and.callFake((caminho: string) => of(
+        caminho.endsWith('/novos') ? { total: 2 }
+        : caminho.endsWith('/whatsapp/modelo') ? { podeEnviar: true, motivo: null, telefone: '22999998888', mensagem: 'Seu pedido está separado.' }
+        : detalhe())),
+      post: jasmine.createSpy('post').and.returnValue(of(null)),
       getPaginado: jasmine.createSpy('getPaginado').and.returnValue(of({ dados: [resumo()], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 20 })),
       put: jasmine.createSpy('put').and.returnValue(of(null)),
       getBlob: jasmine.createSpy('getBlob').and.returnValue(of(new Blob(['pdf'])))
@@ -109,5 +113,47 @@ describe('Solicitações Site', () => {
     componente.confirmarCancelamento();
     expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/situacao', { situacao: SituacaoSolicitacaoSite.Cancelado, observacao: 'Cliente desistiu' });
     expect(TestBed.inject(ToastService).toasts().length).toBeGreaterThan(0);
+  });
+
+  const linhasComAviso = async (): Promise<NodeListOf<Element>> => {
+    api.getPaginado.and.returnValue(of({ dados: [resumo({ id: 1 }), resumo({ id: 2, situacao: SituacaoSolicitacaoSite.Separado })], paginaAtual: 1, totalPaginas: 1, totalRegistros: 2, registrosPorPagina: 20 }));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site');
+    harness.detectChanges();
+    return harness.routeNativeElement!.querySelectorAll('app-btn-icone');
+  };
+
+  it('mostra o aviso no WhatsApp só na linha Separado', async () => {
+    expect((await linhasComAviso()).length).toBe(5);
+  });
+
+  it('esconde o aviso no WhatsApp sem permissão de editar', async () => {
+    permissoes.set(['solicitacoes_site:ler']);
+    expect((await linhasComAviso()).length).toBe(4);
+  });
+
+  it('no detalhe o botão de aviso só aparece com Separado e envia o modelo editado', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    expect(harness.routeNativeElement!.textContent).not.toContain('Enviar aviso no WhatsApp');
+
+    api.get.and.callFake((caminho: string) => of(
+      caminho.endsWith('/novos') ? { total: 2 }
+      : caminho.endsWith('/whatsapp/modelo') ? { podeEnviar: true, motivo: null, telefone: '22999998888', mensagem: 'Seu pedido está separado.' }
+      : detalhe({ situacao: SituacaoSolicitacaoSite.Separado })));
+    await harness.navigateByUrl('/comercial/solicitacoes-site');
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    const botao = Array.from(elemento.querySelectorAll('button')).find(b => b.textContent?.includes('Enviar aviso no WhatsApp'))!;
+    botao.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(api.get).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/whatsapp/modelo');
+    const enviar = Array.from(document.body.querySelectorAll('app-modal button')).find(b => b.textContent?.trim() === 'Enviar') as HTMLButtonElement;
+    enviar.click();
+    expect(api.post).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/whatsapp', { telefone: '22999998888', mensagem: 'Seu pedido está separado.' });
   });
 });

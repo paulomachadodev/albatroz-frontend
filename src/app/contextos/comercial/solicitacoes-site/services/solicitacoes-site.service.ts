@@ -3,7 +3,7 @@ import { Observable, map, tap } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
 import { Paginacao } from '../../../../core/models/paginacao.model';
 import {
-  ContagemNovosSolicitacoesSite, FiltroSolicitacoesSite, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, SolicitacaoSiteResumo
+  ContagemNovosSolicitacoesSite, EnvioAvisoSeparadoWhatsapp, FiltroSolicitacoesSite, ModeloAvisoSeparadoWhatsapp, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, SolicitacaoSiteResumo
 } from '../models/solicitacao-site.model';
 
 export interface EstadoListaSolicitacoesSite {
@@ -44,5 +44,13 @@ export class SolicitacoesSiteService {
 
   anotar(id: number, observacao: string | null): Observable<unknown> {
     return this.api.put(`${this.base}/${id}/observacao`, { observacao });
+  }
+
+  obterModeloAvisoWhatsapp(id: number): Observable<ModeloAvisoSeparadoWhatsapp> {
+    return this.api.get(`${this.base}/${id}/whatsapp/modelo`) as unknown as Observable<ModeloAvisoSeparadoWhatsapp>;
+  }
+
+  enviarAvisoWhatsapp(id: number, requisicao: EnvioAvisoSeparadoWhatsapp): Observable<unknown> {
+    return this.api.post(`${this.base}/${id}/whatsapp`, requisicao);
   }
 }

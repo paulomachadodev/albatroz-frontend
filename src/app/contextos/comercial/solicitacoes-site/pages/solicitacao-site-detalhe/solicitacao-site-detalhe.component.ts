@@ -22,6 +22,8 @@ import { SolicitacoesSiteService } from '../../services/solicitacoes-site.servic
 import { baixarArquivo } from '../../utils/baixar-arquivo';
 import { imprimirArquivo } from '../../utils/imprimir-arquivo';
 
+type Aba = 'itens' | 'observacao' | 'historico';
+
 @Component({
   selector: 'app-solicitacao-site-detalhe',
   standalone: true,
@@ -42,6 +44,13 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   readonly rotuloSituacao = rotuloSituacaoSolicitacaoSite;
   readonly origemLista = OrigemItemSolicitacaoSite.Lista;
   readonly selectPt = PERFIL_SELECT_PT;
+  readonly abas: { id: Aba; rotulo: string }[] = [
+    { id: 'itens', rotulo: 'Itens' },
+    { id: 'observacao', rotulo: 'Observação' },
+    { id: 'historico', rotulo: 'Histórico' }
+  ];
+
+  readonly abaAtiva = signal<Aba>('itens');
 
   readonly carregando = signal(true);
   readonly processando = signal(false);
@@ -81,12 +90,15 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
     const atual = this.detalhe();
     return atual ? CLASSE_BADGE[tomSituacaoSolicitacaoSite(atual.situacao)] : '';
   });
-  readonly observacaoAlterada = computed(() => this.observacaoEquipe !== (this.detalhe()?.observacaoEquipe ?? ''));
   readonly itensTrocados = computed(() => this.detalhe()?.itens.filter(item => item.trocado).length ?? 0);
   readonly itensComSugestao = computed(() => this.detalhe()?.itens.filter(item => item.pedeSugestao).length ?? 0);
 
   get id(): number {
     return Number(this.rota.snapshot.paramMap.get('id'));
+  }
+
+  observacaoAlterada(): boolean {
+    return this.observacaoEquipe !== (this.detalhe()?.observacaoEquipe ?? '');
   }
 
   ngOnInit(): void {

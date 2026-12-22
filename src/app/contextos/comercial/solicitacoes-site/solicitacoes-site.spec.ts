@@ -296,7 +296,7 @@ describe('Solicitações Site', () => {
     expect(seletor.querySelector('[aria-disabled="true"]')).not.toBeNull();
   });
 
-  it('põe o vendedor abaixo de CPF na nota e rola a lista dentro do painel', async () => {
+  it('põe o CPF na nota abaixo da entrega, o vendedor ao lado e rola a lista dentro do painel', async () => {
     const muitos = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, nome: `Vendedor ${i + 1}` }));
     api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : caminho.endsWith('/vendedores') ? muitos : detalhe()));
     const harness = await RouterTestingHarness.create();
@@ -304,7 +304,11 @@ describe('Solicitações Site', () => {
     harness.detectChanges();
     const elemento: HTMLElement = harness.routeNativeElement!;
     const campo = elemento.querySelector('p-select')!;
-    expect(campo.closest('dl > div')!.textContent).toContain('CPF na nota');
+    const colunas = Array.from(elemento.querySelectorAll('dl > div')).slice(0, 4).map(coluna => coluna.querySelector('dt')!.textContent!.trim());
+    expect(colunas).toEqual(['Cliente', 'Lista', 'Entrega', 'Vendedor']);
+    const entrega = elemento.querySelectorAll('dl > div')[2];
+    expect(entrega.textContent).toContain('CPF na nota');
+    expect(campo.closest('dl > div')!.textContent).not.toContain('CPF na nota');
 
     (campo.querySelector('[role="combobox"]') as HTMLElement).click();
     harness.detectChanges();
@@ -317,5 +321,52 @@ describe('Solicitações Site', () => {
     expect(lista.clientHeight).toBeLessThanOrEqual(200);
     (campo.querySelector('[role="combobox"]') as HTMLElement).click();
     harness.detectChanges();
+  });
+
+  const abrirAba = (elemento: HTMLElement, id: string) => (elemento.querySelector(`[data-aba="${id}"]`) as HTMLButtonElement).click();
+
+  it('abre em Itens e separa Observação e Histórico em abas, com os avisos fora delas', async () => {
+    const { harness, elemento } = await abrirDetalhe({ observacaoCliente: 'Encapar os cadernos' });
+    expect(Array.from(elemento.querySelectorAll('[data-aba]')).map(aba => aba.getAttribute('data-aba'))).toEqual(['itens', 'observacao', 'historico']);
+    expect(elemento.querySelector('table')).not.toBeNull();
+    expect(elemento.textContent).not.toContain('Encapar os cadernos');
+    expect(elemento.querySelector('[data-aba="observacao"]')!.textContent).toContain('observação do cliente');
+
+    abrirAba(elemento, 'observacao');
+    harness.detectChanges();
+    expect(elemento.textContent).toContain('Encapar os cadernos');
+    expect(elemento.querySelector('table')).toBeNull();
+    expect(elemento.textContent).toContain('1 item foi trocado');
+
+    abrirAba(elemento, 'historico');
+    harness.detectChanges();
+    expect(elemento.textContent).toContain('20/12/2026 10:00');
+    expect(elemento.querySelector('textarea')).toBeNull();
+  });
+
+  it('não sinaliza a aba Observação sem observação do cliente', async () => {
+    const { elemento } = await abrirDetalhe();
+    expect(elemento.querySelector('[data-aba="observacao"]')!.textContent!.trim()).toBe('Observação');
+  });
+
+  it('habilita e salva a observação da equipe, mantendo o texto ao trocar de aba', async () => {
+    const { harness, elemento, botao } = await abrirDetalhe();
+    abrirAba(elemento, 'observacao');
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(botao('Salvar observação').disabled).toBeTrue();
+    const texto = elemento.querySelector('textarea')!;
+    texto.value = 'Separar na caixa azul';
+    texto.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    abrirAba(elemento, 'itens');
+    harness.detectChanges();
+    abrirAba(elemento, 'observacao');
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(elemento.querySelector('textarea')!.value).toBe('Separar na caixa azul');
+    expect(botao('Salvar observação').disabled).toBeFalse();
+    botao('Salvar observação').click();
+    expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/observacao', { observacao: 'Separar na caixa azul' });
   });
 });

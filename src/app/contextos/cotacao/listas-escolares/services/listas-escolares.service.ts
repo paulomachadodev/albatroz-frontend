@@ -30,6 +30,10 @@ export class ListasEscolaresService {
     return this.api.getPaginado<ListaEscolarResumo>(this.endpoint, paginacao, filtros);
   }
 
+  regerarPdfs(): Observable<Resultado<{ sucesso: boolean }>> {
+    return this.api.post<{ sucesso: boolean }>(`${this.endpoint}/regerar-pdfs`, {});
+  }
+
   obter(id: number): Observable<Resultado<ListaEscolarDetalhe>> {
     return this.api.get<ListaEscolarDetalhe>(`${this.endpoint}/${id}`);
   }

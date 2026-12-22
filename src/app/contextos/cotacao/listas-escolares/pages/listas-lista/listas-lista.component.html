@@ -3,7 +3,15 @@
 
     <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Orçamento'},{label:'Lista Escolar'}]"></app-breadcrumb>
 
-    <app-page-header titulo="Gestão de Listas Cotadas" subtitulo="Revise, corrija o match de produto e libere listas escolares cotadas pela Albia."></app-page-header>
+    <app-page-header titulo="Gestão de Listas Cotadas" subtitulo="Revise, corrija o match de produto e libere listas escolares cotadas pela Albia.">
+      @if (podeRegerarPdfs()) {
+        <button acoes type="button" (click)="regerarPdfs()" [disabled]="regerandoPdfs()"
+                class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+          <span class="material-symbols-outlined text-sm" [class.animate-spin]="regerandoPdfs()">{{ regerandoPdfs() ? 'progress_activity' : 'picture_as_pdf' }}</span>
+          Gerar PDFs de novo
+        </button>
+      }
+    </app-page-header>
 
     <div (drop)="aoSoltar($event)" (dragover)="aoArrastarSobre($event)" (dragleave)="aoSairDaZona()"
          class="border border-dashed rounded-xl px-4 py-3 transition-colors"

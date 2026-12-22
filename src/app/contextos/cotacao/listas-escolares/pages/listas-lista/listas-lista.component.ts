@@ -37,6 +37,34 @@ interface ItemEnvio {
 export class ListasListaComponent implements OnInit, OnDestroy {
   readonly listaParaEnviar = signal<ListaEscolarResumo | null>(null);
 
+  readonly regerandoPdfs = signal(false);
+
+  podeRegerarPdfs(): boolean {
+    return this.auth.temPermissao('cotacoes:administrar');
+  }
+
+  async regerarPdfs() {
+    if (this.regerandoPdfs()) return;
+    const confirmado = await this.confirm.confirmar(
+      'Gerar PDFs de novo?',
+      'Refazer o PDF de todas as listas liberadas com os preços e condições de hoje? Isso roda em segundo plano e pode levar alguns minutos. Ninguém é avisado.',
+      { textoConfirmar: 'Gerar PDFs' }
+    );
+    if (!confirmado) return;
+
+    this.regerandoPdfs.set(true);
+    this.listasService.regerarPdfs().subscribe({
+      next: () => {
+        this.regerandoPdfs.set(false);
+        this.toast.sucesso('Os PDFs estão sendo gerados. Pode seguir usando o sistema.');
+      },
+      error: err => {
+        this.regerandoPdfs.set(false);
+        this.toast.erroServidor(err, 'Não foi possível iniciar a geração dos PDFs.');
+      }
+    });
+  }
+
   podeEnviarPorWhatsapp(): boolean {
     return this.auth.temPermissao('cotacoes:editar');
   }

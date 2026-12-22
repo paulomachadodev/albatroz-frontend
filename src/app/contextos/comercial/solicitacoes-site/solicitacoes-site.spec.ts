@@ -69,6 +69,20 @@ describe('Solicitações Site', () => {
     expect(TestBed.inject(SolicitacoesSiteService).novos()).toBe(2);
   });
 
+  it('mantém Itens na posição e põe Total antes das ações', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    const textos = (seletor: string) => Array.from(elemento.querySelectorAll(seletor)).map(celula => celula.textContent!.replace(/\s+/g, ' ').trim());
+    expect(textos('thead th')).toEqual(['Pedido', 'Cliente', 'Itens', 'Vendedor', 'Situação', 'Total', 'Ações']);
+    const celulas = textos('tbody tr:first-child td');
+    expect(celulas[2]).toBe('3 itens5º ano');
+    expect(celulas[5]).toContain('120,00');
+    expect(celulas[5]).toContain('Pix');
+    expect(celulas[5]).toContain('114,00');
+  });
+
   it('volta para todas as situações ao limpar o filtro', async () => {
     const harness = await RouterTestingHarness.create();
     const componente = await harness.navigateByUrl('/comercial/solicitacoes-site') as { limparFiltros(): void; aplicarFiltros(): void; filtro: { situacoes?: number[] } };
@@ -107,20 +121,21 @@ describe('Solicitações Site', () => {
   it('mostra os códigos do cliente com link para o contato quando pode ler contatos', async () => {
     const elemento = await blocoCliente(['solicitacoes_site:ler', 'contatos:ler']);
     expect(textoCorrido(elemento)).toContain('Código no Tiny: CLI-55');
-    expect(textoCorrido(elemento)).toContain('Código no Asavix: 321');
+    expect(textoCorrido(elemento)).not.toContain('Asavix');
+    expect(textoCorrido(elemento)).toContain('Código: 321');
     expect(elemento.querySelector('a[href="/cadastros/contatos/321"]')).not.toBeNull();
   });
 
-  it('mostra o código Asavix sem link sem permissão de ler contatos', async () => {
+  it('mostra o código do cliente sem link sem permissão de ler contatos', async () => {
     const elemento = await blocoCliente(['solicitacoes_site:ler']);
-    expect(textoCorrido(elemento)).toContain('Código no Asavix: 321');
+    expect(textoCorrido(elemento)).toContain('Código: 321');
     expect(elemento.querySelector('a[href="/cadastros/contatos/321"]')).toBeNull();
   });
 
   it('mostra traço quando o cliente não tem contato vinculado', async () => {
     const elemento = await blocoCliente(['solicitacoes_site:ler', 'contatos:ler'], { codigoClienteAsavix: null, codigoClienteTiny: null });
     expect(textoCorrido(elemento)).toContain('Código no Tiny: -');
-    expect(textoCorrido(elemento)).toContain('Código no Asavix: -');
+    expect(textoCorrido(elemento)).toContain('Código: -');
     expect(elemento.querySelector('a[href^="/cadastros/contatos"]')).toBeNull();
   });
 
@@ -279,5 +294,28 @@ describe('Solicitações Site', () => {
     const seletor = elemento.querySelector('p-select')!;
     expect(seletor.textContent).toContain('Vendedor Antigo');
     expect(seletor.querySelector('[aria-disabled="true"]')).not.toBeNull();
+  });
+
+  it('põe o vendedor abaixo de CPF na nota e rola a lista dentro do painel', async () => {
+    const muitos = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, nome: `Vendedor ${i + 1}` }));
+    api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : caminho.endsWith('/vendedores') ? muitos : detalhe()));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    const campo = elemento.querySelector('p-select')!;
+    expect(campo.closest('dl > div')!.textContent).toContain('CPF na nota');
+
+    (campo.querySelector('[role="combobox"]') as HTMLElement).click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const lista = document.body.querySelector('[role="listbox"]')!.parentElement as HTMLElement;
+    expect(getComputedStyle(lista).overflowY).toBe('auto');
+    await new Promise(r => setTimeout(r, 300));
+    expect(lista.scrollHeight).toBeGreaterThan(lista.clientHeight);
+    expect(lista.clientHeight).toBeLessThanOrEqual(200);
+    (campo.querySelector('[role="combobox"]') as HTMLElement).click();
+    harness.detectChanges();
   });
 });

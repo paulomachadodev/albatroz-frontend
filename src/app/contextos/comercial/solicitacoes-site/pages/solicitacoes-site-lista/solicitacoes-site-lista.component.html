@@ -57,9 +57,10 @@
         <tr>
           <th class="px-6 py-4">Pedido</th>
           <th class="px-6 py-4">Cliente</th>
-          <th class="px-6 py-4">Itens e total</th>
+          <th class="px-6 py-4">Itens</th>
           <th class="px-6 py-4">Vendedor</th>
           <th class="px-6 py-4">Situação</th>
+          <th class="px-6 py-4 text-right">Total</th>
           <th class="px-6 py-4 text-right">Ações</th>
         </tr>
       </ng-template>
@@ -75,11 +76,10 @@
             <p class="text-xs text-slate-500 whitespace-nowrap">{{ item.telefoneCliente | mascara:'telefone' }}</p>
           </td>
           <td class="px-6 py-4">
-            <p class="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">{{ item.total | moeda:'BRL' }}</p>
-            <p class="text-xs text-slate-500">
-              {{ item.quantidadeItens }} {{ item.quantidadeItens === 1 ? 'item' : 'itens' }}@if (item.nomeLista) { · {{ item.nomeLista }}}
-              · Pix {{ item.totalPix | moeda:'BRL' }}
-            </p>
+            <p class="text-sm text-slate-900 dark:text-slate-100 whitespace-nowrap">{{ item.quantidadeItens }} {{ item.quantidadeItens === 1 ? 'item' : 'itens' }}</p>
+            @if (item.nomeLista) {
+              <p class="text-xs text-slate-500">{{ item.nomeLista }}</p>
+            }
           </td>
           <td class="px-6 py-4">
             <p [class]="item.nomeVendedor ? 'text-sm font-semibold text-slate-900 dark:text-slate-100' : 'text-sm text-slate-500'">{{ item.nomeVendedor || 'Sem vendedor' }}</p>
@@ -89,6 +89,10 @@
             @if (item.validoAte) {
               <p class="mt-1 text-xs text-slate-500 whitespace-nowrap">Válido até {{ item.validoAte | date:'dd/MM/yyyy':'America/Sao_Paulo' }}</p>
             }
+          </td>
+          <td class="px-6 py-4 text-right whitespace-nowrap">
+            <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ item.total | moeda:'BRL' }}</p>
+            <p class="text-xs text-slate-500">Pix {{ item.totalPix | moeda:'BRL' }}</p>
           </td>
           <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
             <div class="flex justify-end gap-2">

@@ -15,7 +15,7 @@ import { AvisoSeparadoWhatsappComponent } from '../../components/aviso-separado-
 import { baixarArquivo } from '../../utils/baixar-arquivo';
 import { CLASSE_BADGE } from '../../../../administracao/configuracoes/pages/configuracoes-pagina/badge-estado';
 import {
-  FiltroSolicitacoesSite, OPCOES_SITUACAO_SOLICITACAO_SITE, SITUACOES_ABERTAS_SOLICITACAO_SITE, SituacaoSolicitacaoSite, SolicitacaoSiteResumo,
+  FiltroSolicitacoesSite, OPCOES_SITUACAO_SOLICITACAO_SITE, SituacaoSolicitacaoSite, SolicitacaoSiteResumo,
   rotuloSituacaoSolicitacaoSite, tomSituacaoSolicitacaoSite
 } from '../../models/solicitacao-site.model';
 import { SolicitacoesSiteService } from '../../services/solicitacoes-site.service';
@@ -48,7 +48,7 @@ export class SolicitacoesSiteListaComponent implements OnInit {
   readonly baixandoPdf = signal<number | null>(null);
   readonly avisoParaEnviar = signal<SolicitacaoSiteResumo | null>(null);
 
-  filtro: FiltroSolicitacoesSite = { situacoes: [...SITUACOES_ABERTAS_SOLICITACAO_SITE] };
+  filtro: FiltroSolicitacoesSite = { situacoes: [] };
 
   ngOnInit(): void {
     const estado = this.service.estadoLista;
@@ -85,7 +85,7 @@ export class SolicitacoesSiteListaComponent implements OnInit {
   }
 
   limparFiltros(): void {
-    this.filtro = { situacoes: [...SITUACOES_ABERTAS_SOLICITACAO_SITE] };
+    this.filtro = { situacoes: [] };
     this.carregar(1);
   }
 

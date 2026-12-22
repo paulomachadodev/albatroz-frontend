@@ -52,7 +52,7 @@ describe('Solicitações Site', () => {
     TestBed.inject(SolicitacoesSiteService).estadoLista = null;
   });
 
-  it('lista as solicitações abertas com ações de linha e atualiza o contador de novos', async () => {
+  it('lista todas as solicitações com ações de linha e atualiza o contador de novos', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/comercial/solicitacoes-site');
     harness.detectChanges();
@@ -62,8 +62,19 @@ describe('Solicitações Site', () => {
     expect(elemento.textContent).toContain('(22) 99999-8888');
     expect(elemento.querySelectorAll('app-btn-icone').length).toBe(2);
     const [, , filtro] = api.getPaginado.calls.mostRecent().args;
-    expect(filtro.situacoes).toEqual([1, 2, 3]);
+    expect(filtro.situacoes).toBeUndefined();
     expect(TestBed.inject(SolicitacoesSiteService).novos()).toBe(2);
+  });
+
+  it('volta para todas as situações ao limpar o filtro', async () => {
+    const harness = await RouterTestingHarness.create();
+    const componente = await harness.navigateByUrl('/comercial/solicitacoes-site') as { limparFiltros(): void; aplicarFiltros(): void; filtro: { situacoes?: number[] } };
+    componente.filtro.situacoes = [SituacaoSolicitacaoSite.Atendido];
+    componente.aplicarFiltros();
+    expect(api.getPaginado.calls.mostRecent().args[2].situacoes).toEqual([SituacaoSolicitacaoSite.Atendido]);
+    componente.limparFiltros();
+    expect(componente.filtro.situacoes).toEqual([]);
+    expect(api.getPaginado.calls.mostRecent().args[2].situacoes).toBeUndefined();
   });
 
   it('mostra avisos de troca e sugestão, nunca o CPF, e avança a situação', async () => {

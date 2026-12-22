@@ -17,6 +17,7 @@ import {
 } from '../../models/solicitacao-site.model';
 import { SolicitacoesSiteService } from '../../services/solicitacoes-site.service';
 import { baixarArquivo } from '../../utils/baixar-arquivo';
+import { imprimirArquivo } from '../../utils/imprimir-arquivo';
 
 @Component({
   selector: 'app-solicitacao-site-detalhe',
@@ -40,6 +41,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
   readonly carregando = signal(true);
   readonly processando = signal(false);
   readonly baixandoPdf = signal(false);
+  readonly imprimindo = signal(false);
   readonly detalhe = signal<SolicitacaoSiteDetalhe | null>(null);
   readonly modalCancelarAberto = signal(false);
   readonly salvandoObservacao = signal(false);
@@ -121,6 +123,16 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
     this.baixandoPdf.set(true);
     this.service.baixarPdf(atual.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.baixandoPdf.set(false))).subscribe({
       next: arquivo => baixarArquivo(arquivo, `${atual.codigo}.pdf`),
+      error: erro => this.toast.erroServidor(erro, 'Não foi possível gerar o PDF.')
+    });
+  }
+
+  imprimir(): void {
+    const atual = this.detalhe();
+    if (!atual || this.imprimindo()) return;
+    this.imprimindo.set(true);
+    this.service.baixarPdf(atual.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.imprimindo.set(false))).subscribe({
+      next: arquivo => imprimirArquivo(arquivo, () => this.toast.erro('Erro', 'Não foi possível imprimir. Use Baixar PDF e imprima o arquivo.')),
       error: erro => this.toast.erroServidor(erro, 'Não foi possível gerar o PDF.')
     });
   }

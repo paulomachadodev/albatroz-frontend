@@ -76,6 +76,19 @@ describe('Solicitações Site', () => {
     expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/situacao', { situacao: SituacaoSolicitacaoSite.EmSeparacao, observacao: null });
   });
 
+  it('imprime o PDF direto, sem baixar o arquivo', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    const botao = Array.from(elemento.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Imprimir')!;
+    botao.click();
+    expect(api.getBlob).toHaveBeenCalled();
+    const quadro = document.body.querySelector('iframe[aria-hidden="true"]');
+    expect(quadro).not.toBeNull();
+    quadro!.remove();
+  });
+
   it('exige motivo para cancelar e esconde as ações sem permissão', async () => {
     permissoes.set(['solicitacoes_site:ler']);
     const harness = await RouterTestingHarness.create();

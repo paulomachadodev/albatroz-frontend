@@ -1,0 +1,48 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, map, tap } from 'rxjs';
+import { ApiService } from '../../../../core/http/api.service';
+import { Paginacao } from '../../../../core/models/paginacao.model';
+import {
+  ContagemNovosSolicitacoesSite, FiltroSolicitacoesSite, SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, SolicitacaoSiteResumo
+} from '../models/solicitacao-site.model';
+
+export interface EstadoListaSolicitacoesSite {
+  filtro: FiltroSolicitacoesSite;
+  pagina: number;
+  tamanhoPagina: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class SolicitacoesSiteService {
+  private readonly api = inject(ApiService);
+  private readonly base = '/v1/comercial/solicitacoes-site';
+  readonly novos = signal(0);
+  estadoLista: EstadoListaSolicitacoesSite | null = null;
+
+  listar(pagina: number, tamanho: number, filtro: FiltroSolicitacoesSite): Observable<Paginacao<SolicitacaoSiteResumo>> {
+    return this.api.getPaginado(this.base, { pagina, tamanho }, filtro) as unknown as Observable<Paginacao<SolicitacaoSiteResumo>>;
+  }
+
+  contarNovos(): Observable<number> {
+    return (this.api.get(`${this.base}/novos`) as unknown as Observable<ContagemNovosSolicitacoesSite>).pipe(
+      map(resposta => resposta?.total ?? 0),
+      tap(total => this.novos.set(total))
+    );
+  }
+
+  obter(id: number): Observable<SolicitacaoSiteDetalhe> {
+    return this.api.get(`${this.base}/${id}`) as unknown as Observable<SolicitacaoSiteDetalhe>;
+  }
+
+  baixarPdf(id: number): Observable<Blob> {
+    return this.api.getBlob(`${this.base}/${id}/pdf`);
+  }
+
+  mudarSituacao(id: number, situacao: SituacaoSolicitacaoSite, observacao: string | null): Observable<unknown> {
+    return this.api.put(`${this.base}/${id}/situacao`, { situacao, observacao });
+  }
+
+  anotar(id: number, observacao: string | null): Observable<unknown> {
+    return this.api.put(`${this.base}/${id}/observacao`, { observacao });
+  }
+}

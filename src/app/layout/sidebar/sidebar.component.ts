@@ -9,6 +9,7 @@ import { ThemeService } from '../../core/theme/theme.service';
 import { EmpresaFlagsService } from '../../core/empresa/empresa-flags.service';
 import { LogoBadgeComponent } from '../../shared/components/logo-badge/logo-badge.component';
 import { RespostasSociaisService } from '../../contextos/respostas-sociais/services/respostas-sociais.service';
+import { SolicitacoesSiteService } from '../../contextos/comercial/solicitacoes-site/services/solicitacoes-site.service';
 import { ScrollLockService } from '../../shared/services/scroll-lock.service';
 import { ItemMenu, MENU_CATALOGO, encontrarPagina, filtrarMenu, listarPaginas, normalizarBusca } from './menu-catalogo';
 
@@ -32,6 +33,7 @@ export class SidebarComponent implements OnDestroy {
   private readonly empresaFlags = inject(EmpresaFlagsService);
   private readonly scrollLock = inject(ScrollLockService);
   private readonly respostasSociais = inject(RespostasSociaisService);
+  private readonly solicitacoesSite = inject(SolicitacoesSiteService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogoMobile');
@@ -84,6 +86,14 @@ export class SidebarComponent implements OnDestroy {
       });
     });
     effect(() => {
+      const empresa = this.auth.empresaIdAtual();
+      const permitido = this.auth.temPermissao('solicitacoes_site:ler');
+      untracked(() => {
+        if (empresa && permitido) this.solicitacoesSite.contarNovos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ error: () => undefined });
+        else this.solicitacoesSite.novos.set(0);
+      });
+    });
+    effect(() => {
       const chave = this.chavePreferencias();
       untracked(() => {
       const preferencias = this.lerPreferencias(chave);
@@ -109,6 +119,7 @@ export class SidebarComponent implements OnDestroy {
 
   selo(item: ItemMenu): number {
     if (item.selo === 'respostas-sociais') return this.respostasSociais.pendentes();
+    if (item.selo === 'solicitacoes-site') return this.solicitacoesSite.novos();
     return item.filhos?.reduce((total, filho) => total + this.selo(filho), 0) ?? 0;
   }
 

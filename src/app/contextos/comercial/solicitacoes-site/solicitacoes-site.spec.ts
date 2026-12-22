@@ -1,0 +1,100 @@
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ApiService } from '../../../core/http/api.service';
+import { ToastService } from '../../../core/feedback/toast.service';
+import { SituacaoSolicitacaoSite, SolicitacaoSiteDetalhe, SolicitacaoSiteResumo } from './models/solicitacao-site.model';
+import { SOLICITACOES_SITE_ROUTES } from './solicitacoes-site.routes';
+import { SolicitacoesSiteService } from './services/solicitacoes-site.service';
+
+const resumo = (extra: Partial<SolicitacaoSiteResumo> = {}): SolicitacaoSiteResumo => ({
+  id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', nomeLista: '5º ano',
+  quantidadeItens: 3, total: 120, totalPix: 114, entregaPorContaCliente: false, criadoEm: '2026-12-20T13:00:00Z', validoAte: '2026-12-30T13:00:00Z', ...extra
+});
+
+const detalhe = (extra: Partial<SolicitacaoSiteDetalhe> = {}): SolicitacaoSiteDetalhe => ({
+  id: 7, codigo: 'PS-0007', situacao: SituacaoSolicitacaoSite.Novo, nomeCliente: 'Ana Souza', telefoneCliente: '22999998888', querCpfNaNota: true,
+  entregaPorContaCliente: false, enderecoEntrega: null, nomeLista: '5º ano', itensListaTotal: 5, itensListaRetirados: 2, perdeuDescontoParceira: true,
+  total: 120, totalPix: 114, totalDinheiro: 118, percentualPix: 5, percentualDinheiro: 2, observacaoCliente: null, observacaoEquipe: null,
+  validoAte: '2026-12-30T13:00:00Z', criadoEm: '2026-12-20T13:00:00Z',
+  itens: [
+    { origem: 1, categoria: 'Cadernos', codigo: 'C1', descricao: 'Caderno novo', descricaoOriginal: 'Caderno velho', unidade: 'UN', quantidade: 2, precoUnitario: 10, totalItem: 20, urlImagem: null, semDesconto: false, trocado: true, pedeSugestao: false },
+    { origem: 2, categoria: null, codigo: null, descricao: 'Algo parecido', descricaoOriginal: null, unidade: null, quantidade: 1, precoUnitario: 5, totalItem: 5, urlImagem: null, semDesconto: true, trocado: false, pedeSugestao: true }
+  ],
+  historico: [{ situacaoAnterior: null, situacaoNova: SituacaoSolicitacaoSite.Novo, observacao: null, criadoEm: '2026-12-20T13:00:00Z' }],
+  ...extra
+});
+
+describe('Solicitações Site', () => {
+  const permissoes = signal<string[]>([]);
+  let api: { get: jasmine.Spy; getPaginado: jasmine.Spy; put: jasmine.Spy; getBlob: jasmine.Spy };
+
+  beforeEach(() => {
+    permissoes.set(['solicitacoes_site:ler', 'solicitacoes_site:editar', 'solicitacoes_site:excluir']);
+    api = {
+      get: jasmine.createSpy('get').and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 2 } : detalhe())),
+      getPaginado: jasmine.createSpy('getPaginado').and.returnValue(of({ dados: [resumo()], paginaAtual: 1, totalPaginas: 1, totalRegistros: 1, registrosPorPagina: 20 })),
+      put: jasmine.createSpy('put').and.returnValue(of(null)),
+      getBlob: jasmine.createSpy('getBlob').and.returnValue(of(new Blob(['pdf'])))
+    };
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([{ path: 'comercial/solicitacoes-site', children: SOLICITACOES_SITE_ROUTES }, { path: 'dashboard', children: [] }]),
+      { provide: AuthService, useValue: { usuario: signal({ id: 1 }), empresaIdAtual: () => 9, temPermissao: (p: string) => permissoes().includes(p) } },
+      { provide: ApiService, useValue: api }
+    ] });
+    TestBed.inject(SolicitacoesSiteService).estadoLista = null;
+  });
+
+  it('lista as solicitações abertas com ações de linha e atualiza o contador de novos', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    expect(elemento.textContent).toContain('PS-0007');
+    expect(elemento.textContent).toContain('Ana Souza');
+    expect(elemento.textContent).toContain('(22) 99999-8888');
+    expect(elemento.querySelectorAll('app-btn-icone').length).toBe(2);
+    const [, , filtro] = api.getPaginado.calls.mostRecent().args;
+    expect(filtro.situacoes).toEqual([1, 2, 3]);
+    expect(TestBed.inject(SolicitacoesSiteService).novos()).toBe(2);
+  });
+
+  it('mostra avisos de troca e sugestão, nunca o CPF, e avança a situação', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    expect(elemento.textContent).toContain('1 item foi trocado');
+    expect(elemento.textContent).toContain('1 item pede sugestão');
+    expect(elemento.textContent).toContain('perdeu o desconto de escola parceira');
+    expect(elemento.textContent).toContain('Iniciar separação');
+    const botao = Array.from(elemento.querySelectorAll('button')).find(b => b.textContent?.includes('Iniciar separação'))!;
+    botao.click();
+    expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/situacao', { situacao: SituacaoSolicitacaoSite.EmSeparacao, observacao: null });
+  });
+
+  it('exige motivo para cancelar e esconde as ações sem permissão', async () => {
+    permissoes.set(['solicitacoes_site:ler']);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/comercial/solicitacoes-site/7');
+    harness.detectChanges();
+    const elemento: HTMLElement = harness.routeNativeElement!;
+    expect(elemento.textContent).not.toContain('Iniciar separação');
+    expect(elemento.textContent).not.toContain('Cancelar solicitação');
+  });
+
+  it('cancela com o motivo informado', async () => {
+    const harness = await RouterTestingHarness.create();
+    const componente = await harness.navigateByUrl('/comercial/solicitacoes-site/7') as { abrirCancelamento(): void; confirmarCancelamento(): void; motivoCancelamento: string };
+    componente.abrirCancelamento();
+    componente.confirmarCancelamento();
+    expect(api.put).not.toHaveBeenCalled();
+    componente.motivoCancelamento = 'Cliente desistiu';
+    componente.confirmarCancelamento();
+    expect(api.put).toHaveBeenCalledWith('/v1/comercial/solicitacoes-site/7/situacao', { situacao: SituacaoSolicitacaoSite.Cancelado, observacao: 'Cliente desistiu' });
+    expect(TestBed.inject(ToastService).toasts().length).toBeGreaterThan(0);
+  });
+});

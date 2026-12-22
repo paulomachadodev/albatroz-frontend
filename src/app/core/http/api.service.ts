@@ -45,6 +45,10 @@ export class ApiService {
     return this.http.delete<Resultado<T>>(`${this.baseUrl}${path}`);
   }
 
+  getBlob(path: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}${path}`, { responseType: 'blob' });
+  }
+
   getPaginado<T>(
     path: string,
     paginacao: ParametrosPaginacao,

@@ -9,7 +9,7 @@ export interface ItemMenu {
   qualquerPermissao?: string[];
   apenasComTiny?: boolean;
   apenasDashboard?: boolean;
-  selo?: 'respostas-sociais';
+  selo?: 'respostas-sociais' | 'solicitacoes-site';
   filhos?: ItemMenu[];
 }
 
@@ -29,6 +29,7 @@ export const MENU_CATALOGO: ItemMenu[] = [
   ] },
   { id: 'comercial', label: 'Comercial', icone: 'point_of_sale', filhos: [
     { id: 'orcamentos', label: 'Orçamentos', rota: '/cotacoes/listas-escolares', permissao: 'cotacoes:ler' },
+    { id: 'solicitacoes-site', label: 'Solicitações Site', rota: '/comercial/solicitacoes-site', permissao: 'solicitacoes_site:ler', selo: 'solicitacoes-site' },
     { id: 'vendas', label: 'Relatório de vendas', rota: '/vendas/relatorio-produtos', permissao: 'vendas:ler' }
   ] },
   { id: 'compras', label: 'Compras', icone: 'shopping_cart', filhos: [

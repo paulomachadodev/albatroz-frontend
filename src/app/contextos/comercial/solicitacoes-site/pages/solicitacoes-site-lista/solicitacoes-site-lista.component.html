@@ -1,0 +1,99 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
+
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Comercial'},{label:'Solicitações Site'}]"></app-breadcrumb>
+
+    <app-page-header titulo="Solicitações Site" subtitulo="Pedidos feitos pelos clientes no site, para separar e atender."></app-page-header>
+
+    <app-listagem-paginada
+      [itens]="itens()"
+      [identificarPor]="porId"
+      [carregando]="carregando()"
+      [totalRegistros]="totalRegistros()"
+      [paginaAtual]="paginaAtual()"
+      [totalPaginas]="totalPaginas()"
+      [tamanhoPagina]="tamanhoPagina()"
+      tituloVazio="Nenhuma solicitação encontrada"
+      (paginaMudou)="carregar($event)"
+      (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
+
+      <div filtros class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-4">
+          <div class="col-span-2 sm:col-span-3 lg:col-span-5">
+            <label for="filtro-busca" class="text-xs font-semibold text-slate-500">Buscar</label>
+            <input id="filtro-busca" type="text" [(ngModel)]="filtro.busca" placeholder="Código, nome ou telefone..."
+                   (keyup.enter)="aplicarFiltros()"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
+          </div>
+          <div class="col-span-2 sm:col-span-1 lg:col-span-3">
+            <label for="filtro-situacao" class="text-xs font-semibold text-slate-500">Situação</label>
+            <p-multiSelect [unstyled]="true" [pt]="multiselectPt" inputId="filtro-situacao" [(ngModel)]="filtro.situacoes" [options]="opcoesSituacao" optionLabel="rotulo" optionValue="valor" placeholder="Todas" [showToggleAll]="false" [maxSelectedLabels]="2" selectedItemsLabel="{0} situações" appendTo="body" class="block mt-1" />
+          </div>
+          <div class="lg:col-span-2">
+            <label for="filtro-de" class="text-xs font-semibold text-slate-500">De</label>
+            <input id="filtro-de" type="date" [(ngModel)]="filtro.de"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="filtro-ate" class="text-xs font-semibold text-slate-500">Até</label>
+            <input id="filtro-ate" type="date" [(ngModel)]="filtro.ate"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
+          </div>
+        </div>
+      </div>
+
+      <div filtrosBotoes class="flex justify-end gap-2 mt-4">
+        <button (click)="aplicarFiltros()"
+                class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-all">
+          Filtrar
+        </button>
+        <button (click)="limparFiltros()"
+                class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+          Limpar
+        </button>
+      </div>
+
+      <ng-template #cabecalho>
+        <tr>
+          <th class="px-6 py-4">Pedido</th>
+          <th class="px-6 py-4">Cliente</th>
+          <th class="px-6 py-4">Itens e total</th>
+          <th class="px-6 py-4">Situação</th>
+          <th class="px-6 py-4 text-right">Ações</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #linha let-item>
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+          <td class="px-6 py-4">
+            <p class="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">{{ item.codigo }}</p>
+            <p class="text-xs text-slate-500 whitespace-nowrap">{{ item.criadoEm | date:'dd/MM/yyyy HH:mm':'America/Sao_Paulo' }}</p>
+          </td>
+          <td class="px-6 py-4">
+            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ item.nomeCliente }}</p>
+            <p class="text-xs text-slate-500 whitespace-nowrap">{{ item.telefoneCliente | mascara:'telefone' }}</p>
+          </td>
+          <td class="px-6 py-4">
+            <p class="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">{{ item.total | moeda:'BRL' }}</p>
+            <p class="text-xs text-slate-500">
+              {{ item.quantidadeItens }} {{ item.quantidadeItens === 1 ? 'item' : 'itens' }}@if (item.nomeLista) { · {{ item.nomeLista }}}
+              · Pix {{ item.totalPix | moeda:'BRL' }}
+            </p>
+          </td>
+          <td class="px-6 py-4">
+            <span [class]="classeSituacao(item)">{{ rotuloSituacao(item.situacao) }}</span>
+            @if (item.validoAte) {
+              <p class="mt-1 text-xs text-slate-500 whitespace-nowrap">Válido até {{ item.validoAte | date:'dd/MM/yyyy':'America/Sao_Paulo' }}</p>
+            }
+          </td>
+          <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
+            <div class="flex justify-end gap-2">
+              <app-btn-icone icone="visibility" titulo="Ver detalhe" variante="primario" [link]="['/comercial/solicitacoes-site', item.id]" />
+              <app-btn-icone icone="picture_as_pdf" titulo="Baixar PDF" [desabilitado]="baixandoPdf() !== null" (clicar)="baixarPdf(item)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </app-listagem-paginada>
+  </div>
+</div>

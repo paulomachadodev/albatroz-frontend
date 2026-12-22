@@ -1,0 +1,209 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
+
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Comercial'},{label:'Solicitações Site',rota:'/comercial/solicitacoes-site'},{label:detalhe()?.codigo ?? 'Solicitação'}]"></app-breadcrumb>
+
+    @if (carregando()) {
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-48 animate-pulse"></div>
+    } @else if (detalhe(); as d) {
+      <app-page-header [titulo]="'Solicitação ' + d.codigo" subtitulo="Confira os itens, separe o pedido e acompanhe a situação.">
+        <div acoes class="flex flex-wrap items-center gap-2">
+          <button type="button" (click)="baixarPdf()" [disabled]="baixandoPdf()"
+                  class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all disabled:opacity-50">
+            {{ baixandoPdf() ? 'Gerando...' : 'Baixar PDF' }}
+          </button>
+          @if (proxima(); as proxima) {
+            <button type="button" (click)="avancar()" [disabled]="processando()"
+                    class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+              {{ proxima.rotulo }}
+            </button>
+          }
+        </div>
+      </app-page-header>
+
+      <div class="space-y-6">
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span [class]="classeSituacao()">{{ rotuloSituacao(d.situacao) }}</span>
+            <span class="text-xs text-slate-500">Criado em {{ d.criadoEm | date:'dd/MM/yyyy HH:mm':'America/Sao_Paulo' }}</span>
+            @if (d.validoAte) {
+              <span class="text-xs text-slate-500">Válido até {{ d.validoAte | date:'dd/MM/yyyy':'America/Sao_Paulo' }}</span>
+            }
+          </div>
+
+          @if (d.perdeuDescontoParceira) {
+            <p role="status" class="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm font-semibold text-amber-800 dark:text-amber-300">
+              O cliente tirou itens da lista e perdeu o desconto de escola parceira.
+            </p>
+          }
+          @if (itensTrocados() > 0) {
+            <p role="status" class="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm font-semibold text-amber-800 dark:text-amber-300">
+              {{ itensTrocados() }} {{ itensTrocados() === 1 ? 'item foi trocado' : 'itens foram trocados' }} pelo cliente. Separe o produto novo, não o da lista.
+            </p>
+          }
+          @if (itensComSugestao() > 0) {
+            <p role="status" class="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm font-semibold text-amber-800 dark:text-amber-300">
+              {{ itensComSugestao() }} {{ itensComSugestao() === 1 ? 'item pede' : 'itens pedem' }} sugestão da equipe. Fale com o cliente antes de separar.
+            </p>
+          }
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">Cliente</dt>
+              <dd class="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">{{ d.nomeCliente }}</dd>
+              <dd class="text-xs text-slate-500">{{ d.telefoneCliente | mascara:'telefone' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">Lista</dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">{{ d.nomeLista || 'Pedido avulso' }}</dd>
+              @if (d.nomeLista) {
+                <dd class="text-xs text-slate-500">{{ d.itensListaTotal - d.itensListaRetirados }} de {{ d.itensListaTotal }} itens da lista</dd>
+              }
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">Entrega</dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">{{ d.entregaPorContaCliente ? 'Por conta do cliente' : 'Retirada na loja' }}</dd>
+              @if (d.enderecoEntrega) {
+                <dd class="text-xs text-slate-500">{{ d.enderecoEntrega }}</dd>
+              }
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">CPF na nota</dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">{{ d.querCpfNaNota ? 'Sim' : 'Não' }}</dd>
+            </div>
+          </dl>
+
+          @if (d.observacaoCliente) {
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Observação do cliente</p>
+              <p class="mt-1 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-words">{{ d.observacaoCliente }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Itens</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="text-xs uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-2 pr-4">Item</th>
+                  <th class="py-2 px-4 text-right">Qtd.</th>
+                  <th class="py-2 px-4 text-right">Preço</th>
+                  <th class="py-2 pl-4 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                @for (item of d.itens; track $index) {
+                  <tr class="align-top">
+                    <td class="py-3 pr-4">
+                      <div class="flex items-start gap-3">
+                        @if (item.urlImagem) {
+                          <img [src]="item.urlImagem" [alt]="item.descricao" class="size-12 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 shrink-0" loading="lazy" />
+                        }
+                        <div class="min-w-0">
+                          <p class="font-semibold text-slate-900 dark:text-slate-100 break-words">{{ item.descricao }}</p>
+                          <p class="text-xs text-slate-500">
+                            @if (item.codigo) { {{ item.codigo }} · }{{ item.origem === origemLista ? 'Da lista' : 'Avulso' }}@if (item.categoria) { · {{ item.categoria }}}
+                          </p>
+                          <div class="mt-1 flex flex-wrap gap-1">
+                            @if (item.trocado) {
+                              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">Trocado{{ item.descricaoOriginal ? ': era ' + item.descricaoOriginal : '' }}</span>
+                            }
+                            @if (item.pedeSugestao) {
+                              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400">Pede sugestão</span>
+                            }
+                            @if (item.semDesconto) {
+                              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Sem desconto</span>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">{{ item.quantidade }}{{ item.unidade ? ' ' + item.unidade : '' }}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">{{ item.precoUnitario | moeda:'BRL' }}</td>
+                    <td class="py-3 pl-4 text-right whitespace-nowrap font-bold">{{ item.totalItem | moeda:'BRL' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">Total</dt>
+              <dd class="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">{{ d.total | moeda:'BRL' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">No Pix ({{ d.percentualPix }}%)</dt>
+              <dd class="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">{{ d.totalPix | moeda:'BRL' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-semibold text-slate-500">Em dinheiro ({{ d.percentualDinheiro }}%)</dt>
+              <dd class="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">{{ d.totalDinheiro | moeda:'BRL' }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Observação da equipe</h2>
+          <textarea rows="3" [(ngModel)]="observacaoEquipe" [disabled]="!podeEditar" aria-label="Observação da equipe" placeholder="Anote o que a equipe precisa saber"
+                    class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60"></textarea>
+          @if (podeEditar) {
+            <div class="flex justify-end">
+              <button type="button" (click)="salvarObservacao()" [disabled]="salvandoObservacao() || !observacaoAlterada()"
+                      class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all disabled:opacity-50">
+                {{ salvandoObservacao() ? 'Salvando...' : 'Salvar observação' }}
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Histórico</h2>
+          @if (d.historico.length === 0) {
+            <p class="text-sm text-slate-500">Nenhuma mudança de situação ainda.</p>
+          } @else {
+            <ul class="space-y-3">
+              @for (registro of d.historico; track $index) {
+                <li class="text-sm">
+                  <p class="text-slate-900 dark:text-slate-100">
+                    <span class="font-semibold">{{ registro.situacaoAnterior ? rotuloSituacao(registro.situacaoAnterior) + ' → ' : '' }}{{ rotuloSituacao(registro.situacaoNova) }}</span>
+                    <span class="ml-2 text-xs text-slate-500 whitespace-nowrap">{{ registro.criadoEm | date:'dd/MM/yyyy HH:mm':'America/Sao_Paulo' }}</span>
+                  </p>
+                  @if (registro.observacao) {
+                    <p class="text-slate-600 dark:text-slate-300 break-words whitespace-pre-line">{{ registro.observacao }}</p>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (cancelavel()) {
+          <div class="flex justify-end">
+            <button type="button" (click)="abrirCancelamento()" [disabled]="processando()"
+                    class="text-sm font-bold text-red-600 hover:underline disabled:opacity-50">
+              Cancelar solicitação
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<app-modal [aberto]="modalCancelarAberto()" titulo="Cancelar solicitação" tamanho="sm" (fechar)="fecharCancelamento()">
+  <div class="space-y-2">
+    <p class="text-sm text-slate-500 dark:text-slate-400">O pedido deixa de valer e o cliente não poderá mais retirá-lo por esse código.</p>
+    <label for="motivo-cancelamento" class="text-xs font-semibold text-slate-500">Motivo do cancelamento</label>
+    <textarea id="motivo-cancelamento" rows="3" [(ngModel)]="motivoCancelamento" placeholder="Explique por que o pedido foi cancelado"
+              class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"></textarea>
+  </div>
+  <div modalRodape>
+    <button type="button" (click)="fecharCancelamento()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Voltar</button>
+    <button type="button" (click)="confirmarCancelamento()" [disabled]="!motivoCancelamento.trim() || processando()"
+            class="px-4 py-2 rounded-lg bg-red-600 text-white font-bold text-sm hover:bg-red-700 disabled:opacity-50 transition-all">Cancelar solicitação</button>
+  </div>
+</app-modal>

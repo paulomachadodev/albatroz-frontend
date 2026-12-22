@@ -61,6 +61,13 @@ export const routes: Routes = [
           import('./contextos/cadastros/contatos/contatos.routes').then(m => m.CONTATOS_ROUTES)
       },
       {
+        path: 'comercial/solicitacoes-site',
+        canActivate: [permissaoGuard],
+        data: { permissao: 'solicitacoes_site:ler' },
+        loadChildren: () =>
+          import('./contextos/comercial/solicitacoes-site/solicitacoes-site.routes').then(m => m.SOLICITACOES_SITE_ROUTES)
+      },
+      {
         path: 'cotacoes/listas-escolares',
         canActivate: [permissaoGuard],
         data: { permissao: 'cotacoes:ler' },

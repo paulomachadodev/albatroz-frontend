@@ -118,6 +118,24 @@ export class UsuarioHorarioAcessoComponent {
     });
   }
 
+  atualizarExcecao(evento: { id: number; requisicao: ExcecaoHorarioRequisicao }): void {
+    const id = this.usuarioId();
+    if (id === null) return;
+    this.salvandoExcecao.set(true);
+    this.usuarios.atualizarExcecaoHorario(id, evento.id, evento.requisicao).subscribe({
+      next: res => {
+        this.salvandoExcecao.set(false);
+        if (res.dados) this.excecoes.update(lista => this.ordenar(lista.map(item => (item.id === evento.id ? res.dados! : item))));
+        this.blocoExcecoes()?.fecharModal();
+        this.toast.sucesso('Liberação pontual atualizada.');
+      },
+      error: err => {
+        this.salvandoExcecao.set(false);
+        this.toast.erroServidor(err, 'Não foi possível atualizar a liberação pontual.');
+      }
+    });
+  }
+
   async apagarExcecao(item: ExcecaoHorario): Promise<void> {
     const id = this.usuarioId();
     if (id === null) return;

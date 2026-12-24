@@ -25,10 +25,6 @@ export class EditorFaixasHorarioComponent {
     return this.semDias() ? resumoHorario(faixa.horaInicio, faixa.horaFim) : resumoFaixa(faixa);
   }
 
-  completa(faixa: FaixaHorario): boolean {
-    return faixa.diasSemana !== 0 && !!faixa.horaInicio && !!faixa.horaFim;
-  }
-
   adicionar(): void {
     if (this.desabilitado()) return;
     const diasIniciais = this.semDias() ? TODOS_OS_DIAS : 0;

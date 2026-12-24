@@ -28,18 +28,14 @@ export interface InstrucaoAgente {
 
 export interface InstrucoesConteudo { blocos: InstrucaoAgente[]; }
 
-export interface DiaFuncionamento { dia: number; abre: string; fecha: string; }
-
 export interface LojaConteudo {
   endereco: string;
-  horarioTexto: string;
   pagamento: string;
   entregas: string;
   latitude: number;
   longitude: number;
   tituloMapa: string;
   palavrasMapa: string[];
-  dias: DiaFuncionamento[];
 }
 
 export interface ArquivosConteudo {
@@ -92,11 +88,6 @@ export const TIPOS_LINK_ENCERRAMENTO = [
   { valor: 3, rotulo: 'Avaliação (só sem atendimento humano, uma vez)' }
 ];
 
-export const NOMES_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-export const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
-
-export interface DiaEdicao { dia: number; aberto: boolean; abre: string; fecha: string; }
-
 export function secaoDaAba(aba: AbaAgente): NomeSecao | null {
   if (aba === 'geral') return null;
   return aba === 'identidade' || aba === 'vendas' ? 'instrucoes' : aba;
@@ -108,15 +99,4 @@ export function separarLista(texto: string): string[] {
 
 export function separarMeses(texto: string): number[] {
   return separarLista(texto).map(Number);
-}
-
-export function diasParaEdicao(dias: DiaFuncionamento[]): DiaEdicao[] {
-  return ORDEM_DIAS.map(dia => {
-    const atual = dias.find(item => item.dia === dia);
-    return { dia, aberto: !!atual, abre: atual?.abre ?? '09:00', fecha: atual?.fecha ?? '18:00' };
-  });
-}
-
-export function diasParaGravar(dias: DiaEdicao[]): DiaFuncionamento[] {
-  return dias.filter(item => item.aberto).map(item => ({ dia: item.dia, abre: item.abre, fecha: item.fecha }));
 }

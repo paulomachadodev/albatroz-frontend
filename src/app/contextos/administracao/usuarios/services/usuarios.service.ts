@@ -73,6 +73,10 @@ export class UsuariosService {
     return this.api.post<ExcecaoHorario>(`${this.endpoint}/${id}/horario-acesso/excecoes`, requisicao);
   }
 
+  atualizarExcecaoHorario(id: number, idExcecao: number, requisicao: ExcecaoHorarioRequisicao): Observable<Resultado<ExcecaoHorario>> {
+    return this.api.put<ExcecaoHorario>(`${this.endpoint}/${id}/horario-acesso/excecoes/${idExcecao}`, requisicao);
+  }
+
   apagarExcecaoHorario(id: number, idExcecao: number): Observable<Resultado<void>> {
     return this.api.delete<void>(`${this.endpoint}/${id}/horario-acesso/excecoes/${idExcecao}`);
   }

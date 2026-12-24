@@ -32,10 +32,6 @@
             <label for="loja-endereco" class="text-xs font-semibold text-slate-500">Endereço, como é dito ao cliente</label>
             <input pInputText id="loja-endereco" name="endereco" [(ngModel)]="loja.endereco" maxlength="300" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
           </div>
-          <div class="min-w-0 sm:col-span-2">
-            <label for="loja-horario" class="text-xs font-semibold text-slate-500">Horário, como é dito ao cliente</label>
-            <input pInputText id="loja-horario" name="horarioTexto" [(ngModel)]="loja.horarioTexto" maxlength="300" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
-          </div>
           <div class="min-w-0">
             <label for="loja-pagamento" class="text-xs font-semibold text-slate-500">Formas de pagamento</label>
             <input pInputText id="loja-pagamento" name="pagamento" [(ngModel)]="loja.pagamento" maxlength="300" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
@@ -45,23 +41,7 @@
             <input pInputText id="loja-entregas" name="entregas" [(ngModel)]="loja.entregas" maxlength="300" class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
           </div>
         </div>
-        <div class="space-y-2">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Aberta ou fechada</h3>
-          <p class="text-xs text-slate-500">A Albia usa estes horários para saber se a loja está aberta agora. Mantenha o texto do horário igual ao da grade.</p>
-          @for (dia of dias; track dia.dia) {
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="w-20 text-sm text-slate-700 dark:text-slate-200">{{ nomesDias[dia.dia] }}</span>
-              <p-toggleswitch [name]="'aberto' + dia.dia" [(ngModel)]="dia.aberto" [disabled]="!podeEditar()" (onChange)="marcarAlterada()" [ariaLabel]="'Abre ' + nomesDias[dia.dia]" [unstyled]="true" [pt]="togglePt" />
-              @if (dia.aberto) {
-                <input type="time" [name]="'abre' + dia.dia" [(ngModel)]="dia.abre" [attr.aria-label]="'Abre ' + nomesDias[dia.dia]" class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
-                <span class="text-sm text-slate-500">às</span>
-                <input type="time" [name]="'fecha' + dia.dia" [(ngModel)]="dia.fecha" [attr.aria-label]="'Fecha ' + nomesDias[dia.dia]" class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-60" />
-              } @else {
-                <span class="text-sm text-slate-500">Fechada</span>
-              }
-            </div>
-          }
-        </div>
+        <p class="text-xs text-slate-500">A Albia usa automaticamente o horário cadastrado em Configurações &gt; Horário de funcionamento para saber se a loja está aberta agora. Não é mais editado aqui.</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="min-w-0">
             <label for="loja-titulo-mapa" class="text-xs font-semibold text-slate-500">Título no mapa</label>

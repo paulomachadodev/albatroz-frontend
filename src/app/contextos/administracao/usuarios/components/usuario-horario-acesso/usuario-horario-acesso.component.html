@@ -39,7 +39,7 @@
         <app-excecoes-horario titulo="Liberações pontuais" rotuloAdicionar="Adicionar" tituloModal="Nova liberação pontual"
                               tituloVazio="Nenhuma liberação programada."
                               [compacto]="true" [itens]="excecoes()" [salvando]="salvandoExcecao()"
-                              (criar)="criarExcecao($event)" (apagar)="apagarExcecao($event)" />
+                              (criar)="criarExcecao($event)" (atualizar)="atualizarExcecao($event)" (apagar)="apagarExcecao($event)" />
 
         <div class="flex items-end gap-2">
           <div>

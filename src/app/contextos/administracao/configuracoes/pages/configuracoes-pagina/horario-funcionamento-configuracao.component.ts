@@ -114,6 +114,22 @@ export class HorarioFuncionamentoConfiguracaoComponent extends ConfiguracaoFormu
     });
   }
 
+  atualizarDiaEspecial(evento: { id: number; requisicao: ExcecaoHorarioRequisicao }): void {
+    this.salvandoDiaEspecial.set(true);
+    this.servico.atualizarDiaEspecial(evento.id, evento.requisicao).pipe(takeUntil(this.contextoEncerrado), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: res => {
+        this.salvandoDiaEspecial.set(false);
+        if (res.dados) this.diasEspeciais.update(lista => this.ordenarPorData(lista.map(item => (item.id === evento.id ? res.dados! : item))));
+        this.excecoes()?.fecharModal();
+        this.toast.sucesso('Dia especial atualizado.');
+      },
+      error: err => {
+        this.salvandoDiaEspecial.set(false);
+        this.toast.erroServidor(err, 'Não foi possível atualizar o dia especial.');
+      }
+    });
+  }
+
   async apagarDiaEspecial(item: ExcecaoHorario): Promise<void> {
     const confirmado = await this.confirmarExclusao.confirmar(
       `Apagar o dia especial de ${resumoPeriodo(item.dataInicio, item.dataFim)}?`,

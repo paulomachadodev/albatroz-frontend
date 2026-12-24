@@ -10,9 +10,9 @@ import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/bt
 import { PT_TOGGLE } from '../../../../../shared/utils/pt-toggle';
 import { PERFIL_SELECT_PT } from '../../../../../shared/utils/pt-select';
 import {
-  AbaAgente, ArquivosConteudo, AvisosConteudo, DiaEdicao, EncerramentoConteudo, GRUPO_IDENTIDADE, GRUPO_VENDAS, InstrucoesConteudo, LojaConteudo,
-  MAXIMO_AVISOS, MAXIMO_TEXTO_AVISO, NOMES_DIAS, NomeSecao, ProtecoesConteudo, SECAO, SecoesAgente, TIPOS_LINK_ENCERRAMENTO,
-  diasParaEdicao, diasParaGravar, secaoDaAba, separarLista, separarMeses
+  AbaAgente, ArquivosConteudo, AvisosConteudo, EncerramentoConteudo, GRUPO_IDENTIDADE, GRUPO_VENDAS, InstrucoesConteudo, LojaConteudo,
+  MAXIMO_AVISOS, MAXIMO_TEXTO_AVISO, NomeSecao, ProtecoesConteudo, SECAO, SecoesAgente, TIPOS_LINK_ENCERRAMENTO,
+  secaoDaAba, separarLista, separarMeses
 } from '../../models/agente-secoes.model';
 import { AgenteAtendimentoService } from '../../services/agente-atendimento.service';
 
@@ -37,7 +37,6 @@ export class AgenteSecoesComponent implements OnInit {
 
   readonly togglePt = PT_TOGGLE;
   readonly selectPt = PERFIL_SELECT_PT;
-  readonly nomesDias = NOMES_DIAS;
   readonly tiposLink = TIPOS_LINK_ENCERRAMENTO;
   readonly maximoAvisos = MAXIMO_AVISOS;
   readonly maximoTextoAviso = MAXIMO_TEXTO_AVISO;
@@ -48,7 +47,6 @@ export class AgenteSecoesComponent implements OnInit {
   encerramento: EncerramentoConteudo | null = null;
   protecoes: ProtecoesConteudo | null = null;
   avisos: AvisosConteudo | null = null;
-  dias: DiaEdicao[] = [];
   palavrasMapa = '';
   respostasCotar = '';
   respostasImprimir = '';
@@ -81,7 +79,6 @@ export class AgenteSecoesComponent implements OnInit {
     if (nome === 'avisos') this.avisos = copia as AvisosConteudo | null;
     if (nome === 'loja') {
       this.loja = copia as LojaConteudo | null;
-      this.dias = diasParaEdicao(this.loja?.dias ?? []);
       this.palavrasMapa = this.loja?.palavrasMapa.join(', ') ?? '';
     }
     if (nome === 'arquivos') {
@@ -136,7 +133,7 @@ export class AgenteSecoesComponent implements OnInit {
 
   conteudoParaGravar(nome: NomeSecao): object | null {
     if (nome === 'avisos') return this.avisos ? { avisos: this.avisos.avisos.map(aviso => ({ texto: aviso.texto.trim(), ativo: aviso.ativo })) } : null;
-    if (nome === 'loja') return this.loja ? { ...this.loja, dias: diasParaGravar(this.dias), palavrasMapa: separarLista(this.palavrasMapa) } : null;
+    if (nome === 'loja') return this.loja ? { ...this.loja, palavrasMapa: separarLista(this.palavrasMapa) } : null;
     if (nome === 'arquivos') {
       return this.arquivos ? {
         ...this.arquivos, respostasCotar: separarLista(this.respostasCotar),

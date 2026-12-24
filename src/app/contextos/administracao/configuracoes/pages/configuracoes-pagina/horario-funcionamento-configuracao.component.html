@@ -32,7 +32,7 @@
         <app-excecoes-horario titulo="Dias especiais" rotuloAdicionar="Adicionar dia especial" tituloModal="Novo dia especial"
                               tituloVazio="Nenhum dia especial. Cadastre feriados ou dias com horário diferente."
                               [itens]="diasEspeciais()" [desabilitado]="!podeEditar()" [salvando]="salvandoDiaEspecial()"
-                              (criar)="criarDiaEspecial($event)" (apagar)="apagarDiaEspecial($event)" />
+                              (criar)="criarDiaEspecial($event)" (atualizar)="atualizarDiaEspecial($event)" (apagar)="apagarDiaEspecial($event)" />
 
         <app-barra-salvar [alterado]="alterado()" [salvando]="salvando()" [podeEditar]="podeEditar()" [comDescartar]="true" (salvar)="salvar()" (descartar)="descartarAlteracoes()" />
 

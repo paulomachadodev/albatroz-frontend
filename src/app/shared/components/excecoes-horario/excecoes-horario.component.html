@@ -18,7 +18,10 @@
             <p class="text-xs text-slate-500">{{ item.motivo }}</p>
           }
         </div>
-        <app-btn-icone icone="delete" titulo="Apagar" variante="perigo" [desabilitado]="desabilitado()" (clicar)="apagar.emit(item)"></app-btn-icone>
+        <div class="flex gap-1 shrink-0">
+          <app-btn-icone icone="edit" titulo="Editar" [desabilitado]="desabilitado()" (clicar)="abrirEdicao(item)"></app-btn-icone>
+          <app-btn-icone icone="delete" titulo="Apagar" variante="perigo" [desabilitado]="desabilitado()" (clicar)="apagar.emit(item)"></app-btn-icone>
+        </div>
       </li>
     } @empty {
       <li class="py-3 text-sm text-slate-500">{{ tituloVazio() }}</li>
@@ -56,6 +59,7 @@
         <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{{ item.motivo || '-' }}</td>
         <td class="px-6 py-4 text-right" (click)="$event.stopPropagation()">
           <div class="flex justify-end gap-2">
+            <app-btn-icone icone="edit" titulo="Editar" [desabilitado]="desabilitado()" (clicar)="abrirEdicao(item)"></app-btn-icone>
             <app-btn-icone icone="delete" titulo="Apagar" variante="perigo" [desabilitado]="desabilitado()" (clicar)="apagar.emit(item)"></app-btn-icone>
           </div>
         </td>
@@ -65,7 +69,7 @@
 }
 </div>
 
-<app-modal [aberto]="modalAberto()" [titulo]="tituloModal()" tamanho="md" (fechar)="fecharModal()">
+<app-modal [aberto]="modalAberto()" [titulo]="tituloModalAtual()" tamanho="md" (fechar)="fecharModal()">
   <div class="space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>

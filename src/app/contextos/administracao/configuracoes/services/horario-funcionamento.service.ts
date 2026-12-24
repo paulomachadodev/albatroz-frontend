@@ -22,6 +22,10 @@ export class HorarioFuncionamentoService {
     return this.api.post<ExcecaoHorario>(`${this.endpoint}/dias-especiais`, requisicao);
   }
 
+  atualizarDiaEspecial(id: number, requisicao: ExcecaoHorarioRequisicao): Observable<Resultado<ExcecaoHorario>> {
+    return this.api.put<ExcecaoHorario>(`${this.endpoint}/dias-especiais/${id}`, requisicao);
+  }
+
   apagarDiaEspecial(id: number): Observable<Resultado<void>> {
     return this.api.delete<void>(`${this.endpoint}/dias-especiais/${id}`);
   }

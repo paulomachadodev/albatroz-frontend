@@ -67,3 +67,44 @@ describe('aba Avisos do agente', () => {
     expect(service.salvarSecao).toHaveBeenCalledWith(6, { conteudo: { avisos: [{ texto: 'Sem papel de arroz', ativo: true }] }, versaoEsperada: 'v1' });
   });
 });
+
+describe('mensagem de lista já em cotação', () => {
+  function montar(listaJaEmCotacao?: string | null) {
+    const service = jasmine.createSpyObj('AgenteAtendimentoService', ['obterSecoes', 'salvarSecao']);
+    service.obterSecoes.and.returnValue(of({
+      sucesso: true,
+      dados: {
+        instrucoes: null, loja: null, encerramento: null, protecoes: null, avisos: null,
+        arquivos: {
+          conteudo: { respostasCotar: [], respostasImprimir: [], mesesAltaTemporada: [], listaJaEmCotacao },
+          versao: 'v1', atualizadoEm: '2026-12-28T10:00:00Z'
+        }
+      }
+    }));
+    TestBed.configureTestingModule({
+      imports: [AgenteSecoesComponent],
+      providers: [
+        { provide: AgenteAtendimentoService, useValue: service },
+        { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['erro', 'erroServidor', 'sucesso']) }
+      ]
+    });
+    const fixture = TestBed.createComponent(AgenteSecoesComponent);
+    fixture.componentRef.setInput('aba', 'arquivos');
+    fixture.componentRef.setInput('podeEditar', true);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
+  it('grava null quando o campo está vazio, só com espaços ou ausente', () => {
+    const componente = montar();
+    for (const valor of [undefined, null, '', '   ']) {
+      componente.arquivos!.listaJaEmCotacao = valor;
+      expect(componente.conteudoParaGravar('arquivos')).toEqual(jasmine.objectContaining({ listaJaEmCotacao: null }));
+    }
+  });
+
+  it('grava o texto preenchido', () => {
+    const componente = montar('Sua lista já está em cotação.');
+    expect(componente.conteudoParaGravar('arquivos')).toEqual(jasmine.objectContaining({ listaJaEmCotacao: 'Sua lista já está em cotação.' }));
+  });
+});

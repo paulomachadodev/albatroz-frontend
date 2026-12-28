@@ -46,6 +46,7 @@ export interface ArquivosConteudo {
   cotacaoPronta: string;
   cotacaoAltaTemporada: string;
   cotacaoEmRevisao: string;
+  listaJaEmCotacao?: string | null;
   mesesAltaTemporada: number[];
   respostasCotar: string[];
   respostasImprimir: string[];

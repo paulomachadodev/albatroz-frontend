@@ -136,7 +136,8 @@ export class AgenteSecoesComponent implements OnInit {
     if (nome === 'loja') return this.loja ? { ...this.loja, palavrasMapa: separarLista(this.palavrasMapa) } : null;
     if (nome === 'arquivos') {
       return this.arquivos ? {
-        ...this.arquivos, respostasCotar: separarLista(this.respostasCotar),
+        ...this.arquivos, listaJaEmCotacao: this.arquivos.listaJaEmCotacao?.trim() ? this.arquivos.listaJaEmCotacao : null,
+        respostasCotar: separarLista(this.respostasCotar),
         respostasImprimir: separarLista(this.respostasImprimir), mesesAltaTemporada: separarMeses(this.meses)
       } : null;
     }

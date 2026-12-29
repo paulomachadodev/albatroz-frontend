@@ -296,7 +296,7 @@ describe('Solicitações Site', () => {
     expect(seletor.querySelector('[aria-disabled="true"]')).not.toBeNull();
   });
 
-  it('põe o CPF na nota abaixo da entrega, o vendedor ao lado e rola a lista dentro do painel', async () => {
+  it('põe o CPF/CNPJ na nota abaixo da entrega, o vendedor ao lado e rola a lista dentro do painel', async () => {
     const muitos = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, nome: `Vendedor ${i + 1}` }));
     api.get.and.callFake((caminho: string) => of(caminho.endsWith('/novos') ? { total: 0 } : caminho.endsWith('/vendedores') ? muitos : detalhe()));
     const harness = await RouterTestingHarness.create();
@@ -307,8 +307,8 @@ describe('Solicitações Site', () => {
     const colunas = Array.from(elemento.querySelectorAll('dl > div')).slice(0, 4).map(coluna => coluna.querySelector('dt')!.textContent!.trim());
     expect(colunas).toEqual(['Cliente', 'Lista', 'Entrega', 'Vendedor']);
     const entrega = elemento.querySelectorAll('dl > div')[2];
-    expect(entrega.textContent).toContain('CPF na nota');
-    expect(campo.closest('dl > div')!.textContent).not.toContain('CPF na nota');
+    expect(entrega.textContent).toContain('CPF/CNPJ na nota');
+    expect(campo.closest('dl > div')!.textContent).not.toContain('CPF/CNPJ na nota');
 
     (campo.querySelector('[role="combobox"]') as HTMLElement).click();
     harness.detectChanges();

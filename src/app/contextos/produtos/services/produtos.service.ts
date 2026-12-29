@@ -33,6 +33,7 @@ export interface ProdutoFiltro {
   tinyIdFornecedor?: number;
   idFornecedor?: number;
   idCategoria?: number;
+  categoriasRaiz?: string[];
   idMarca?: number;
   comEstoque?: boolean;
   temQuantidadePorCaixa?: boolean;

@@ -20,6 +20,7 @@ import { MenuDropdownComponent } from '../../../../shared/components/menu-dropdo
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { BtnIconeComponent } from '../../../../shared/components/btn-icone/btn-icone.component';
 import { SelectBuscaComponent, OpcaoSelectBusca } from '../../../../shared/components/select-busca/select-busca.component';
+import { SelectCategoriaMultiComponent } from '../../../../shared/components/select-categoria-multi/select-categoria-multi.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { LeitorCodigoBarrasComponent } from '../../../../shared/components/leitor-codigo-barras/leitor-codigo-barras.component';
 import { MarcasService } from '../../services/marcas.service';
@@ -48,7 +49,7 @@ interface LinhaPlanilhaFornecedores {
 @Component({
   selector: 'app-produtos-lista',
   standalone: true,
-  imports: [RouterLink, FormsModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
+  imports: [RouterLink, FormsModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, SelectCategoriaMultiComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
   templateUrl: './produtos-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -70,6 +71,7 @@ export class ProdutosListaComponent implements OnInit {
   filtro: ProdutoFiltro = { situacao: 'A' };
   marcaFiltro = signal<OpcaoSelectBusca | null>(null);
   fornecedorFiltro = signal<OpcaoSelectBusca | null>(null);
+  categoriasSelecionadas: string[] = [];
 
   buscarMarcas = (termo: string) => this.marcasService.buscar(termo);
   buscarFornecedores = (termo: string) => this.contatosService.buscar(termo, 'Fornecedor');
@@ -120,6 +122,7 @@ export class ProdutosListaComponent implements OnInit {
     const estado = this.produtosService.estadoLista;
     if (estado) {
       this.filtro = { ...estado.filtro };
+      this.categoriasSelecionadas = estado.filtro.categoriasRaiz ?? [];
       this.tamanhoPagina.set(estado.tamanhoPagina);
       this.marcaFiltro.set(estado.marcaSelecionada ?? null);
       this.fornecedorFiltro.set(estado.fornecedorSelecionado ?? null);
@@ -181,6 +184,7 @@ export class ProdutosListaComponent implements OnInit {
     this.limparSelecao();
     this.filtro.idMarca = this.marcaFiltro()?.id;
     this.filtro.idFornecedor = this.fornecedorFiltro()?.id;
+    this.filtro.categoriasRaiz = this.categoriasSelecionadas.length > 0 ? this.categoriasSelecionadas : undefined;
     this.carregar(1);
   }
 
@@ -189,6 +193,7 @@ export class ProdutosListaComponent implements OnInit {
     this.filtro = { situacao: 'A' };
     this.marcaFiltro.set(null);
     this.fornecedorFiltro.set(null);
+    this.categoriasSelecionadas = [];
     this.ordenacaoAtual.set(null);
     this.carregar(1);
   }

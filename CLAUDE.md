@@ -40,6 +40,8 @@ Carregar os standards abaixo antes de criar qualquer HTML novo:
 0b. **`.claude/standards/angular/design-limpo.md`** — REGRA DURA (2026-11-19): telas limpas, uma tarefa por tela, um botão primário, até 6 campos visíveis, texto curto, sem cartão dentro de cartão. Referência: tela Inteligência artificial das configurações.
 0c. **Ações de linha em listagens** (REGRA DURA, 2026-11-19) — toda ação por linha usa `<app-btn-icone>` (ícone com `titulo`), última coluna "Ações", como em Produtos. Proibido botão ou link de texto na linha. O CI roda `npm run verificar:acoes` e reprova. Detalhe em `.claude/standards/angular/reutilizar-componentes.md` (seção "Ações de linha em listagens").
 
+0f. **`.claude/standards/angular/diagramacao-de-cartoes.md`** — REGRA DURA (2026-12-30): todo cartão segue as tabelas de grade e espaçamento; cartão de filtro usa `grade-filtros` com linhas completas; todo filtro multisseleção mostra chips e usa `app-select-multi` (ou `app-select-categoria-multi` / `app-select-busca-multi`). O CI roda `npm run verificar:filtros`.
+
 0d. **Carregamento de página** (REGRA DURA, 2026-11-20) — a tela só aparece quando tudo estiver carregado. O shell cobre o conteúdo com `app-carregando-pagina` durante a navegação e as chamadas iniciais; a tela dispara as cargas no `ngOnInit`, em paralelo, sem `setTimeout`. Detalhe em `.claude/standards/angular/carregamento-de-pagina.md`.
 
 0e. **`.claude/standards/angular/mensagens-feedback.md`** — erro que o usuário resolve vem explicado pela API; erro técnico vira aviso simples. Texto de erro HTTP só via `ToastService.erroServidor`/`mensagemServidor`.

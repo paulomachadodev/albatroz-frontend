@@ -9,7 +9,7 @@
     } @else if (!habilitado()) {
       <p role="status" class="text-sm text-slate-500">Geração de texto indisponível.</p>
     } @else {
-      <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-label="Solicitar rascunho">
+      <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4" aria-label="Solicitar rascunho">
         <p class="text-sm text-slate-500">A geração usa a chave Google da empresa atual, com controle de limites ativo, e pode gerar cobrança. O resultado é um rascunho para revisão humana.</p>
         <p class="text-xs text-slate-500">{{ briefing()?.rede }} · {{ briefing()?.formato }}. Marca, estratégia editorial e briefing são registrados na versão usada em cada geração.</p>
         @if (briefing()?.status !== 2 && !retomavel()) { <p role="status" class="text-sm text-slate-500">Confirme o briefing antes de solicitar uma geração.</p> }
@@ -26,7 +26,7 @@
         </app-listagem-paginada>
       </section>
       @if (selecionada(); as geracao) {
-        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-5" aria-labelledby="geracao-resultado">
+        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5" aria-labelledby="geracao-resultado">
           <div class="flex flex-col sm:flex-row justify-between gap-3"><div><h2 id="geracao-resultado" class="font-bold">Rascunho para revisão humana</h2><p role="status" class="text-sm text-slate-500">{{ status(geracao.status) }} · atualizado em {{ geracao.atualizadoEmUtc | date:'dd/MM/yyyy HH:mm:ss' }} local</p></div>@if (geracao.status === 1 && podeEditar()) { <button type="button" (click)="cancelar()" [disabled]="processando()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-sm disabled:opacity-50">Cancelar geração</button> }</div>
           @if (geracao.erro) { <p role="alert" class="text-sm text-red-700 dark:text-red-300 whitespace-pre-wrap break-words">{{ geracao.erro }}</p> }
           @if (geracao.status === 6) { <p class="text-sm text-slate-500">O resultado ou custo não pôde ser confirmado. Não houve repetição automática da chamada.</p> }

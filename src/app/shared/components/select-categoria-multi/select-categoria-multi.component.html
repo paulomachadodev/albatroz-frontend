@@ -1,31 +1,9 @@
-<p-multiSelect
-  class="block"
+<app-select-multi
   [ngModel]="valoresSelecionados()"
   (ngModelChange)="aoMudar($event)"
-  [options]="grupos()"
-  optionLabel="rotulo"
-  optionValue="valor"
-  optionGroupLabel="label"
-  optionGroupChildren="items"
-  [group]="true"
-  [filter]="true"
-  filterBy="rotulo"
+  [opcoes]="grupos()"
+  [agrupado]="true"
+  [comBusca]="true"
   [placeholder]="placeholder()"
-  [showToggleAll]="false"
-  appendTo="body"
-  styleClass="w-full"
-  [unstyled]="true"
-  [pt]="ptSelectCategoria"
-  [loading]="carregando()">
-  <ng-template #selecteditems>
-    @for (valor of valoresSelecionados(); track valor) {
-      <span class="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md bg-primary/15 dark:bg-primary text-primary dark:text-white text-xs font-semibold max-w-full"
-            [title]="rotuloDe(valor)">
-        <span class="truncate">{{ rotuloDe(valor) }}</span>
-        <button type="button" (click)="remover(valor, $event)" class="shrink-0 hover:text-primary/70 dark:hover:text-white/70">
-          <span class="material-symbols-outlined text-sm">close</span>
-        </button>
-      </span>
-    }
-  </ng-template>
-</p-multiSelect>
+  [formatarValor]="formatarCategoria"
+  [carregando]="carregando()" />

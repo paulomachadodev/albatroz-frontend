@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ToastService } from '../../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../../shared/components/breadcrumb/breadcrumb.component';
@@ -10,7 +9,7 @@ import { BtnIconeComponent } from '../../../../../shared/components/btn-icone/bt
 import { ListagemPaginadaComponent } from '../../../../../shared/components/listagem-paginada/listagem-paginada.component';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { MoedaPipe, MascaraPipe } from '../../../../../shared/pipes/formatacao.pipes';
-import { PT_MULTISELECT } from '../../../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../../../shared/components/select-multi/select-multi.component';
 import { AvisoSeparadoWhatsappComponent } from '../../components/aviso-separado-whatsapp.component';
 import { baixarArquivo } from '../../utils/baixar-arquivo';
 import { CLASSE_BADGE } from '../../../../administracao/configuracoes/pages/configuracoes-pagina/badge-estado';
@@ -23,7 +22,7 @@ import { SolicitacoesSiteService } from '../../services/solicitacoes-site.servic
 @Component({
   selector: 'app-solicitacoes-site-lista',
   standalone: true,
-  imports: [DatePipe, FormsModule, MultiSelectModule, MoedaPipe, MascaraPipe, ListagemPaginadaComponent, PageHeaderComponent, BreadcrumbComponent, BtnIconeComponent, AvisoSeparadoWhatsappComponent],
+  imports: [DatePipe, FormsModule, SelectMultiComponent, MoedaPipe, MascaraPipe, ListagemPaginadaComponent, PageHeaderComponent, BreadcrumbComponent, BtnIconeComponent, AvisoSeparadoWhatsappComponent],
   templateUrl: './solicitacoes-site-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -34,7 +33,6 @@ export class SolicitacoesSiteListaComponent implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly podeEditar = this.auth.temPermissao('solicitacoes_site:editar');
-  readonly multiselectPt = PT_MULTISELECT;
   readonly opcoesSituacao = OPCOES_SITUACAO_SOLICITACAO_SITE;
   readonly rotuloSituacao = rotuloSituacaoSolicitacaoSite;
   readonly porId = (item: SolicitacaoSiteResumo) => item.id;

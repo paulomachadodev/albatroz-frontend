@@ -1,0 +1,31 @@
+<p-multiSelect
+  class="block"
+  [inputId]="inputId()"
+  [ngModel]="valores()"
+  (ngModelChange)="selecionar($event)"
+  (onPanelHide)="aoTocar()"
+  [disabled]="desabilitado()"
+  [options]="$any(opcoes())"
+  [optionLabel]="campoRotulo()"
+  [optionValue]="campoValor()"
+  [optionDisabled]="campoDesabilitado()!"
+  optionGroupLabel="label"
+  optionGroupChildren="items"
+  [group]="agrupado()"
+  [filter]="comBusca()"
+  [filterBy]="campoRotulo()"
+  [showHeader]="comBusca()"
+  [placeholder]="placeholder()"
+  [emptyMessage]="mensagemVazia()"
+  [showToggleAll]="false"
+  [loading]="carregando()"
+  appendTo="body"
+  styleClass="w-full"
+  [unstyled]="true"
+  [pt]="pt">
+  <ng-template #selecteditems>
+    @for (valor of valores(); track valor) {
+      <app-chip-selecionado [rotulo]="rotuloDe(valor)" [removivel]="!desabilitado()" (remover)="remover(valor)" />
+    }
+  </ng-template>
+</p-multiSelect>

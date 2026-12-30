@@ -4,14 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { SelectBuscaMultiComponent } from '../../../../shared/components/select-busca-multi/select-busca-multi.component';
 import { OpcaoSelectBusca } from '../../../../shared/components/select-busca/select-busca.component';
-import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../../shared/components/select-multi/select-multi.component';
 import { PT_SELECT_FILTRO } from '../../../../shared/utils/pt-select-filtro';
 import { CategoriaService } from '../../../../shared/services/categoria.service';
 import { CategoriaArvoreNo } from '../../../../shared/models/categoria-arvore.model';
@@ -48,7 +47,7 @@ class FalhaDoAssistente extends Error {}
 
 @Component({
   selector: 'app-criar-postagem', standalone: true,
-  imports: [FormsModule, RouterLink, DatePipe, SelectModule, MultiSelectModule, BreadcrumbComponent, PageHeaderComponent, SelectBuscaMultiComponent],
+  imports: [FormsModule, RouterLink, DatePipe, SelectModule, SelectMultiComponent, BreadcrumbComponent, PageHeaderComponent, SelectBuscaMultiComponent],
   templateUrl: './criar-postagem.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class CriarPostagemComponent {
@@ -82,7 +81,6 @@ export class CriarPostagemComponent {
   readonly sugestaoConfiavel = signal(false);
 
   readonly selectPt = PERFIL_SELECT_PT;
-  readonly multiselectPt = PT_MULTISELECT;
   readonly selectCategoriaPt = PT_SELECT_FILTRO;
   readonly titulosPasso = TITULOS_PASSO;
   readonly statusPublicacao = STATUS_PUBLICACAO;

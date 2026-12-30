@@ -31,33 +31,14 @@
       (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4">
-          <div class="sm:col-span-2 xl:col-span-4 min-w-0">
+        <div class="grade-filtros">
+          <div class="col-span-2 sm:col-span-6">
             <label class="text-xs font-semibold text-slate-500">Descrição</label>
             <input type="text" [(ngModel)]="filtro.texto" placeholder="Nome ou código..."
                    (keyup.enter)="aplicarFiltros()"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-
-          <div [class]="periodoPreset === 'personalizado' ? 'xl:col-span-1 min-w-0' : 'xl:col-span-3 min-w-0'">
-            <label class="text-xs font-semibold text-slate-500">Marca</label>
-            <app-select-busca-multi
-              [valoresSelecionados]="marcasSelecionadas"
-              placeholder="Todas"
-              [buscar]="buscarMarcas"
-              (selecionadosChange)="marcasSelecionadas = $event"></app-select-busca-multi>
-          </div>
-
-          <div [class]="periodoPreset === 'personalizado' ? 'xl:col-span-2 min-w-0' : 'xl:col-span-3 min-w-0'">
-            <label class="text-xs font-semibold text-slate-500">Fornecedor</label>
-            <app-select-busca
-              [valorSelecionado]="fornecedorSelecionado"
-              placeholder="Todos"
-              [buscar]="buscarFornecedores"
-              (selecionado)="fornecedorSelecionado = $event"></app-select-busca>
-          </div>
-
-          <div class="xl:col-span-2 min-w-0">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Período</label>
             <select [ngModel]="periodoPreset" (ngModelChange)="aoMudarPreset($event)"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -67,9 +48,24 @@
               <option value="personalizado">Personalizado...</option>
             </select>
           </div>
-
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-slate-500">Marca</label>
+            <app-select-busca-multi class="mt-1"
+              [valoresSelecionados]="marcasSelecionadas"
+              placeholder="Todas"
+              [buscar]="buscarMarcas"
+              (selecionadosChange)="marcasSelecionadas = $event"></app-select-busca-multi>
+          </div>
+          <div class="col-span-2 sm:col-span-2">
+            <label class="text-xs font-semibold text-slate-500">Fornecedor</label>
+            <app-select-busca class="mt-1"
+              [valorSelecionado]="fornecedorSelecionado"
+              placeholder="Todos"
+              [buscar]="buscarFornecedores"
+              (selecionado)="fornecedorSelecionado = $event"></app-select-busca>
+          </div>
           @if (periodoPreset === 'personalizado') {
-            <div class="xl:col-span-3 min-w-0">
+            <div class="col-span-2 sm:col-span-6 lg:col-span-12">
               <label for="periodo-personalizado" class="text-xs font-semibold text-slate-500">Intervalo de datas</label>
               <p-datepicker inputId="periodo-personalizado" class="mt-1 block w-full" selectionMode="range" dateFormat="dd/mm/yy"
                             rangeSeparator=" – " [ngModel]="intervaloDatas" (ngModelChange)="aoMudarIntervalo($event)"

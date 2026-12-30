@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmService } from '../../../../core/feedback/confirm.service';
 import { ToastService } from '../../../../core/feedback/toast.service';
@@ -16,7 +15,7 @@ import { ListagemPaginadaComponent } from '../../../../shared/components/listage
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { CategoriaArvoreNo } from '../../../../shared/models/categoria-arvore.model';
 import { CategoriaService } from '../../../../shared/services/categoria.service';
-import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../../shared/components/select-multi/select-multi.component';
 import { PT_SELECT_FILTRO } from '../../../../shared/utils/pt-select-filtro';
 import { PERFIL_SELECT_PT } from '../../../../shared/utils/pt-select';
 import { ConexaoMetaService } from '../../../administracao/configuracoes/services/conexao-meta.service';
@@ -30,7 +29,7 @@ interface OpcaoCategoria { id: number; rotulo: string; }
 
 @Component({
   selector: 'app-rotinas-marketing', standalone: true,
-  imports: [FormsModule, RouterLink, DatePipe, SelectModule, MultiSelectModule, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent, DrawerComponent, BtnIconeComponent],
+  imports: [FormsModule, RouterLink, DatePipe, SelectModule, SelectMultiComponent, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent, DrawerComponent, BtnIconeComponent],
   templateUrl: './rotinas.component.html', host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class RotinasMarketingComponent {
@@ -45,7 +44,6 @@ export class RotinasMarketingComponent {
 
   readonly selectPt = PERFIL_SELECT_PT;
   readonly selectFiltroPt = PT_SELECT_FILTRO;
-  readonly multiselectPt = PT_MULTISELECT;
   readonly dias = DIAS_DA_ROTINA;
   readonly resumoDias = resumoDias;
   readonly formatarHorario = formatarHorario;

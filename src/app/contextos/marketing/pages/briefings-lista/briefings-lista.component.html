@@ -26,18 +26,18 @@
       (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
+        <div class="grade-filtros">
+          <div class="col-span-2 sm:col-span-6">
             <label class="text-xs font-semibold text-slate-500">Assunto ou objetivo</label>
             <input type="text" [(ngModel)]="filtroTexto" placeholder="Buscar"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Rede</label>
             <input type="text" [(ngModel)]="filtroRede" placeholder="Todas"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Situação</label><app-ajuda-campo titulo="Situação" descricao="Confirmado libera solicitar um rascunho; não gera nem publica sozinho. Arquivado impede edição." exemplo="Revise os campos e então confirme o briefing." />
             <select [(ngModel)]="filtroStatus"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -131,7 +131,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="text-xs font-semibold text-slate-500">Redes *</label><app-ajuda-campo titulo="Redes" descricao="Uma ou mais plataformas com perfil ativo da empresa. Com mais de uma, só aparecem os formatos comuns a todas." exemplo="Facebook e Instagram." />
-          <p-multiSelect [unstyled]="true" [pt]="multiselectPt" [ngModel]="redesEscolhidas" (ngModelChange)="aoMudarRedes($event)" [options]="redesOpcoes()" optionLabel="rotulo" optionValue="valor" placeholder="Escolha as redes" [showToggleAll]="false" [maxSelectedLabels]="3" selectedItemsLabel="{0} redes" appendTo="body" class="block mt-1" />
+          <app-select-multi [ngModel]="redesEscolhidas" (ngModelChange)="aoMudarRedes($event)" [opcoes]="redesOpcoes()" placeholder="Escolha as redes" class="block mt-1" />
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-500">Formato *</label><app-ajuda-campo titulo="Formato" descricao="Estrutura da peça; gerar um roteiro não cria um vídeo." exemplo="Post para uma legenda; roteiro para sequência de cenas." />

@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .grade-filtros {
+    @apply grid grid-cols-2 items-start gap-4 sm:grid-cols-6 lg:grid-cols-12;
+  }
+
+  .grade-filtros > * {
+    @apply min-w-0;
+  }
+}
+
 :root {
   --primary:        #1754cf;
   --bg-light:       #f6f6f8;

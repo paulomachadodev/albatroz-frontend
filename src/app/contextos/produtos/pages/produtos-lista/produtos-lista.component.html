@@ -94,14 +94,14 @@
       (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-12 gap-4">
+        <div class="grade-filtros">
           <div class="col-span-2 sm:col-span-4">
             <label class="text-xs font-semibold text-slate-500">Buscar</label>
             <input type="text" [(ngModel)]="filtro.texto" placeholder="Nome, código ou GTIN..."
                    (keyup.enter)="aplicarFiltros()"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Tipo</label>
             <select [(ngModel)]="filtro.tipo"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -111,7 +111,7 @@
               <option value="variacao">Variação</option>
             </select>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Situação</label>
             <select [(ngModel)]="filtro.situacao"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -120,11 +120,11 @@
               <option value="I">Inativo</option>
             </select>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500" for="filtro-curva">Curva</label>
-            <p-multiSelect [unstyled]="true" [pt]="multiselectPt" inputId="filtro-curva" [(ngModel)]="filtro.curvaAbc" [options]="opcoesCurvaAbc" optionLabel="rotulo" optionValue="valor" placeholder="Todas" [showHeader]="false" [filter]="false" [showToggleAll]="false" [maxSelectedLabels]="3" selectedItemsLabel="{0} curvas" appendTo="body" class="block mt-1" />
+            <app-select-multi inputId="filtro-curva" [(ngModel)]="filtro.curvaAbc" [opcoes]="opcoesCurvaAbc" placeholder="Todas" class="block mt-1" />
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Imagem</label>
             <select [(ngModel)]="filtro.temImagem"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -133,7 +133,7 @@
               <option [ngValue]="false">Só sem imagem</option>
             </select>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Estoque</label>
             <select [(ngModel)]="filtro.comEstoque"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -142,7 +142,7 @@
               <option [ngValue]="false">Sem estoque</option>
             </select>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Qtd. por caixa</label>
             <select [(ngModel)]="filtro.temQuantidadePorCaixa"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -151,7 +151,7 @@
               <option [ngValue]="true">Com cadastro</option>
             </select>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Publicação</label>
             <select [(ngModel)]="filtro.publicacaoSituacao"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -161,7 +161,7 @@
               <option [ngValue]="situacaoPublicacao.DesligadoManualmente">Desligado por mim</option>
             </select>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Marca</label>
             <app-select-busca class="mt-1"
               [valorSelecionado]="marcaFiltro()"
@@ -169,7 +169,7 @@
               [buscar]="buscarMarcas"
               (selecionado)="marcaFiltro.set($event)"></app-select-busca>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Fornecedor</label>
             <app-select-busca class="mt-1"
               [valorSelecionado]="fornecedorFiltro()"
@@ -177,7 +177,7 @@
               [buscar]="buscarFornecedores"
               (selecionado)="fornecedorFiltro.set($event)"></app-select-busca>
           </div>
-          <div class="min-w-0 sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Categoria</label>
             <app-select-categoria-multi class="mt-1"
               [valoresSelecionados]="categoriasSelecionadas"

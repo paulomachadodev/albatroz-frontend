@@ -25,6 +25,8 @@ Decidida pelo usuário em 2026-11-18, depois de dois erros seguidos na tela Estr
 | Carregando | `app-spinner`, `app-overlay-progresso` |
 | Ligar/desligar | `app-toggle` (ou `p-toggleSwitch` com `PT_TOGGLE`/`PT_TOGGLE_SELECIONAR`) |
 | Escolha única com busca no servidor | `app-select-busca` |
+| Escolha múltipla com lista carregada (qualquer filtro ou formulário) | `app-select-multi` |
+| Chip de item escolhido (interno dos seletores múltiplos) | `app-chip-selecionado` |
 | Escolha múltipla com busca no servidor | `app-select-busca-multi` |
 | Escolha múltipla de categorias | `app-select-categoria-multi` |
 | **Valor em dinheiro (digitar)** | `app-campo-moeda` com `moeda="BRL"` (`R$ 12,00`) ou `moeda="USD"` (`$5.00`); `[casas]` para mais decimais (custo de IA usa 4) |
@@ -46,13 +48,16 @@ Decidida pelo usuário em 2026-11-18, depois de dois erros seguidos na tela Estr
 ### Estilos `[pt]` do PrimeNG (use com `[unstyled]="true"`)
 | Componente PrimeNG | Constante | Onde está |
 |--------------------|-----------|-----------|
-| `p-multiSelect` (lista fixa) | `PT_MULTISELECT` | `shared/utils/pt-multiselect.ts`. Usar com `[showToggleAll]="false"`, `[maxSelectedLabels]`, `selectedItemsLabel`, `placeholder`, `appendTo="body"` |
 | `p-select` (lista fixa) | `PERFIL_SELECT_PT` | `shared/utils/pt-select.ts` |
 | `p-toggleSwitch` | `PT_TOGGLE` (e `PT_TOGGLE_SELECIONAR`, menor, para seleção em tabela) | `shared/utils/pt-toggle.ts` e `contextos/balanco/utils/pt-toggle-selecionar.util.ts` |
 | `p-select` de categoria | `PT_SELECT_CATEGORIA` | `contextos/balanco/utils/categoria-select.util.ts` |
 | `p-select` com busca (lista longa) | `PT_SELECT_FILTRO` | `shared/utils/pt-select-filtro.ts`. Usar com `[filter]="true"` |
 
 Pendência de organização: mover `PT_TOGGLE_SELECIONAR` e `PT_SELECT_CATEGORIA` para `shared/utils/` na próxima vez que alguém mexer neles.
+
+## Multisseleção mostra chips (REGRA DURA, decidida em 2026-12-30)
+
+Todo campo de múltipla escolha mostra um chip por item, com remoção pelo chip. Usar `app-select-multi` (lista carregada: `[opcoes]`, `campoRotulo`, `campoValor`, `agrupado`, `comBusca`, com `ngModel` ou `formControlName`), `app-select-categoria-multi` (categorias, sobre o anterior) ou `app-select-busca-multi` (busca no servidor). Os três usam `app-chip-selecionado`. Proibido `p-multiSelect` direto na tela e grupo de checkboxes como filtro; `npm run verificar:filtros` reprova o primeiro.
 
 ## Anti-padrões que já aconteceram
 - `p-multiSelect` com o `[pt]` do `p-select`: campo truncado e "empty" na tela.

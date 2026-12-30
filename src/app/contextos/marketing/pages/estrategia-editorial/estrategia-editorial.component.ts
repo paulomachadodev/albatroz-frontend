@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../../shared/components/select-multi/select-multi.component';
 import { AjudaCampoComponent } from '../../../../shared/components/ajuda-campo/ajuda-campo.component';
 import { MarketingGuiaComponent } from '../../components/marketing-guia.component';
 import { PerfisSociaisService } from '../../../administracao/configuracoes/services/perfis-sociais.service';
@@ -34,12 +33,11 @@ function criarLinha(fb: FormBuilder, linha?: Partial<LinhaEditorial>) {
 @Component({
   selector: 'app-estrategia-editorial',
   standalone: true,
-  imports: [MultiSelectModule, AjudaCampoComponent, MarketingGuiaComponent, RouterLink, DatePipe, ReactiveFormsModule, BreadcrumbComponent, PageHeaderComponent],
+  imports: [SelectMultiComponent, AjudaCampoComponent, MarketingGuiaComponent, RouterLink, DatePipe, ReactiveFormsModule, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './estrategia-editorial.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
 export class EstrategiaEditorialComponent extends ConfiguracaoFormularioBase {
-  readonly multiselectPt = PT_MULTISELECT;
   private readonly service = inject(MarketingService);
   private readonly perfisService = inject(PerfisSociaisService);
   readonly redesCadastradas = signal<string[]>([]);

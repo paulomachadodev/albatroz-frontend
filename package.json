@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "verificar:acoes": "node scripts/verificar-acoes-de-linha.mjs",
+    "verificar:filtros": "node scripts/verificar-filtros.mjs",
     "ajuda:prints": "node scripts/gerar-prints-ajuda.mjs"
   },
   "private": true,

@@ -9,11 +9,12 @@ import { ListagemPaginadaComponent } from '../../../../shared/components/listage
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { BtnIconeComponent } from '../../../../shared/components/btn-icone/btn-icone.component';
+import { SelectMultiComponent } from '../../../../shared/components/select-multi/select-multi.component';
 
 @Component({
   selector: 'app-produtos-revisar-imagens',
   standalone: true,
-  imports: [BtnIconeComponent, RouterLink, FormsModule, ListagemPaginadaComponent, PageHeaderComponent, BreadcrumbComponent],
+  imports: [BtnIconeComponent, RouterLink, FormsModule, SelectMultiComponent, ListagemPaginadaComponent, PageHeaderComponent, BreadcrumbComponent],
   templateUrl: './produtos-revisar-imagens.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -31,9 +32,12 @@ export class ProdutosRevisarImagensComponent implements OnInit {
   processandoId = signal<number | null>(null);
 
   texto = '';
-  incluirPendente = true;
-  incluirAprovada = false;
-  incluirRejeitada = false;
+  statusFiltro: number[] = [this.STATUS.PENDENTE];
+  readonly opcoesStatus = [
+    { valor: this.STATUS.PENDENTE, rotulo: 'Pendente' },
+    { valor: this.STATUS.APROVADA, rotulo: 'Aprovada' },
+    { valor: this.STATUS.REJEITADA, rotulo: 'Rejeitada' }
+  ];
 
   constructor(
     private produtosService: ProdutosService,
@@ -44,20 +48,11 @@ export class ProdutosRevisarImagensComponent implements OnInit {
     this.carregar();
   }
 
-  private statusSelecionado(): number[] {
-    const status: number[] = [];
-    if (this.incluirPendente) status.push(this.STATUS.PENDENTE);
-    if (this.incluirAprovada) status.push(this.STATUS.APROVADA);
-    if (this.incluirRejeitada) status.push(this.STATUS.REJEITADA);
-    return status;
-  }
-
   carregar(pagina = 1) {
     this.carregando.set(true);
-    const status = this.statusSelecionado();
     this.produtosService.listarImagensCandidatas(
       { pagina, tamanho: this.tamanhoPagina() },
-      { texto: this.texto.trim() || undefined, status: status.length > 0 ? status : undefined }
+      { texto: this.texto.trim() || undefined, status: this.statusFiltro.length > 0 ? this.statusFiltro : undefined }
     ).subscribe({
       next: res => {
         this.itens.set(res.dados?.dados ?? []);
@@ -74,6 +69,12 @@ export class ProdutosRevisarImagensComponent implements OnInit {
   }
 
   aplicarFiltros() {
+    this.carregar(1);
+  }
+
+  limparFiltros() {
+    this.texto = '';
+    this.statusFiltro = [this.STATUS.PENDENTE];
     this.carregar(1);
   }
 

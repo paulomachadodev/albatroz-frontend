@@ -36,19 +36,19 @@
         <p role="status" class="text-sm text-slate-500">Marketing indisponível para esta empresa.</p>
       } @else {
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
             <p class="text-xs font-semibold text-slate-500">Seguidores</p>
             <p class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{{ d.conta?.seguidores != null ? (d.conta?.seguidores | number:'1.0-0':'pt-BR') : 'Indisponível' }}</p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
             <p class="text-xs font-semibold text-slate-500">Novos seguidores</p>
             <p class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{{ d.seguidoresGanhosNoPeriodo !== null ? (d.seguidoresGanhosNoPeriodo | number:'1.0-0':'pt-BR') : 'Indisponível' }}</p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
             <p class="text-xs font-semibold text-slate-500">Alcance no período</p>
             <p class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{{ d.alcanceNoPeriodo !== null ? (d.alcanceNoPeriodo | number:'1.0-0':'pt-BR') : 'Indisponível' }}</p>
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
             <p class="text-xs font-semibold text-slate-500">Posts por semana</p>
             <p class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{{ d.postsPorSemana | number:'1.0-1':'pt-BR' }}</p>
           </div>

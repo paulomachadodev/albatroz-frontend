@@ -103,18 +103,18 @@
       (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-12 gap-4">
-          <div class="xl:col-span-2">
+        <div class="grade-filtros">
+          <div class="sm:col-span-2">
             <label for="atendimento-de" class="text-xs font-semibold text-slate-500">De</label>
             <input id="atendimento-de" type="date" [(ngModel)]="filtro.de" (keyup.enter)="aplicarFiltros()"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div class="xl:col-span-2">
+          <div class="sm:col-span-2">
             <label for="atendimento-ate" class="text-xs font-semibold text-slate-500">Até</label>
             <input id="atendimento-ate" type="date" [(ngModel)]="filtro.ate" (keyup.enter)="aplicarFiltros()"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div class="col-span-2 sm:col-span-1 xl:col-span-3">
+          <div class="sm:col-span-2">
             <label for="atendimento-tipo" class="text-xs font-semibold text-slate-500">Tipo de atendimento</label>
             <select id="atendimento-tipo" [(ngModel)]="filtro.tipo"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -124,7 +124,7 @@
               <option value="lista_pendente">Lista a separar</option>
             </select>
           </div>
-          <div class="xl:col-span-2">
+          <div class="sm:col-span-3">
             <label for="atendimento-status" class="text-xs font-semibold text-slate-500">Status</label>
             <select id="atendimento-status" [(ngModel)]="filtro.status"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -135,7 +135,7 @@
               <option value="Encerrado">{{ rotulosStatus['Encerrado'] }}</option>
             </select>
           </div>
-          <div class="xl:col-span-3">
+          <div class="col-span-2 sm:col-span-3">
             <label for="atendimento-contagem" class="text-xs font-semibold text-slate-500">Exibir</label>
             <select id="atendimento-contagem" [(ngModel)]="filtro.contagem"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">

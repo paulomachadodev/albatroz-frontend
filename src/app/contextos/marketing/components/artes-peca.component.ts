@@ -2,8 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, input, output, signal,
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { PT_MULTISELECT } from '../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../shared/components/select-multi/select-multi.component';
 import { Observable, Subscription, firstValueFrom } from 'rxjs';
 import { Resultado } from '../../../core/models';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -22,7 +21,7 @@ import { AgendarPublicacaoComponent } from './agendar-publicacao.component';
 @Component({
   selector: 'app-artes-peca',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, SelectModule, MultiSelectModule, ModalComponent, SelectBuscaComponent, AgendarPublicacaoComponent],
+  imports: [ReactiveFormsModule, FormsModule, SelectModule, SelectMultiComponent, ModalComponent, SelectBuscaComponent, AgendarPublicacaoComponent],
   templateUrl: './artes-peca.component.html',
   host: { '(input)': '$event.stopPropagation()', '(change)': '$event.stopPropagation()' }
 })
@@ -67,7 +66,6 @@ export class ArtesPecaComponent {
   readonly instagramEscolhido = computed(() => this.destinos().some(d => d.tipo === 2 && this.destinoIds().includes(d.id)));
   readonly podeOferecerMarcacao = computed(() => this.podeMarcarProdutos() && this.instagramEscolhido() && this.aprovadas().some(a => a.produtoId !== null));
   readonly destinoIds = signal<number[]>([]);
-  readonly multiselectPt = PT_MULTISELECT;
   readonly statusPublicacao = STATUS_PUBLICACAO;
   readonly rascunhos = computed(() => this.itens().filter(a => a.status === 1 && a.arquivoDisponivel).length);
   readonly aprovadas = computed(() => this.itens().filter(a => a.status === 2 && a.arquivoDisponivel).slice(0, 10));

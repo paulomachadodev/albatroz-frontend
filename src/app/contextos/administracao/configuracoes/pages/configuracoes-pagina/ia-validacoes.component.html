@@ -59,13 +59,13 @@
       (tamanhoPaginaMudou)="mudarTamanho($event)">
 
       <form filtros [formGroup]="form" (ngSubmit)="aplicar()" class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          <div>
+        <div class="grade-filtros">
+          <div class="sm:col-span-3 lg:col-span-6">
             <label for="validacoes-inicio" class="text-xs font-semibold text-slate-500">Início (local, inclusivo)</label>
             <input id="validacoes-inicio" type="date" formControlName="inicio"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
           </div>
-          <div>
+          <div class="sm:col-span-3 lg:col-span-6">
             <label for="validacoes-fim" class="text-xs font-semibold text-slate-500">Fim (local, exclusivo)</label>
             <input id="validacoes-fim" type="date" formControlName="fim"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />

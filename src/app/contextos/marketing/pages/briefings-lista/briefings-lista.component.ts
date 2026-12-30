@@ -3,8 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../../shared/components/select-multi/select-multi.component';
 import { AjudaCampoComponent } from '../../../../shared/components/ajuda-campo/ajuda-campo.component';
 import { MarketingGuiaComponent } from '../../components/marketing-guia.component';
 import { PerfisSociaisService } from '../../../administracao/configuracoes/services/perfis-sociais.service';
@@ -31,7 +30,7 @@ type ModoDrawer = 'criar' | 'editar';
 @Component({
   selector: 'app-briefings-lista',
   standalone: true,
-  imports: [SelectModule, MultiSelectModule, SelectBuscaMultiComponent, AjudaCampoComponent, MarketingGuiaComponent, RouterLink, BtnIconeComponent, FormsModule, DatePipe, ListagemPaginadaComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
+  imports: [SelectModule, SelectMultiComponent, SelectBuscaMultiComponent, AjudaCampoComponent, MarketingGuiaComponent, RouterLink, BtnIconeComponent, FormsModule, DatePipe, ListagemPaginadaComponent, DrawerComponent, PageHeaderComponent, ThOrdenavelComponent, BreadcrumbComponent],
   templateUrl: './briefings-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -44,7 +43,6 @@ export class BriefingsListaComponent implements OnInit {
   readonly formatosDisponiveis = FORMATOS_EDITORIAIS;
   redeOriginal = ''; formatoOriginal = ''; linhaOriginal = '';
   podeGerenciarPerfis() { return this.auth.temPermissao('integracoes_sociais:ler'); }
-  readonly multiselectPt = PT_MULTISELECT;
   redesEscolhidas: string[] = [];
   redesOpcoes() {
     const valores = this.perfisHabilitados() ? this.redesCadastradas() : this.redesSugeridas();

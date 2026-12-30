@@ -3,13 +3,14 @@ import { Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { OpcaoSelectBusca } from '../select-busca/select-busca.component';
+import { ChipSelecionadoComponent } from '../chip-selecionado/chip-selecionado.component';
 
 export type { OpcaoSelectBusca };
 
 @Component({
   selector: 'app-select-busca-multi',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ChipSelecionadoComponent],
   templateUrl: './select-busca-multi.component.html',
   host: { class: 'block relative' }
 })
@@ -63,8 +64,7 @@ export class SelectBuscaMultiComponent {
     this.resultados.set([]);
   }
 
-  remover(opcao: OpcaoSelectBusca, evento: Event) {
-    evento.stopPropagation();
+  remover(opcao: OpcaoSelectBusca) {
     this.selecionadosChange.emit(this.valoresSelecionados().filter(v => v.id !== opcao.id));
   }
 }

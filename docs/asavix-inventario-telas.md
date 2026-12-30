@@ -104,6 +104,10 @@ Levantamento estático em 2026-12-04 a partir das rotas Angular e seus component
 | `/vendas/relatorio-produtos` | `src/app/contextos/vendas/pages/relatorio-vendas-produtos/relatorio-vendas-produtos.component.ts` | Pendente |
 | `/whatsapp/atendimentos` | `src/app/contextos/whatsapp/atendimentos/pages/atendimentos-dashboard/atendimentos-dashboard.component.ts` | Tela inteira pendente. Só o [botão Ajuda no cabeçalho](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf?node-id=48-96) foi desenhado; opção e selo "Só arquivo" anotados no mesmo quadro. Ajuste de layout de 2026-12-07 (filtro no padrão de Produtos, gráficos do dashboard, Início/Fim em uma coluna, selos curtos, lista no celular, listagem sem rolagem lateral) implementado sem desenho no Figma: reconciliar |
 
+## Padrão de filtros e chips (2026-12-30)
+
+Todos os cartões de filtro passaram para a grade de 12 colunas e todo campo de multisseleção passou a mostrar chips (`app-select-multi`), conforme `.claude/standards/angular/diagramacao-de-cartoes.md`. Implementado sem desenho no Figma: reconciliar as telas com filtro.
+
 ## Protótipo piloto: produtos
 
 Página `/produtos` prototipada em desktop (1440 × 1000), tablet (820 × 1000) e celular (390 × 844). Inclui marca vetorial Asavix, espaço da empresa, foto ilustrativa no perfil, fotos de catálogo, busca e filtros, seleção, ações em massa, remoção de fotos por linha e leitor de código de barras no mobile. Produtos, workspace e avatar são demonstrativos; substituir o avatar pela foto real do cliente antes de usar como referência final. Próximos passos: desenhar estados vazio/carregando/erro, detalhe do produto e revisar interações antes de implementar.

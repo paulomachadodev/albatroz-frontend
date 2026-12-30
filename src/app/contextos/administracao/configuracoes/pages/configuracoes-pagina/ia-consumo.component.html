@@ -114,33 +114,18 @@
       (tamanhoPaginaMudou)="mudarTamanho($event)">
 
       <form filtros [formGroup]="form" (ngSubmit)="aplicar()" class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          <div>
+        <div class="grade-filtros">
+          <div class="sm:col-span-2 lg:col-span-3">
             <label for="consumo-inicio" class="text-xs font-semibold text-slate-500">Início (local)</label>
             <input id="consumo-inicio" type="date" formControlName="inicio"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
           </div>
-          <div>
+          <div class="sm:col-span-2 lg:col-span-3">
             <label for="consumo-fim" class="text-xs font-semibold text-slate-500">Fim exclusivo (local)</label>
             <input id="consumo-fim" type="date" formControlName="fim"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
           </div>
-          <div>
-            <label for="consumo-modulo" class="text-xs font-semibold text-slate-500">Módulo</label>
-            <input id="consumo-modulo" type="text" formControlName="modulo" maxlength="80"
-                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
-          </div>
-          <div>
-            <label for="consumo-provedor" class="text-xs font-semibold text-slate-500">Provedor</label>
-            <input id="consumo-provedor" type="text" formControlName="provedor" maxlength="40"
-                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
-          </div>
-          <div class="col-span-2 sm:col-span-1 lg:col-span-2">
-            <label for="consumo-modelo" class="text-xs font-semibold text-slate-500">Modelo</label>
-            <input id="consumo-modelo" type="text" formControlName="modelo" maxlength="120"
-                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
-          </div>
-          <div>
+          <div class="sm:col-span-2 lg:col-span-3">
             <label for="consumo-finalidade" class="text-xs font-semibold text-slate-500">Finalidade</label>
             <select id="consumo-finalidade" formControlName="finalidade"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -149,7 +134,7 @@
               }
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-2 lg:col-span-3">
             <label for="consumo-status" class="text-xs font-semibold text-slate-500">Resultado</label>
             <select id="consumo-status" formControlName="status"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -157,6 +142,21 @@
                 <option [ngValue]="opcao.valor">{{ opcao.rotulo }}</option>
               }
             </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label for="consumo-modulo" class="text-xs font-semibold text-slate-500">Módulo</label>
+            <input id="consumo-modulo" type="text" formControlName="modulo" maxlength="80"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label for="consumo-provedor" class="text-xs font-semibold text-slate-500">Provedor</label>
+            <input id="consumo-provedor" type="text" formControlName="provedor" maxlength="40"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+          </div>
+          <div class="col-span-2 sm:col-span-6 lg:col-span-4">
+            <label for="consumo-modelo" class="text-xs font-semibold text-slate-500">Modelo</label>
+            <input id="consumo-modelo" type="text" formControlName="modelo" maxlength="120"
+                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
           </div>
         </div>
       </form>

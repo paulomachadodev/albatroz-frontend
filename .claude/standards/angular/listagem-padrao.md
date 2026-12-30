@@ -284,14 +284,18 @@ abrirEditar(escola: Escola) {
 }
 ```
 
+## Diagramação do cartão de filtro
+
+Grade, larguras, ordem e botões: `diagramacao-de-cartoes.md` (REGRA DURA).
+
 ## Filtros populados — dropdown com busca (atualizado 2026-09-09 — PrimeNG first)
 
 Todo filtro cujo valor vem de uma lista de opções do backend (escola, série, status vindo de tabela, marca, fornecedor, etc.) deve ser um **select com busca embutida** (searchable combobox/autocomplete) — nunca um `<input>` de texto livre torcendo pra bater com ILIKE no backend, e nunca um `<select>` HTML simples quando a lista de opções pode crescer (dezenas+).
 
 - Fonte das opções: endpoint dedicado do domínio, **não** o cadastro inteiro — o filtro só deve oferecer valores que realmente existem no recorte listado, não todo o cadastro mestre. Excecão: quando o endpoint dedicado já é o cadastro paginado com filtro de texto (ex: `/v1/marcas`, `/v1/contatos?tipo=Fornecedor`), reusar esse em vez de criar um `/busca` capado (ver caso Compras abaixo).
 - Componente: `p-select` (single) ou `p-multiSelect` (multi) do PrimeNG, unstyled + Tailwind via PassThrough (ADR-0006) — nunca criar novo uso de `app-select-busca` (legado, em migração, ver spec `migracao-primeng.md`).
-- Volume grande de opções (centenas/milhares — ex: 469 marcas, 3908 fornecedores em Compras): `[lazy]="true" [virtualScroll]="true"` no `p-select`/`p-multiSelect`, backend servindo via endpoint paginado com filtro de texto (`onFilter`/`onLazyLoad` chamando a API com offset/página). Nunca tentar carregar a lista inteira de uma vez nesse volume, nem travar num `LIMIT` fixo baixo (ex: 20) que corta opção sem aviso — isso é exatamente a queixa que motivou essa regra (marca sumindo da lista ao abrir o filtro em branco).
-- Multi-seleção (`p-multiSelect`) quando o negócio pedir filtrar por mais de um valor ao mesmo tempo (ex: várias marcas de uma vez) — decisão por campo, não padrão automático; a maioria dos filtros continua single-select.
+- Volume grande de opções (centenas/milhares — ex: 469 marcas, 3908 fornecedores em Compras): `[lazy]="true" [virtualScroll]="true"` no `p-select`, backend servindo via endpoint paginado com filtro de texto (`onFilter`/`onLazyLoad` chamando a API com offset/página). Nunca tentar carregar a lista inteira de uma vez nesse volume, nem travar num `LIMIT` fixo baixo (ex: 20) que corta opção sem aviso — isso é exatamente a queixa que motivou essa regra (marca sumindo da lista ao abrir o filtro em branco).
+- Multi-seleção (`app-select-multi`, com chips) quando o negócio pedir filtrar por mais de um valor ao mesmo tempo (ex: várias marcas de uma vez) — decisão por campo, não padrão automático; a maioria dos filtros continua single-select.
 - Filtro de texto livre continua OK só quando o campo é realmente texto livre no domínio (não vem de uma lista fechada de opções).
 
 ## Preservar estado da listagem ao voltar da tela de detalhe (padrão 2026-08-31)

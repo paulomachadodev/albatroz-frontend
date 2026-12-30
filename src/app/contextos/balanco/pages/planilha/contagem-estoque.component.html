@@ -81,8 +81,8 @@
       (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-4">
-          <div>
+        <div class="grade-filtros">
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Situação</label>
             <select [(ngModel)]="filtro.situacao"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -91,23 +91,7 @@
               <option value="I">Inativo</option>
             </select>
           </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-500">Estoque</label>
-            <select [(ngModel)]="filtro.comEstoque"
-                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
-              <option [ngValue]="undefined">Todos</option>
-              <option [ngValue]="true">Com estoque</option>
-              <option [ngValue]="false">Sem estoque</option>
-            </select>
-          </div>
-          <div class="col-span-2 lg:col-span-2">
-            <label class="text-xs font-semibold text-slate-500">Categoria</label>
-            <app-select-categoria-multi
-              [valoresSelecionados]="categoriasSelecionadas"
-              placeholder="Todas"
-              (selecionadosChange)="categoriasSelecionadas = $event"></app-select-categoria-multi>
-          </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Curva</label>
             <select [(ngModel)]="filtro.curvaAbc"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -117,13 +101,29 @@
               <option value="C">C</option>
             </select>
           </div>
-          <div class="col-span-2 lg:col-span-2">
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-slate-500">Estoque</label>
+            <select [(ngModel)]="filtro.comEstoque"
+                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
+              <option [ngValue]="undefined">Todos</option>
+              <option [ngValue]="true">Com estoque</option>
+              <option [ngValue]="false">Sem estoque</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Marca</label>
-            <app-select-busca
+            <app-select-busca class="mt-1"
               [valorSelecionado]="marcaFiltro()"
               placeholder="Buscar marca..."
               [buscar]="buscarMarcas"
               (selecionado)="marcaFiltro.set($event)"></app-select-busca>
+          </div>
+          <div class="col-span-2 sm:col-span-3">
+            <label class="text-xs font-semibold text-slate-500">Categoria</label>
+            <app-select-categoria-multi class="mt-1"
+              [valoresSelecionados]="categoriasSelecionadas"
+              placeholder="Todas"
+              (selecionadosChange)="categoriasSelecionadas = $event"></app-select-categoria-multi>
           </div>
         </div>
       </div>

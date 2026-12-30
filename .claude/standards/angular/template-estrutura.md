@@ -79,6 +79,8 @@ Nunca `border-blue-600` ou `text-blue-600` nos botões de aba — sempre `[class
 
 ## Cards e seções
 
+Regras de espaçamento, grade e filtro: `diagramacao-de-cartoes.md` (REGRA DURA).
+
 ```html
 <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
   <!-- conteúdo -->

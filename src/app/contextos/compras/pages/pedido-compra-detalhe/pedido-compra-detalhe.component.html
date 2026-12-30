@@ -62,12 +62,14 @@
         (paginaMudou)="aoMudarPaginaItens($event)"
         (tamanhoPaginaMudou)="aoMudarTamanhoPaginaItens($event)">
 
-        <div filtros class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2">
-            <label class="text-xs font-semibold text-slate-500">Buscar item</label>
-            <input type="text" [ngModel]="filtroItens()" (ngModelChange)="aoFiltrarItens($event)"
-                   placeholder="Filtrar por código ou nome do produto..."
-                   class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+        <div filtros class="space-y-4">
+          <div class="grade-filtros">
+            <div class="col-span-2 sm:col-span-6 lg:col-span-12">
+              <label class="text-xs font-semibold text-slate-500">Buscar item</label>
+              <input type="text" [ngModel]="filtroItens()" (ngModelChange)="aoFiltrarItens($event)"
+                     placeholder="Filtrar por código ou nome do produto..."
+                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none" />
+            </div>
           </div>
         </div>
 

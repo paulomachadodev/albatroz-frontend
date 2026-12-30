@@ -2,7 +2,6 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import * as XLSX from 'xlsx';
 import { exportarPlanilha } from '../../../../shared/utils/exportar-planilha';
@@ -29,7 +28,7 @@ import { ContatosService } from '../../../cadastros/contatos/services/contatos.s
 import { ThumbImagemProdutoComponent } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
 import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../services/envio-imagens-produto.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
+import { SelectMultiComponent } from '../../../../shared/components/select-multi/select-multi.component';
 
 const PT_TOGGLE_SELECIONAR_TODOS = {
   root: 'inline-flex items-center cursor-pointer align-middle',
@@ -58,7 +57,7 @@ interface LinhaPlanilhaFornecedores {
 @Component({
   selector: 'app-produtos-lista',
   standalone: true,
-  imports: [RouterLink, FormsModule, MultiSelectModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, SelectCategoriaMultiComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
+  imports: [RouterLink, FormsModule, SelectMultiComponent, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, SelectCategoriaMultiComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
   templateUrl: './produtos-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -95,7 +94,6 @@ export class ProdutosListaComponent implements OnInit {
   selecionandoTodos = signal(false);
   readonly ptToggleTodos = PT_TOGGLE_SELECIONAR_TODOS;
   readonly opcoesCurvaAbc = OPCOES_CURVA_ABC;
-  readonly multiselectPt = PT_MULTISELECT;
 
   modalMassaAberto = signal(false);
   processandoMassa = signal(false);

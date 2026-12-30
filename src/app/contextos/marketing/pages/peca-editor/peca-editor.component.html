@@ -36,7 +36,7 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6">
-        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-labelledby="peca-texto">
+        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4" aria-labelledby="peca-texto">
           <h2 id="peca-texto" class="font-bold">Texto</h2>
           <div>
             <label for="peca-legenda" class="text-xs font-semibold text-slate-500">Legenda *</label>
@@ -57,7 +57,7 @@
           </div>
         </section>
 
-        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-labelledby="peca-roteiro">
+        <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4" aria-labelledby="peca-roteiro">
           <div class="flex items-center justify-between gap-3">
             <h2 id="peca-roteiro" class="font-bold">Roteiro (um item por slide ou cena)</h2>
             @if (editavel()) { <button type="button" (click)="adicionarEtapa()" [disabled]="roteiro.length >= 20" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Adicionar item</button> }
@@ -82,7 +82,7 @@
 
       <app-artes-peca [pecaId]="peca.id" [versaoConteudo]="peca.versaoAtual" [tituloSugerido]="tituloSugerido()" [arquivada]="peca.status === 3" />
 
-      <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4" aria-labelledby="peca-data">
+      <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4" aria-labelledby="peca-data">
         <h2 id="peca-data" class="font-bold">Data prevista para postar</h2>
         <p class="text-xs text-slate-500">Serve para organizar o calendário. Ainda não publica sozinha. Alterar a data não cria uma nova versão do texto.</p>
         <div class="flex flex-wrap items-end gap-3">
@@ -94,7 +94,7 @@
         </div>
       </section>
 
-      <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3" aria-labelledby="peca-historico">
+      <section class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3" aria-labelledby="peca-historico">
         <h2 id="peca-historico" class="font-bold">Histórico de versões</h2>
         <ul class="space-y-2 text-sm">
           @for (versao of peca.versoes; track versao.numero) {

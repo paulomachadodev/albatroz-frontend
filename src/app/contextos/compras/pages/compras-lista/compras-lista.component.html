@@ -49,14 +49,14 @@
       }
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-          <div class="sm:col-span-2">
+        <div class="grade-filtros">
+          <div class="col-span-2 sm:col-span-4">
             <label class="text-xs font-semibold text-slate-500">Buscar</label>
             <input type="text" [(ngModel)]="filtro.texto" placeholder="Nome, código ou GTIN..."
                    (keyup.enter)="aplicarFiltros()"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Curva ABC</label>
             <select [(ngModel)]="filtro.curvaAbc"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -67,7 +67,7 @@
               <option value="Sem Venda">Sem venda</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Sugestão</label>
             <select [ngModel]="filtro.comSugestao" (ngModelChange)="aoMudarComSugestao($event)"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -76,7 +76,7 @@
               <option value="sem_sugestao">Sem sugestão</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Estoque</label>
             <select [(ngModel)]="filtro.comEstoque"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -85,7 +85,7 @@
               <option [ngValue]="false">Sem estoque</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="text-xs font-semibold text-slate-500">Período de venda</label>
             <select [ngModel]="periodoPreset" (ngModelChange)="aoMudarPreset($event)"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -94,43 +94,41 @@
               <option value="personalizado">Personalizado...</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Marca</label>
-            <app-select-busca-multi
+            <app-select-busca-multi class="mt-1"
               [valoresSelecionados]="marcasSelecionadas"
               placeholder="Buscar marca..."
               [buscar]="buscarMarcas"
               (selecionadosChange)="marcasSelecionadas = $event"></app-select-busca-multi>
           </div>
-
-          <div>
-            <label class="text-xs font-semibold text-slate-500">Categoria</label>
-            <app-select-categoria-multi
-              [valoresSelecionados]="categoriasSelecionadas"
-              placeholder="Todas"
-              (selecionadosChange)="categoriasSelecionadas = $event"></app-select-categoria-multi>
-          </div>
-
-          <div>
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Fornecedor</label>
-            <app-select-busca
+            <app-select-busca class="mt-1"
               [valorSelecionado]="fornecedorSelecionado"
               placeholder="Buscar fornecedor..."
               [buscar]="buscarFornecedores"
               (selecionado)="fornecedorSelecionado = $event"></app-select-busca>
           </div>
-          <div>
+          <div class="sm:col-span-3">
+            <label class="text-xs font-semibold text-slate-500">Categoria</label>
+            <app-select-categoria-multi class="mt-1"
+              [valoresSelecionados]="categoriasSelecionadas"
+              placeholder="Todas"
+              (selecionadosChange)="categoriasSelecionadas = $event"></app-select-categoria-multi>
+          </div>
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Comprar para quantos dias</label>
             <input type="number" min="1" [(ngModel)]="filtro.diasCobertura" placeholder="90 (padrão)"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
           @if (periodoPreset === 'personalizado') {
-            <div>
+            <div class="sm:col-span-3 lg:col-span-6">
               <label class="text-xs font-semibold text-slate-500">De</label>
               <input type="date" [(ngModel)]="filtro.dataInicio"
                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>
             </div>
-            <div>
+            <div class="sm:col-span-3 lg:col-span-6">
               <label class="text-xs font-semibold text-slate-500">Até</label>
               <input type="date" [(ngModel)]="filtro.dataFim"
                      class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm outline-none"/>

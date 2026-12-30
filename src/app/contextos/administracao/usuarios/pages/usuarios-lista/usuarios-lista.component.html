@@ -23,14 +23,14 @@
       (tamanhoPaginaMudou)="aoMudarTamanhoPagina($event)">
 
       <div filtros class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-          <div class="lg:col-span-3">
+        <div class="grade-filtros">
+          <div class="col-span-2 sm:col-span-6">
             <label class="text-xs font-semibold text-slate-500">Buscar</label>
             <input type="text" [(ngModel)]="filtroBusca" placeholder="Nome, e-mail ou usuário..."
                    (keyup.enter)="aplicarFiltros()"
                    class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"/>
           </div>
-          <div class="lg:col-span-1">
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Situação</label>
             <select [(ngModel)]="filtroSituacao"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">
@@ -40,7 +40,7 @@
               }
             </select>
           </div>
-          <div class="lg:col-span-2">
+          <div class="sm:col-span-3">
             <label class="text-xs font-semibold text-slate-500">Perfil</label>
             <select [(ngModel)]="filtroPerfilId"
                     class="mt-1 w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none">

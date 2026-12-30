@@ -1,5 +1,4 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 import { ProdutosService } from '../../services/produtos.service';
@@ -8,6 +7,7 @@ import { ToastService } from '../../../../core/feedback/toast.service';
 import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { ListagemPaginadaComponent } from '../../../../shared/components/listagem-paginada/listagem-paginada.component';
+import { BtnIconeComponent } from '../../../../shared/components/btn-icone/btn-icone.component';
 
 const ROTULOS: Record<string, string> = {
   Titulo: 'Título SEO ausente',
@@ -26,7 +26,7 @@ const ROTULOS: Record<string, string> = {
 @Component({
   selector: 'app-diagnostico-seo',
   standalone: true,
-  imports: [RouterLink, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent],
+  imports: [BtnIconeComponent, BreadcrumbComponent, PageHeaderComponent, ListagemPaginadaComponent],
   templateUrl: './diagnostico-seo.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })

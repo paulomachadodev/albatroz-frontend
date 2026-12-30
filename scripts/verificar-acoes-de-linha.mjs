@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const RAIZ = new URL('../src/app', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const RAIZ = fileURLToPath(new URL('../src/app', import.meta.url));
 const MARCA_INFORMATIVA = 'data-acao-informativa';
 
 function arquivosHtml(pasta) {

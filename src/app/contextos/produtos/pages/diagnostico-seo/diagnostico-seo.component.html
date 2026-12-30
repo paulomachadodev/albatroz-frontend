@@ -78,8 +78,8 @@
             }
           </td>
           <td class="px-6 py-4">
-            <a [routerLink]="['/produtos', item.id]" [queryParams]="{aba: 'web'}"
-               class="text-xs font-bold text-primary hover:underline">Abrir aba Web</a>
+            <app-btn-icone icone="open_in_new" titulo="Abrir aba Web" variante="primario"
+                           [link]="['/produtos', item.id]" [parametros]="{aba: 'web'}" />
           </td>
         </tr>
       </ng-template>

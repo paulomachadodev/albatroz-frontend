@@ -7,6 +7,7 @@ import { OpcaoSelectBusca } from '../../../shared/components/select-busca/select
 import { Resultado, Paginacao } from '../../../core/models';
 import { ParametrosPaginacao } from '../../../core/models/paginacao.model';
 import { ProdutoDetalhe, ProdutoResumo, ProdutoTipo, ListaPreco, ProdutoEnriquecimento, ProdutoTributacao, MarketplaceProduto, ProdutoAnalise, ImagemCandidata, ProdutoSelecionavel, SituacaoPublicacao, CanalPublicacao } from '../models/produto.model';
+import { DiagnosticoSeo } from '../models/diagnostico-seo.model';
 import { RegistroHistoricoProduto } from '../models/historico-produto.model';
 import {
   ProdutoDadosErpRequisicao,
@@ -66,6 +67,10 @@ export class ProdutosService {
 
   listar(paginacao: ParametrosPaginacao, filtros?: ProdutoFiltro): Observable<Resultado<Paginacao<ProdutoResumo>>> {
     return this.api.getPaginado<ProdutoResumo>(this.endpoint, paginacao, filtros);
+  }
+
+  obterDiagnosticoSeo(paginacao: ParametrosPaginacao): Observable<Resultado<DiagnosticoSeo>> {
+    return this.api.get<DiagnosticoSeo>(`${this.endpoint}/diagnostico-seo`, paginacao);
   }
 
   listarSelecao(filtros: ProdutoFiltro): Observable<Resultado<ProdutoSelecionavel[]>> {

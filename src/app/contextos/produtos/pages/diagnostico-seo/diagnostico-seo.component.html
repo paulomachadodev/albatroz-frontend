@@ -1,0 +1,88 @@
+<div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark px-4 sm:px-6 lg:px-8 xl:px-10 py-6 lg:py-8">
+  <div class="w-full space-y-8">
+    <app-breadcrumb [itens]="[{label:'Início',rota:'/dashboard'},{label:'Produtos',rota:'/produtos'},{label:'Diagnóstico SEO'}]" />
+    <app-page-header titulo="Diagnóstico SEO" subtitulo="Confira a qualidade dos dados dos produtos ativos e priorize os ajustes na aba Web.">
+      <button acoes type="button" (click)="carregar()" [disabled]="carregando()"
+              class="px-4 py-2 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary/90 disabled:opacity-50 transition-all">
+        Atualizar
+      </button>
+    </app-page-header>
+
+    @if (falhou()) {
+      <p role="alert" class="text-sm text-red-700 dark:text-red-400">Não foi possível carregar o diagnóstico SEO. Clique em Atualizar para tentar novamente.</p>
+    }
+
+    @if (diagnostico(); as dados) {
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+          <p class="text-sm text-slate-500">Produtos ativos</p>
+          <p class="text-2xl font-bold text-slate-900 dark:text-slate-100">{{ dados.totalProdutos }}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+          <p class="text-sm text-slate-500">Sem pendências</p>
+          <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{{ dados.semPendencias }}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+          <p class="text-sm text-slate-500">Com pendências ou revisão</p>
+          <p class="text-2xl font-bold text-slate-900 dark:text-slate-100">{{ dados.comPendencias }}</p>
+        </div>
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <h2 class="text-lg font-bold">Pendências por campo</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+          @for (pendencia of dados.pendencias; track pendencia.codigo) {
+            <div class="flex justify-between gap-3 text-sm">
+              <span>{{ rotulo(pendencia.codigo) }}</span>
+              <span class="font-bold tabular-nums">{{ pendencia.quantidade }}</span>
+            </div>
+          }
+        </div>
+        <p class="text-xs text-slate-500">Cada produto pode ter várias pendências. Os limites de caracteres são recomendações editoriais, não fatores de aprovação do Google. Produtos sem GTIN legítimo não devem receber código inventado.</p>
+      </section>
+    }
+
+    <app-listagem-paginada
+      [itens]="itens()"
+      [identificarPor]="chave"
+      [carregando]="carregando()"
+      [exibirFiltros]="false"
+      [totalRegistros]="diagnostico()?.produtos?.totalRegistros ?? 0"
+      [paginaAtual]="pagina()"
+      [totalPaginas]="diagnostico()?.produtos?.totalPaginas ?? 1"
+      [tamanhoPagina]="tamanho()"
+      tituloVazio="Nenhum produto ativo para diagnosticar"
+      (paginaMudou)="carregar($event)"
+      (tamanhoPaginaMudou)="mudarTamanho($event)">
+      <ng-template #cabecalho>
+        <tr>
+          <th class="px-6 py-4">Produto / Código</th>
+          <th class="px-6 py-4">Pendências</th>
+          <th class="px-6 py-4">Ação</th>
+        </tr>
+      </ng-template>
+      <ng-template #linha let-item>
+        <tr>
+          <td class="px-6 py-4">
+            <p class="text-sm font-bold">{{ item.nome }}</p>
+            <p class="text-xs text-slate-500">{{ item.codigo }}</p>
+          </td>
+          <td class="px-6 py-4">
+            @for (codigo of item.pendencias; track codigo) {
+              <p class="text-sm">{{ rotulo(codigo) }}</p>
+            } @empty {
+              <span class="text-sm text-emerald-700 dark:text-emerald-400">Sem pendências</span>
+            }
+            @if (item.temGtinErpValido && item.pendencias.includes('GtinGoogleAusente')) {
+              <p class="text-xs text-slate-500">GTIN válido no cadastro ERP: confira antes de preencher.</p>
+            }
+          </td>
+          <td class="px-6 py-4">
+            <a [routerLink]="['/produtos', item.id]" [queryParams]="{aba: 'web'}"
+               class="text-xs font-bold text-primary hover:underline">Abrir aba Web</a>
+          </td>
+        </tr>
+      </ng-template>
+    </app-listagem-paginada>
+  </div>
+</div>

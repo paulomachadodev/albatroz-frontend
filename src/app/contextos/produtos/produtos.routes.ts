@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { Routes, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { AuthService } from '../../core/auth/auth.service';
 import { permissaoGuard } from '../../core/auth/permissao.guard';
 
 export const PRODUTOS_ROUTES: Routes = [
@@ -36,6 +38,13 @@ export const PRODUTOS_ROUTES: Routes = [
     data: { permissao: 'busca_preco:ler' },
     loadComponent: () =>
       import('./pages/busca-preco/busca-preco.component').then(m => m.BuscaPrecoComponent)
+  },
+  {
+    path: 'diagnostico-seo',
+    canActivate: [permissaoGuard, () => inject(AuthService).temPermissao('produtos:ler') || inject(Router).createUrlTree(['/dashboard'])],
+    data: { permissao: 'produtos_web:ler' },
+    loadComponent: () =>
+      import('./pages/diagnostico-seo/diagnostico-seo.component').then(m => m.DiagnosticoSeoComponent)
   },
   {
     path: ':id',

@@ -58,6 +58,7 @@ export class ProdutosListaComponent implements OnInit {
   readonly podeAlterarEmMassa = this.auth.temPermissao('produtos_massa:editar');
   readonly podeRevisarImagens = this.auth.temPermissao('produtos_massa:ler');
   readonly podeVerMarcas = this.auth.temPermissao('marcas:ler');
+  readonly podeVerDiagnosticoSeo = this.auth.temPermissao('produtos_web:ler');
   readonly podeEditarFotos = this.auth.temPermissao('produtos_web:editar');
 
   carregando = signal(true);

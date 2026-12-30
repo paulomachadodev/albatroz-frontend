@@ -73,3 +73,6 @@ Deploy: push `master` → GitHub Actions (`ci.yml`) → runner `infra-sv01` → 
 ## Asavix — Figma antes de alterações de interface
 
 Antes de criar ou alterar telas, fluxos ou componentes visuais, consultar e atualizar o [design system Asavix no Figma](https://www.figma.com/design/yF3vBrhUgKmMI5CtgW1cwf) e registrar o link da tela ou componente correspondente em `docs/asavix-inventario-telas.md`. Criar ou ajustar a proposta no Figma antes de implementar a interface, considerando estados, responsividade, acessibilidade e orientações ao usuário. Ao adicionar ou alterar telas, atualizar o inventário e reconciliar mudanças recentes do repositório com o Figma. Se não houver acesso ao Figma ou o desenho necessário estiver pendente, informar o impedimento e não presumir que o design foi criado. Manter as regras técnicas e de aprovação de spec existentes.
+
+
+**Exceção SEO 360 (autorizada pelo usuário em 2026-12-30):** a conciliação e homologação da tela de diagnóstico SEO no Figma ficam adiadas até a retomada do projeto Asavix; não bloqueiam a homologação técnica nem a publicação do SEO 360. Manter a pendência registrada no inventário de telas.

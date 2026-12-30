@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import * as XLSX from 'xlsx';
 import { exportarPlanilha } from '../../../../shared/utils/exportar-planilha';
@@ -28,6 +29,7 @@ import { ContatosService } from '../../../cadastros/contatos/services/contatos.s
 import { ThumbImagemProdutoComponent } from '../../components/thumb-imagem-produto/thumb-imagem-produto.component';
 import { EnvioImagensProdutoService, ImagensDoProdutoAlteradas } from '../../services/envio-imagens-produto.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PT_MULTISELECT } from '../../../../shared/utils/pt-multiselect';
 
 const PT_TOGGLE_SELECIONAR_TODOS = {
   root: 'inline-flex items-center cursor-pointer align-middle',
@@ -40,6 +42,13 @@ const PT_TOGGLE_SELECIONAR_TODOS = {
 
 const LINHAS_POR_ENVIO = 500;
 
+const OPCOES_CURVA_ABC = [
+  { valor: 'A', rotulo: 'A' },
+  { valor: 'B', rotulo: 'B' },
+  { valor: 'C', rotulo: 'C' },
+  { valor: 'Sem Venda', rotulo: 'Sem venda' }
+];
+
 interface LinhaPlanilhaFornecedores {
   Codigo: string;
   CodigoFornecedor: string;
@@ -49,7 +58,7 @@ interface LinhaPlanilhaFornecedores {
 @Component({
   selector: 'app-produtos-lista',
   standalone: true,
-  imports: [RouterLink, FormsModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, SelectCategoriaMultiComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
+  imports: [RouterLink, FormsModule, MultiSelectModule, ToggleSwitchModule, ListagemPaginadaComponent, PageHeaderComponent, ThOrdenavelComponent, MenuDropdownComponent, ModalComponent, BtnIconeComponent, SelectBuscaComponent, SelectCategoriaMultiComponent, BreadcrumbComponent, LeitorCodigoBarrasComponent, ThumbImagemProdutoComponent],
   templateUrl: './produtos-lista.component.html',
   host: { class: 'flex-1 flex flex-col min-h-0' }
 })
@@ -85,6 +94,8 @@ export class ProdutosListaComponent implements OnInit {
   qtdSelecionados = signal(0);
   selecionandoTodos = signal(false);
   readonly ptToggleTodos = PT_TOGGLE_SELECIONAR_TODOS;
+  readonly opcoesCurvaAbc = OPCOES_CURVA_ABC;
+  readonly multiselectPt = PT_MULTISELECT;
 
   modalMassaAberto = signal(false);
   processandoMassa = signal(false);
@@ -183,6 +194,7 @@ export class ProdutosListaComponent implements OnInit {
 
   aplicarFiltros() {
     this.limparSelecao();
+    this.filtro.curvaAbc = this.filtro.curvaAbc?.length ? this.filtro.curvaAbc : undefined;
     this.filtro.idMarca = this.marcaFiltro()?.id;
     this.filtro.idFornecedor = this.fornecedorFiltro()?.id;
     this.filtro.categoriasRaiz = this.categoriasSelecionadas.length > 0 ? this.categoriasSelecionadas : undefined;

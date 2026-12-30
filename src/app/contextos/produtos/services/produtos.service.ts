@@ -29,7 +29,7 @@ export interface ProdutoFiltro {
   texto?: string;
   tipo?: ProdutoTipo;
   situacao?: string;
-  curvaAbc?: string;
+  curvaAbc?: string[];
   temImagem?: boolean;
   tinyIdFornecedor?: number;
   idFornecedor?: number;
@@ -39,7 +39,6 @@ export interface ProdutoFiltro {
   comEstoque?: boolean;
   temQuantidadePorCaixa?: boolean;
   publicacaoSituacao?: SituacaoPublicacao;
-  publicacaoCanal?: CanalPublicacao;
   ordenarPor?: string;
   direcao?: 'asc' | 'desc';
 }

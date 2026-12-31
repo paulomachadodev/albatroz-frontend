@@ -2,13 +2,22 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../../core/http/api.service';
 import { Resultado } from '../../../../core/models';
-import { Configuracao, EmpresaCertificado, EmpresaIntegracao } from '../models/configuracao.model';
+import {
+  AtualizarIntegracaoFeedLocalRequest,
+  AtualizarIntegracaoFeedLocalResposta,
+  Configuracao,
+  EmpresaCertificado,
+  EmpresaIntegracao,
+  IntegracaoFeedLocal,
+  RevelarTokenFeedLocalResposta
+} from '../models/configuracao.model';
 
 @Injectable({ providedIn: 'root' })
 export class ConfiguracoesService {
   private endpoint = '/v1/configuracoes';
   private endpointCertificado = '/v1/configuracoes/certificado';
   private endpointIntegracao = '/v1/configuracoes/integracao';
+  private endpointFeedLocal = '/v1/configuracoes/feed-local';
 
   constructor(private api: ApiService) {}
 
@@ -42,5 +51,17 @@ export class ConfiguracoesService {
 
   atualizarIntegracao(body: { regimeTributario: string; icmsRecuperavel: boolean; pisCofinsRecuperavel: boolean }): Observable<Resultado<EmpresaIntegracao>> {
     return this.api.put<EmpresaIntegracao>(this.endpointIntegracao, body);
+  }
+
+  obterFeedLocal(): Observable<Resultado<IntegracaoFeedLocal | null>> {
+    return this.api.get<IntegracaoFeedLocal | null>(this.endpointFeedLocal);
+  }
+
+  atualizarFeedLocal(body: AtualizarIntegracaoFeedLocalRequest): Observable<Resultado<AtualizarIntegracaoFeedLocalResposta>> {
+    return this.api.put<AtualizarIntegracaoFeedLocalResposta>(this.endpointFeedLocal, body);
+  }
+
+  revelarTokenFeedLocal(): Observable<Resultado<RevelarTokenFeedLocalResposta>> {
+    return this.api.post<RevelarTokenFeedLocalResposta>(`${this.endpointFeedLocal}/revelar-token`, {});
   }
 }

@@ -25,3 +25,28 @@ export interface EmpresaIntegracao {
   tinyNfeSaida: boolean;
   tinyPdv: boolean;
 }
+
+export interface IntegracaoFeedLocal {
+  storeCode: string;
+  tokenMascarado: string;
+  versao: string;
+}
+
+export interface AtualizarIntegracaoFeedLocalRequest {
+  storeCode: string;
+  gerarNovoToken: boolean;
+  versaoEsperada: string | null;
+}
+
+export interface AtualizarIntegracaoFeedLocalResposta {
+  storeCode: string;
+  tokenNovo: string | null;
+  tokenMascarado: string;
+  versao: string;
+}
+
+export interface RevelarTokenFeedLocalResposta {
+  storeCode: string;
+  token: string;
+  versao: string;
+}

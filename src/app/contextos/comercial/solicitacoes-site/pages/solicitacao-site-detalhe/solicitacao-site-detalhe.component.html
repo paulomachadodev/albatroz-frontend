@@ -8,11 +8,13 @@
     } @else if (detalhe(); as d) {
       <app-page-header [titulo]="'Solicitação ' + d.codigo" subtitulo="Confira os itens, separe o pedido e acompanhe a situação.">
         <div acoes class="flex flex-wrap items-center gap-2">
-          <button type="button" (click)="baixarPdf()" [disabled]="baixandoPdf() || salvandoVendedor()"
+          <button type="button" (click)="baixarPdf()" [disabled]="baixandoPdf() || salvandoVendedor() || semVendedor()"
+                  [attr.title]="semVendedor() ? 'Escolha o vendedor antes de baixar o PDF' : null" [attr.aria-describedby]="semVendedor() ? 'aviso-vendedor' : null"
                   class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all disabled:opacity-50">
             {{ baixandoPdf() ? 'Gerando...' : 'Baixar PDF' }}
           </button>
-          <button type="button" (click)="imprimir()" [disabled]="imprimindo() || salvandoVendedor()"
+          <button type="button" (click)="imprimir()" [disabled]="imprimindo() || salvandoVendedor() || semVendedor()"
+                  [attr.title]="semVendedor() ? 'Escolha o vendedor antes de imprimir' : null" [attr.aria-describedby]="semVendedor() ? 'aviso-vendedor' : null"
                   class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-all disabled:opacity-50">
             {{ imprimindo() ? 'Preparando...' : 'Imprimir' }}
           </button>
@@ -91,9 +93,11 @@
           <div>
             <dt class="text-xs font-semibold text-slate-500"><label for="vendedor">Vendedor</label></dt>
             <dd class="mt-1">
-              <p-select inputId="vendedor" [unstyled]="true" [pt]="selectPt" [options]="opcoesVendedor()" optionLabel="nome" optionValue="id" [ngModel]="vendedorSelecionado()" (onChange)="definirVendedor($event.value)" [disabled]="!podeEditar || salvandoVendedor() || processando()" appendTo="body" class="block" />
-              @if (faltaVendedor()) {
-                <p id="aviso-vendedor" role="status" class="mt-1 text-xs text-amber-700 dark:text-amber-400">Escolha o vendedor antes de iniciar a separação.</p>
+              <p-select inputId="vendedor" [unstyled]="true" [pt]="selectPt" [options]="opcoesVendedor()" optionLabel="nome" optionValue="id" [ngModel]="vendedorSelecionado()" (onChange)="definirVendedor($event.value)" [disabled]="!podeAlterarVendedor() || salvandoVendedor() || processando()" appendTo="body" class="block" />
+              @if (semVendedor()) {
+                <p id="aviso-vendedor" role="status" class="mt-1 text-xs text-amber-700 dark:text-amber-400">Escolha o vendedor antes de avançar, baixar o PDF ou imprimir.</p>
+              } @else if (!podeAlterarVendedor()) {
+                <p role="status" class="mt-1 text-xs text-slate-500">Só Administrador ou Gerente pode trocar o vendedor depois de definido.</p>
               }
             </dd>
           </div>

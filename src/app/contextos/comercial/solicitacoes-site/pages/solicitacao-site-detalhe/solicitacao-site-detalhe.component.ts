@@ -40,6 +40,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   readonly podeEditar = this.auth.temPermissao('solicitacoes_site:editar');
   readonly podeCancelar = this.auth.temPermissao('solicitacoes_site:excluir');
+  readonly podeAdministrarVendedor = this.auth.temPermissao('solicitacoes_site:administrar');
   readonly podeVerContato = this.auth.temPermissao('contatos:ler');
   readonly rotuloSituacao = rotuloSituacaoSolicitacaoSite;
   readonly origemLista = OrigemItemSolicitacaoSite.Lista;
@@ -81,6 +82,11 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
     return podeFicarSemVendedor ? [SEM_VENDEDOR, ...opcoes] : opcoes;
   });
   readonly faltaVendedor = computed(() => this.proxima()?.situacao === SituacaoSolicitacaoSite.EmSeparacao && this.detalhe()?.idVendedor == null);
+  readonly semVendedor = computed(() => this.detalhe()?.idVendedor == null);
+  readonly podeAlterarVendedor = computed(() => {
+    if (!this.podeEditar) return false;
+    return this.detalhe()?.idVendedor == null || this.podeAdministrarVendedor;
+  });
   readonly avisoDisponivel = computed(() => this.detalhe()?.situacao === SituacaoSolicitacaoSite.Separado && this.podeEditar);
   readonly cancelavel = computed(() => {
     const atual = this.detalhe();
@@ -115,7 +121,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   definirVendedor(idEscolhido: number): void {
     const atual = this.detalhe();
-    if (!atual || !this.podeEditar || this.salvandoVendedor()) return;
+    if (!atual || !this.podeAlterarVendedor() || this.salvandoVendedor()) return;
     const anterior = atual.idVendedor ?? SEM_VENDEDOR.id;
     if (idEscolhido === anterior) return;
     const idVendedor = idEscolhido === SEM_VENDEDOR.id ? null : idEscolhido;
@@ -173,7 +179,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   baixarPdf(): void {
     const atual = this.detalhe();
-    if (!atual || this.baixandoPdf() || this.salvandoVendedor()) return;
+    if (!atual || this.baixandoPdf() || this.salvandoVendedor() || this.semVendedor()) return;
     this.baixandoPdf.set(true);
     this.service.baixarPdf(atual.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.baixandoPdf.set(false))).subscribe({
       next: arquivo => baixarArquivo(arquivo, `${atual.codigo}.pdf`),
@@ -183,7 +189,7 @@ export class SolicitacaoSiteDetalheComponent implements OnInit {
 
   imprimir(): void {
     const atual = this.detalhe();
-    if (!atual || this.imprimindo() || this.salvandoVendedor()) return;
+    if (!atual || this.imprimindo() || this.salvandoVendedor() || this.semVendedor()) return;
     this.imprimindo.set(true);
     this.service.baixarPdf(atual.id).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.imprimindo.set(false))).subscribe({
       next: arquivo => imprimirArquivo(arquivo, () => this.toast.erro('Erro', 'Não foi possível imprimir. Use Baixar PDF e imprima o arquivo.')),
